@@ -4030,3 +4030,194 @@ grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-columns: 1fr;
   }
 }
+/* Mobile-only Settings layout fix (keeps desktop and other pages untouched) */
+@media (max-width: 768px) {
+  /* Constrain Settings page container width with clean side & bottom breathing room */
+  .settings-page,
+  .settings-container,
+  .settings-content,
+  [class*="settings-page"],
+  [class*="settings-container"],
+  .main:has(.settings-card),
+  .main:has([class*="settings"]) {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 12px 14px 96px 14px !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Fit every Settings card cleanly inside the mobile screen */
+  .settings-page > div,
+  .settings-container > div,
+  .settings-content > div,
+  [class*="settings"] .card,
+  [class*="settings"] [class*="card"],
+  [class*="settings"] section {
+    width: 100% !important;
+    max-width: 440px !important;
+    margin: 0 auto 16px auto !important;
+    padding: 16px !important;
+    border-radius: 14px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Fix Profile photo & Change / Remove photo buttons so they never overlap */
+  [class*="settings"] [class*="profile-photo"],
+  [class*="settings"] [class*="photo-row"],
+  [class*="settings"] [class*="avatar-row"],
+  [class*="settings"] [class*="avatar-section"] {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 14px !important;
+    width: 100% !important;
+    padding: 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  [class*="settings"] [class*="photo-actions"],
+  [class*="settings"] [class*="avatar-actions"],
+  [class*="settings"] [class*="photo-btns"] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  [class*="settings"] [class*="photo-actions"] button,
+  [class*="settings"] [class*="avatar-actions"] button,
+  [class*="settings"] [class*="photo-btns"] button {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 36px !important;
+    padding: 0 12px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Keep inputs, toggles, and action buttons inside card bounds */
+  [class*="settings"] input,
+  [class*="settings"] select,
+  [class*="settings"] button {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+/* Compact mobile-only fix for Settings cards (Appearance, Profile, Connected accounts) */
+@media (max-width: 768px) {
+  /* 1. Tighten outer Settings page & card padding */
+  .settings-page,
+  .settings-container,
+  [class*="settings"] {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    box-sizing: border-box !important;
+  }
+
+  .settings-card,
+  [class*="settings"] .card,
+  [class*="settings"] section {
+    max-width: 420px !important;
+    width: 100% !important;
+    margin: 0 auto 12px auto !important;
+    padding: 14px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 2. COMPACT APPEARANCE: Make Light/Dark shorter & put Accent Colours in a 4-column grid */
+  [class*="appearance"] [class*="theme"],
+  [class*="appearance"] > div:first-of-type {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  [class*="appearance"] [class*="theme"] > div,
+  [class*="appearance"] [class*="option"] {
+    padding: 10px 8px !important;
+    min-height: auto !important;
+  }
+
+  /* Put all 8 Accent Colour swatches into 4 columns (2 compact rows instead of 4 tall rows) */
+  [class*="accent"] [class*="grid"],
+  [class*="accent"] [class*="colors"],
+  [class*="swatch"] {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px 6px !important;
+    justify-items: center !important;
+    text-align: center !important;
+  }
+
+  /* 3. COMPACT PROFILE: Smaller avatar + side-by-side stacked buttons with zero overlap */
+  [class*="profile"] [class*="photo"],
+  [class*="profile"] [class*="avatar-box"],
+  [class*="profile"] [class*="avatar-row"] {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 10px !important;
+    margin-bottom: 12px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  [class*="profile"] img,
+  [class*="profile"] [class*="avatar"] {
+    width: 64px !important;
+    height: 64px !important;
+    min-width: 64px !important;
+    min-height: 64px !important;
+    border-radius: 12px !important;
+    object-fit: cover !important;
+  }
+
+  [class*="profile"] [class*="actions"],
+  [class*="profile"] [class*="buttons"] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  [class*="profile"] [class*="actions"] button,
+  [class*="profile"] [class*="buttons"] button {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 32px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+  }
+
+  /* Tighten Profile form inputs */
+  [class*="profile"] input,
+  [class*="profile"] select {
+    height: 38px !important;
+    padding: 6px 10px !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* 4. COMPACT CONNECTED ACCOUNTS: Keep Google, Drive & Calendar tight */
+  [class*="connected"] > div {
+    padding: 10px 12px !important;
+    margin-bottom: 8px !important;
+  }
+
+  [class*="connected"] button {
+    height: 32px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+}
