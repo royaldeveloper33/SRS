@@ -81,6 +81,7 @@ const submit = async (event) => {
     if (result.requiresVerification) {
       setVerification(result.email);
     } else {
+      sessionStorage.setItem("showWelcomeScreen", "true");
       onLogin(result);
     }
   } catch (err) {
@@ -90,7 +91,7 @@ const submit = async (event) => {
     setBusy(false);
   }
 };  
-  const verify = async (event) => { event.preventDefault(); setBusy(true); setError(""); try { onLogin(await api("/api/auth/verify-email", { method: "POST", body: JSON.stringify({ email: verification, code }) })); } catch (err) { setError(err.message); } finally { setBusy(false); } };
+  const verify = async (event) => { event.preventDefault(); setBusy(true); setError(""); try { const res = await api("/api/auth/verify-email", { method: "POST", body: JSON.stringify({ email: verification, code }) }); sessionStorage.setItem("showWelcomeScreen", "true"); onLogin(res); } catch (err) { setError(err.message); } finally { setBusy(false); } };
   const changeMode = () => { setRegister(!register); setVerification(null); setError(""); setCode(""); };
  const googleLogin = async (response) => {
   setBusy(true);
@@ -118,6 +119,7 @@ const submit = async (event) => {
 
     setGoogleProgress(100);
 await new Promise((resolve) => setTimeout(resolve, 800));
+    sessionStorage.setItem("showWelcomeScreen", "true");
     onLogin(result);
   } catch (err) {
     setError(err.message);
@@ -127,237 +129,573 @@ await new Promise((resolve) => setTimeout(resolve, 800));
     setBusy(false);
   }
 };
-  return <main className="auth-page"><section className="brand-panel"><Brand /><div className="brand-content"><small>✦ AI-POWERED REQUIREMENTS</small><h1>Requirements,<br />made <em>clear.</em></h1><p>Turn early-stage software ideas into complete, structured requirements your whole team can understand.</p><b>✓ Ask the right clarification questions</b><b>✓ Generate a professional SRS in minutes</b><b>✓ Keep every version in one workspace</b></div><footer>© 2026 SRS AI · Build with confidence</footer></section><section className="form-panel"><div className="auth-card">{verification ? <><small>EMAIL VERIFICATION</small><h2>Check your inbox</h2><p>We sent a six-digit verification code to <b>{verification}</b>.</p><form onSubmit={verify} className="otp-form"><label>Verification code<input className="otp-input" required inputMode="numeric" autoComplete="one-time-code" maxLength="6" placeholder="000000" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} /></label>{error && <div className="message error">{error}</div>}<button className="primary-btn full" disabled={busy || code.length !== 6}>{busy ? <InlineLoader>Verifying…</InlineLoader> : "Verify email →"}</button></form><div className="switch"><button onClick={() => setVerification(null)}>← Use a different email</button></div></> : <><small>{register ? "START FOR FREE" : "WELCOME BACK"}</small><h2>{register ? "Create your account" : "Welcome back"}</h2><p>{register ? "We'll send a verification code to your email address." : "Sign in to continue to your workspace."}</p><form onSubmit={submit}>{register && <label>Full name<input required minLength="2" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>}<label>Email address<input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label><label>Password
-  <div className="password-field">
-    <input
-      required
-      minLength="8"
-      type={showPassword ? "text" : "password"}
+ return (
+    <main className="auth-page">
+      <section className="brand-panel">
+        <Brand />
+        <div className="brand-content">
+          <small>✦ AI-POWERED REQUIREMENTS</small>
+          <h1>
+            Requirements,
+            <br />
+            made <em>clear.</em>
+          </h1>
+          <p>
+            Turn early-stage software ideas into complete, structured
+            requirements your whole team can understand.
+          </p>
+          <b>Ask the right clarification questions</b>
+          <b>Generate a professional SRS in minutes</b>
+          <b>Keep every version in one workspace</b>
+          <div className="auth-workflow-card">
+            <span className="auth-workflow-eyebrow">WORKFLOW PREVIEW</span>
+            <div className="auth-workflow-steps">
+              <span className="auth-workflow-step">
+                <span className="step-dot">1</span> Idea
+              </span>
+              <span className="auth-workflow-arrow" aria-hidden="true">→</span>
+              <span className="auth-workflow-step">
+                <span className="step-dot">2</span> AI Clarification
+              </span>
+              <span className="auth-workflow-arrow" aria-hidden="true">→</span>
+              <span className="auth-workflow-step">
+                <span className="step-dot">3</span> Structured SRS
+              </span>
+            </div>
+          </div>
+        </div>
+        <footer>© 2026 SRS AI · Build with confidence</footer>
+      </section>
 
-      value={form.password}
-      onChange={(e) => setForm({ ...form, password: e.target.value })}
-    />
-    <button
-      type="button"
-      className="password-toggle"
-      onClick={() => setShowPassword(!showPassword)}
-      aria-label={showPassword ? "Hide password" : "Show password"}
-    >
-      {showPassword ? "🙈" : "👁"}
-    </button>
-  </div>
-</label>{error && <div className="message error">{error}</div>}<button className="primary-btn full" disabled={busy}>
-{busy && !register && googleProgress === 0 ? (
-      <div className="login-progress">
-      <span>Signing in... {loginProgress}%</span>
+      <section className="form-panel">
+        <div className="auth-card">
+          {verification ? (
+            <>
+              <small>EMAIL VERIFICATION</small>
+              <h2>Check your inbox</h2>
+              <p>
+                We sent a six-digit verification code to <b>{verification}</b>.
+              </p>
+              <form onSubmit={verify} className="otp-form">
+                <label>
+                  Verification code
+                  <input
+                    className="otp-input"
+                    required
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength="6"
+                    placeholder="000000"
+                    value={code}
+                    onChange={(e) =>
+                      setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                    }
+                  />
+                </label>
+                {error && <div className="message error">{error}</div>}
+                <button
+                  className="primary-btn full"
+                  disabled={busy || code.length !== 6}
+                >
+                  {busy ? <InlineLoader>Verifying…</InlineLoader> : "Verify email →"}
+                </button>
+              </form>
+              <div className="switch">
+                <button onClick={() => setVerification(null)}>
+                  ← Use a different email
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              {register && <small>START FOR FREE</small>}
+              <h2>{register ? "Create your account" : "Welcome back"}</h2>
+              <p>
+                {register
+                  ? "We'll send a verification code to your email address."
+                  : "Jump back into your requirement specs and active projects."}
+              </p>
 
-      <div className="login-progress-bar">
-        <div
-          className="login-progress-fill"
-          style={{ width: `${loginProgress}%` }}
-        ></div>
-      </div>
-    </div>
-  ) : busy && register ? (
-    <InlineLoader>Sending code…</InlineLoader>
-  ) : (
-    register ? "Create account →" : "Sign in →"
-  )}
-</button></form>
+              <form onSubmit={submit}>
+                {register && (
+                  <label>
+                    Full name
+                    <input
+                      required
+                      minLength="2"
+                      value={form.name}
+                      onChange={(e) =>
+                        setForm({ ...form, name: e.target.value })
+                      }
+                    />
+                  </label>
+                )}
 
+                <label>
+                  Email address
+                  <input
+                    required
+                    type="email"
+                    value={form.email}
+                    onChange={(e) =>
+                      setForm({ ...form, email: e.target.value })
+                    }
+                  />
+                </label>
 
-{!register && (
-  <>
-<div
-  style={{
-    display: "flex",
-    alignItems: "center",
-    width: "100%",
-    gap: "12px",
-    margin: "22px 0",
-  }}
+                <div className="password-field-group">
+                  <div className="password-label-row">
+                    <label htmlFor="login-password">Password</label>
+                    {!register && (
+                      <button
+                        type="button"
+                        className="forgot-password-btn"
+                        onClick={() => {
+                          alert(
+                            "Password reset instructions can be sent to your email."
+                          );
+                        }}
+                      >
+                        Forgot password?
+                      </button>
+                    )}
+                  </div>
+                  <div className="password-field">
+                    <input
+                      id="login-password"
+                      required
+                      minLength="8"
+                      type={showPassword ? "text" : "password"}
+                      value={form.password}
+                      onChange={(e) =>
+                        setForm({ ...form, password: e.target.value })
+                      }
+                    />
+                   <button
+  type="button"
+  className="password-eye-btn"
+  onClick={() => setShowPassword((prev) => !prev)}
+  aria-label={showPassword ? "Hide password" : "Show password"}
+  title={showPassword ? "Hide password" : "Show password"}
 >
-  <div
-    style={{
-      flex: 1,
-      height: "1px",
-      backgroundColor: "#e5eaeb",
-    }}
-  />
+  <PasswordToggleIcon visible={showPassword} />
+</button>
+                  </div>
+                </div>
 
-  <span
-    style={{
-      color: "#9aa5a8",
-      fontSize: "9px",
-      fontWeight: 700,
-      letterSpacing: "1px",
-    }}
-  >
-    OR
-  </span>
+                {error && <div className="message error">{error}</div>}
 
-  <div
-    style={{
-      flex: 1,
-      height: "1px",
-      backgroundColor: "#e5eaeb",
-    }}
-  />
-  
-</div>
-<div className="google-login-wrapper">
+                <button className="primary-btn full" disabled={busy}>
+                  {busy && !register && googleProgress === 0 ? (
+                    <div className="login-progress">
+                      <span>Signing in... {loginProgress}%</span>
+                      <div className="login-progress-bar">
+                        <div
+                          className="login-progress-fill"
+                          style={{ width: `${loginProgress}%` }}
+                        ></div>
+                      </div>
+                    </div>
+                  ) : busy && register ? (
+                    <InlineLoader>Sending code…</InlineLoader>
+                  ) : register ? (
+                    "Create account →"
+                  ) : (
+                    "Sign in →"
+                  )}
+                </button>
+              </form>
 
-  <div
-    id="google-login-button"
-    style={{
-      display: googleProgress > 0 ? "none" : "block"
-    }}
-    ref={(element) => {
-      if (element && window.google && !element.hasChildNodes()) {
-        window.google.accounts.id.initialize({
-          client_id: "550669966742-j4skr00ft24feoluajdn2jcu9fgl61jb.apps.googleusercontent.com",
-          callback: googleLogin
-        });
+              {!register && (
+                <>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      width: "100%",
+                      gap: "12px",
+                      margin: "22px 0",
+                    }}
+                  >
+                    <div
+                      style={{
+                        flex: 1,
+                        height: "1px",
+                        backgroundColor: "#e5eaeb",
+                      }}
+                    />
+                    <span
+                      style={{
+                        color: "#9aa5a8",
+                        fontSize: "9px",
+                        fontWeight: 700,
+                        letterSpacing: "1px",
+                      }}
+                    >
+                      OR
+                    </span>
+                    <div
+                      style={{
+                        flex: 1,
+                        height: "1px",
+                        backgroundColor: "#e5eaeb",
+                      }}
+                    />
+                  </div>
 
-        window.google.accounts.id.renderButton(element, {
-          theme: "outline",
-          size: "large",
-          width: "100%",
-          text: "continue_with"
-        });
-      }
-    }}
-  ></div>
+                  <div className="google-login-wrapper">
+                    <div
+                      id="google-login-button"
+                      style={{
+                        display: googleProgress > 0 ? "none" : "block",
+                      }}
+                      ref={(element) => {
+                        if (
+                          element &&
+                          window.google &&
+                          !element.hasChildNodes()
+                        ) {
+                          window.google.accounts.id.initialize({
+                            client_id:
+                              "550669966742-j4skr00ft24feoluajdn2jcu9fgl61jb.apps.googleusercontent.com",
+                            callback: googleLogin,
+                          });
 
-  {googleProgress > 0 && (
-    <div className="google-progress">
-      <span>Signing in with Google... {googleProgress}%</span>
+                          window.google.accounts.id.renderButton(element, {
+                            theme: "outline",
+                            size: "large",
+                            width: 360,
+                            text: "continue_with",
+                          });
+                        }
+                      }}
+                    ></div>
 
-      <div className="login-progress-bar">
-        <div
-          className="login-progress-fill"
-          style={{ width: `${googleProgress}%` }}
-        ></div>
-      </div>
-    </div>
-  )}
+                    {googleProgress > 0 && (
+                      <div className="google-progress">
+                        <span>
+                          Signing in with Google... {googleProgress}%
+                        </span>
+                        <div className="login-progress-bar">
+                          <div
+                            className="login-progress-fill"
+                            style={{ width: `${googleProgress}%` }}
+                          ></div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
 
-</div>
-  </>
-)}
-
-<div className="switch">{register ? "Already have an account?" : "New to SRS AI?"} <button onClick={changeMode}>{register ? "Sign in" : "Create account"}</button></div></>}</div></section></main>;
+              <div className="switch">
+                {register ? "Already have an account?" : "New to SRS AI?"}{" "}
+                <button onClick={changeMode}>
+                  {register ? "Sign in" : "Create account"}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+    </main>
+  );
 }
-
 function Sidebar({ page, navigate, user }) {
   const navItems = [
-    { id: "dashboard", label: "Dashboard", icon: <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z" /></svg> },
-    { id: "projects", label: "Projects", icon: <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5" /></svg> },
-    { id: "templates", label: "Templates", icon: <svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" /></svg> },
-    { id: "notifications", label: "Notification History", icon: <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg> },
-    { id: "settings", label: "Settings", icon: <svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" /><path d="m19.4 15 .1.1 1.1.8-1.5 2.6-1.3-.5a8 8 0 0 1-1.4.8l-.2 1.4h-3l-.2-1.4a8 8 0 0 1-1.4-.8l-1.3.5-1.5-2.6 1.1-.8a7 7 0 0 1 0-1.6l-1.1-.8 1.5-2.6 1.3.5a8 8 0 0 1 1.4-.8l.2-1.4h3l.2 1.4a8 8 0 0 1 1.4.8l1.3-.5 1.5 2.6-1.1.8a7 7 0 0 1 0 1.6Z" /></svg> },{ id: "help", label: "Help & Support", icon: <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1 .9-1.9 1.3-1.9 2.8M12 17h.01" /></svg> },
-...(user?.email?.toLowerCase() === "sabeel1775@gmail.com"
-  ? [{ id: "admin-support", label: "Admin Support", icon: <svg viewBox="0 0 24 24"><path d="M12 3 3 8v2h18V8l-9-5ZM5 12v7m7-7v7m7-7v7M3 21h18" /></svg> }]
-  : [])
+    { id: "dashboard", label: "Dashboard", icon: <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" /></svg> },
+    { id: "projects", label: "Projects", icon: <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M8 9h8M8 13h6" /></svg> },
+    { id: "templates", label: "Templates", icon: <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h5" /></svg> },
+    { id: "announcements", label: "Announcements", icon: <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 11l14-5v12L3 13v-2z" /><path d="M17 9a3 3 0 0 1 0 6" /></svg> },
+    { id: "about", label: "About SRS AI", icon: <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M12 10v6M12 7h.01" /></svg> },
+    { id: "notifications", label: "Notification History", icon: <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg> },
+    { id: "settings", label: "Settings", icon: <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg> },
+    { id: "help", label: "Help & Support", icon: <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M9.6 9a2.5 2.5 0 0 1 4.8.8c0 2-2.4 2.5-2.4 4.2M12 17h.01" /></svg> },
+    ...(user?.email?.toLowerCase() === "sabeel1775@gmail.com"
+      ? [{ id: "admin-support", label: "Admin Support", icon: <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 10l9-7 9 7v10H3V10z" /><path d="M9 20v-6h6v6" /></svg> }]
+      : []),
   ];
-const activePage = page === "project" ? "projects" : page;
 
-  return <aside className="sidebar"><Brand /><small>WORKSPACE</small><nav aria-label="Workspace navigation">{navItems.map((item) => <button type="button" key={item.id} className={activePage === item.id ? "active" : ""} onClick={() => navigate(item.id)} aria-current={activePage === item.id ? "page" : undefined} title={item.label}><span className="nav-icon" aria-hidden="true">{item.icon}</span><span className="nav-label">{item.label}</span></button>)}</nav></aside>;
+  const activePage = page === "project" ? "projects" : page;
+
+  const renderGroup = (title, ids) => {
+    const items = navItems.filter((item) => ids.includes(item.id));
+    if (!items.length) return null;
+    return (
+      <div className="srs-sb-section">
+        <span className="srs-sb-heading">{title}</span>
+        <div className="srs-sb-list">
+          {items.map((item) => {
+            const isActive = activePage === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`srs-sb-item ${isActive ? "srs-sb-active" : ""}`}
+                onClick={() => navigate(item.id)}
+                title={item.label}
+              >
+                <span className="srs-sb-icon">{item.icon}</span>
+                <span className="srs-sb-text">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <aside className="srs-sb srs-sb-expanded">
+      <div className="srs-sb-top">
+        <div className="srs-sb-brand">
+          <span className="srs-sb-badge">S</span>
+          <span className="srs-sb-logo">
+            SRS <em>AI</em>
+          </span>
+        </div>
+      </div>
+
+      <nav className="srs-sb-nav" aria-label="Primary navigation">
+        {renderGroup("WORKSPACE", ["dashboard", "projects", "templates"])}
+        {renderGroup("INFORMATION", ["announcements", "about"])}
+        {renderGroup("ACCOUNT & SUPPORT", ["notifications", "settings", "help"])}
+        {renderGroup("ADMINISTRATION", ["admin-support"])}
+      </nav>
+    </aside>
+  );
 }
-
 function MobileNav({ page, navigate }) { return <nav className="mobile-nav" aria-label="Main navigation"><button className={page === "dashboard" ? "active" : ""} onClick={() => navigate("dashboard")}><i>⌂</i><span>Dashboard</span></button><button className={page === "projects" || page === "project" ? "active" : ""} onClick={() => navigate("projects")}><i>▤</i><span>Projects</span></button><button className={page === "templates" ? "active" : ""} onClick={() => navigate("templates")}><i>▱</i><span>Templates</span></button><button className={page === "settings" ? "active" : ""} onClick={() => navigate("settings")}><i>⚙</i><span>Settings</span></button></nav>; }
-
 function ProjectOverviewTools({ openProject }) {
-  const [projects, setProjects] = useState([]); 
+  const [projects, setProjects] = useState([]);
   const [message, setMessage] = useState("");
   const [selectedTicket, setSelectedTicket] = useState(null);
-  const load = useCallback(async () => { try { setProjects(await api("/api/projects?sort=updated")); } catch (error) { setMessage(error.message); } }, []);
-  useEffect(() => { load(); }, [load]);
-  const action = async (project, actionName) => { try { const result = await api(`/api/projects/${project.id}/${actionName}`, { method: "POST" }); if (actionName === "duplicate") return openProject(result.id); setMessage(actionName === "favorite" ? (result.is_favorite ? "Project added to favorites." : "Project removed from favorites.") : "Project archived."); await load(); } catch (error) { setMessage(error.message); } };
-  const deadlineLabel = (deadline) => { if (!deadline) return "No deadline"; const days = Math.ceil((new Date(deadline).getTime() - Date.now()) / 86400000); return days < 0 ? `${Math.abs(days)} days overdue` : days === 0 ? "Due today" : `${days} days left`; };
-  return <section className="project-overview-tools panel"><div className="section-head"><div><small>PROJECT OVERVIEW</small><h2>Quick project tools</h2><p>Keep important projects organised and on schedule.</p></div></div>{message && <div className="message notice">{message}</div>}{projects.length ? <div className="overview-list">{projects.slice(0, 4).map((project) => <article key={project.id} className="overview-item"><button className="overview-main" onClick={() => openProject(project.id)}><i style={{ background: project.color || projectIconColor(project.id) }}>{project.icon || project.name?.charAt(0).toUpperCase() || "P"}</i><span><b>{project.name}</b><small>{project.client_name || "No client added"} · {deadlineLabel(project.deadline)}</small></span></button><span className={`overview-status ${project.status}`}>{project.status.replace("_", " ")}</span><div className="overview-actions"><button title="Favorite" onClick={() => action(project, "favorite")}>{project.is_favorite ? "★" : "☆"}</button><button title="Duplicate" onClick={() => action(project, "duplicate")}>⧉</button><button title="Archive" onClick={() => action(project, "archive")}>⌑</button></div></article>)}</div> : <div className="empty"><b>No projects yet</b><span>Create your first project to use these tools.</span></div>}</section>;
+  const [showLoginStrip, setShowLoginStrip] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowLoginStrip(false);
+    }, 4500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const load = useCallback(async () => {
+    try {
+      setProjects(await api("/api/projects?sort=updated"));
+    } catch (error) {
+      setMessage(error.message);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const action = async (project, actionName) => {
+    try {
+      const result = await api(`/api/projects/${project.id}/${actionName}`, { method: "POST" });
+      if (actionName === "duplicate") return openProject(result.id);
+      setMessage(
+        actionName === "favorite"
+          ? result.is_favorite
+            ? "Project added to favorites."
+            : "Project removed from favorites."
+          : "Project archived."
+      );
+      await load();
+    } catch (error) {
+      setMessage(error.message);
+    }
+  };
+
+  const deadlineLabel = (deadline) => {
+    if (!deadline) return "No deadline";
+    const days = Math.ceil((new Date(deadline).getTime() - Date.now()) / 86400000);
+    return days < 0 ? `${Math.abs(days)} days overdue` : days === 0 ? "Due today" : `${days} days left`;
+  };
+
+  return (
+    <>
+      {showLoginStrip && (
+        <div className="login-welcome-strip">
+          <div className="lws-left">
+            <div className="lws-top-row">
+              <span className="lws-eyebrow">WELCOME BACK</span>
+              <span className="lws-badge">+ WORKSPACE READY</span>
+            </div>
+            <div className="lws-main-row">
+              <span className="lws-dot" />
+              <strong>Welcome back, Sabeel! • Workspace ready</strong>
+            </div>
+            <div className="lws-sub-row">
+              <span className="lws-bar" />
+              <span>100% Loaded • AI clarification engine active</span>
+            </div>
+          </div>
+
+          <div className="lws-pills">
+            <span className="lws-pill">✓ Synced SRS projects</span>
+            <span className="lws-pill">✓ AI engine active</span>
+            <span className="lws-pill">✓ Workspace ready</span>
+          </div>
+        </div>
+      )}
+
+      <section className="project-overview-tools panel">
+        <div className="section-head">
+          <div>
+            <small>PROJECT OVERVIEW</small>
+            <h2>Quick project tools</h2>
+            <p>Keep important projects organised and on schedule.</p>
+          </div>
+        </div>
+        {message && <div className="message notice">{message}</div>}
+        {projects.length ? (
+          <div className="overview-list">
+            {projects.slice(0, 4).map((project) => (
+              <article key={project.id} className="overview-item">
+                <button className="overview-main" onClick={() => openProject(project.id)}>
+                  <i style={{ background: project.color || projectIconColor(project.id) }}>
+                    {project.icon || project.name?.charAt(0).toUpperCase() || "P"}
+                  </i>
+                  <span>
+                    <b>{project.name}</b>
+                    <small>
+                      {project.client_name || "No client added"} · {deadlineLabel(project.deadline)}
+                    </small>
+                  </span>
+                </button>
+                <span className={`overview-status ${project.status}`}>{project.status.replace("_", " ")}</span>
+                <div className="overview-actions">
+                  <button title="Favorite" onClick={() => action(project, "favorite")}>
+                    {project.is_favorite ? "★" : "☆"}
+                  </button>
+                  <button title="Duplicate" onClick={() => action(project, "duplicate")}>
+                    ⧉
+                  </button>
+                  <button title="Archive" onClick={() => action(project, "archive")}>
+                    ⌑
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="empty">
+            <b>No projects yet</b>
+            <span>Create your first project to use these tools.</span>
+          </div>
+        )}
+      </section>
+    </>
+  );
 }
 
 function WorkspaceSettingsPanel() {
   const [saved, setSaved] = useState(false);
-  const [preferences, setPreferences] = useState(() => JSON.parse(localStorage.getItem("srs-workspace-preferences") || '{"projectType":"Web application","reminders":true,"compact":false}'));
-  const save = (event) => { event.preventDefault(); localStorage.setItem("srs-workspace-preferences", JSON.stringify(preferences)); setSaved(true); window.setTimeout(() => setSaved(false), 2500); };
+  const [preferences, setPreferences] = useState(() =>
+    JSON.parse(
+      localStorage.getItem("srs-workspace-preferences") ||
+        '{"projectType":"Web application","language":"English","reminders":true,"compact":false}'
+    )
+  );
+
+  const save = (event) => {
+    event.preventDefault();
+    localStorage.setItem("srs-workspace-preferences", JSON.stringify(preferences));
+    setSaved(true);
+    window.setTimeout(() => setSaved(false), 2500);
+  };
+
   return (
-  <section className="panel padded workspace-preferences-card">
-    <div className="section-head">
-      <div>
-        <small>WORKSPACE PREFERENCES</small>
-        <h2>Make SRS AI work your way</h2>
+    <form className="settings-card workspace-pref-card panel" onSubmit={save}>
+      <div className="workspace-pref-header">
+        <span className="workspace-pref-eyebrow">WORKSPACE PREFERENCES</span>
+        <h3>Make SRS AI work your way</h3>
         <p>These options are saved on this device and used when you plan new projects.</p>
       </div>
-    </div>
 
-    <form onSubmit={save} className="settings-options">
-      <label>
-        Default project type
-        <select
-          value={preferences.projectType}
-          onChange={(event) =>
-            setPreferences({ ...preferences, projectType: event.target.value })
-          }
-        >
-          <option>Web application</option>
-          <option>Mobile application</option>
-          <option>Business portal</option>
-          <option>E-commerce store</option>
-          <option>Internal tool</option>
-        </select>
-      </label>
+      {saved && (
+        <div className="message notice" role="status">
+          Workspace preferences saved on this device.
+        </div>
+      )}
 
-      <label>
-        Default document language
-        <select
-          value={preferences.language || "English"}
-          onChange={(event) =>
-            setPreferences({ ...preferences, language: event.target.value })
-          }
-        >
-          <option>English</option>
-          <option>Tamil</option>
-          <option>Hindi</option>
-        </select>
-      </label>
+      <div className="workspace-pref-grid">
+        <div className="workspace-pref-field">
+          <label htmlFor="default-project-type">Default project type</label>
+          <select
+            id="default-project-type"
+            value={preferences.projectType || "Web application"}
+            onChange={(e) =>
+              setPreferences({ ...preferences, projectType: e.target.value })
+            }
+          >
+            <option value="Web application">Web application</option>
+            <option value="Mobile application">Mobile application</option>
+            <option value="Desktop software">Desktop software</option>
+            <option value="API / Backend service">API / Backend service</option>
+          </select>
+        </div>
 
-      <label className="settings-check">
-        <input
-          type="checkbox"
-          checked={preferences.reminders}
-          onChange={(event) =>
-            setPreferences({ ...preferences, reminders: event.target.checked })
-          }
-        />
-        Show deadline reminders
-      </label>
+        <div className="workspace-pref-field">
+          <label htmlFor="default-doc-lang">Default document language</label>
+          <select
+            id="default-doc-lang"
+            value={preferences.language || "English"}
+            onChange={(e) =>
+              setPreferences({ ...preferences, language: e.target.value })
+            }
+          >
+            <option value="English">English</option>
+            <option value="Spanish">Spanish</option>
+            <option value="French">French</option>
+            <option value="German">German</option>
+          </select>
+        </div>
 
-      <label className="settings-check">
-        <input
-          type="checkbox"
-          checked={preferences.compact}
-          onChange={(event) =>
-            setPreferences({ ...preferences, compact: event.target.checked })
-          }
-        />
-        Use compact project cards
-      </label>
+        <label className="workspace-switch-row" htmlFor="toggle-reminders">
+          <span className="workspace-switch-label">Show deadline reminders</span>
+          <span className="workspace-switch">
+            <input
+              id="toggle-reminders"
+              type="checkbox"
+              checked={Boolean(preferences.reminders)}
+              onChange={(e) =>
+                setPreferences({ ...preferences, reminders: e.target.checked })
+              }
+            />
+            <span className="workspace-switch-slider" />
+          </span>
+        </label>
 
-      <button className="primary-btn" type="submit">
-        Save workspace preferences
-      </button>
+        <label className="workspace-switch-row" htmlFor="toggle-compact">
+          <span className="workspace-switch-label">Use compact project cards</span>
+          <span className="workspace-switch">
+            <input
+              id="toggle-compact"
+              type="checkbox"
+              checked={Boolean(preferences.compact)}
+              onChange={(e) =>
+                setPreferences({ ...preferences, compact: e.target.checked })
+              }
+            />
+            <span className="workspace-switch-slider" />
+          </span>
+        </label>
+      </div>
 
-      {saved && <span className="save-success">Preferences saved</span>}
+      <div className="workspace-pref-footer">
+        <button type="submit" className="primary-btn workspace-save-btn">
+          Save workspace preferences
+        </button>
+      </div>
     </form>
-  </section>
-);
+  );
 }
-
-function Layout({ user, page, navigate, logout, children }) { 
-  const [topbarUnreadCount, setTopbarUnreadCount] = useState(0);
-
+function Layout({ user, page, navigate, logout, children }) {
+const [topbarUnreadCount, setTopbarUnreadCount] = useState(0);
+const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 useEffect(() => {
   const loadUnreadCount = async () => {
     try {
@@ -376,21 +714,80 @@ useEffect(() => {
     window.removeEventListener("notifications-updated", loadUnreadCount);
   };
 }, []);
-  return <div className={`app ${localStorage.getItem("srs-theme") || "light"}`}><Sidebar {...{ page, navigate, user }} /><main className="main"><header className="topbar"><Brand /><span className="topbar-date">{new Date().toLocaleDateString(undefined, { dateStyle: "full" })}</span><button
-  type="button"
-  className="notification-bell"
-  onClick={() => navigate("notifications")}
-  aria-label="Open notification history"
-  title="Notifications"
->
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
-  </svg>
-{topbarUnreadCount > 0 && (
-  <span className="notification-dot" />
-)}
-</button><details className="topbar-profile"><summary aria-label={`Profile: ${user.name}`}><span className="topbar-avatar" style={{ backgroundImage: profileGradient(user.id ?? user.email ?? user.name) }}>{user.profile_image || user.profilePhoto ? <img src={user.profile_image || user.profilePhoto} alt="" /> : user.name?.trim().charAt(0).toUpperCase() || "U"}</span><span className="topbar-profile-name">{user.name}</span><span className="topbar-profile-caret" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" /></svg></span></summary><div className="topbar-profile-menu"><span>{user.email}</span><button type="button" onClick={() => navigate("settings")}>Settings</button><button type="button" onClick={logout}>Sign out</button></div></details></header>{page === "dashboard" && <div className="overview-shell"><ProjectOverviewTools openProject={(id) => navigate("project", id)} /></div>}{children}</main><MobileNav {...{ page, navigate }} /></div>; }
+const [now, setNow] = useState(() => new Date());
 
+useEffect(() => {
+  const timer = setInterval(() => setNow(new Date()), 1000);
+  return () => clearInterval(timer);
+}, []);
+ return (
+  <div className={`app ${localStorage.getItem("srs-theme") || "light"}`}>
+    <Sidebar {...{ page, navigate, user }} />
+    <main className="main">
+  <header className="topbar">
+        <div className="topbar-left-group">
+          <div className="topbar-left">
+            <h1 className="topbar-title">
+              {page ? page.charAt(0).toUpperCase() + page.slice(1) : "Dashboard"}
+            </h1>
+            <span className="topbar-date">
+              {now.toLocaleDateString(undefined, { dateStyle: "full" })},{" "}
+              {now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
+            </span>
+          </div>
+        </div>
+
+  {/* Right: Notification Bell & Profile Dropdown */}
+  <div className="topbar-actions">
+    <button
+      type="button"
+      className="notification-bell"
+      onClick={() => navigate("notifications")}
+      aria-label="Open notification history"
+      title="Notifications"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+      </svg>
+
+      {topbarUnreadCount > 0 && (
+        <span className="notification-dot" />
+      )}
+    </button>
+
+    <details className="topbar-profile">
+      <summary aria-label={`Profile: ${user.name}`}>
+        <span
+          className="topbar-avatar"
+          style={{ backgroundImage: profileGradient(user.id ?? user.email ?? user.name) }}
+        >
+          {user.profile_image || user.profilePhoto
+            ? <img src={user.profile_image || user.profilePhoto} alt="" />
+            : user.name?.trim().charAt(0).toUpperCase() || "U"}
+        </span>
+
+        <span className="topbar-profile-name">{user.name}</span>
+      </summary>
+
+      <div className="topbar-profile-menu">
+        <span>{user.email}</span>
+        <button type="button" onClick={() => navigate("settings")}>Settings</button>
+        <button type="button" onClick={logout}>Sign out</button>
+      </div>
+    </details>
+  </div>
+</header>
+      {page === "dashboard" && (
+        <div className="overview-shell">
+          <ProjectOverviewTools openProject={(id) => navigate("project", id)} />
+        </div>
+      )}
+      {children}
+    </main>
+    <MobileNav {...{ page, navigate }} />
+  </div>
+);
+}
 function Dashboard({ user, navigate, openProject, logout, page }) {const [loading, setLoading] = useState(true);
 const [projectProgress, setProjectProgress] = useState(0);
   const [projects, setProjects] = useState([]); const [stats, setStats] = useState({ total: 0, draft: 0, completed: 0, exported: 0 }); const [search, setSearch] = useState(""); const [status, setStatus] = useState(""); const [sort, setSort] = useState("updated"); const [form, setForm] = useState({ name: "", clientIdea: "", client_name: "", deadline: "", notes: "", color: "#1aa67a", icon: "▤", projectType: "Web application", audience: "Business users", priority: "Fast MVP" }); const [showCreate, setShowCreate] = useState(false); const [error, setError] = useState("");  
@@ -439,6 +836,20 @@ const load = useCallback(async () => {
 
 function DashboardV2({ user, navigate, openProject, logout, page }) {
   const welcomeKey = `srs-welcome-complete-${user.id || user.email}`;
+  const [showLoginBanner, setShowLoginBanner] = useState(true);
+
+useEffect(() => {
+  const timer = setTimeout(() => {
+    setShowLoginBanner(false);
+  }, 4500);
+
+  return () => clearTimeout(timer);
+}, []);
+{showLoginBanner && (
+  <div className="login-welcome-strip">
+    {/* Your compact welcome strip JSX */}
+  </div>
+)}
   const [projects, setProjects] = useState([]);
   const [showCreate, setShowCreate] = useState(false);
   const [error, setError] = useState("");
@@ -791,436 +1202,571 @@ function Templates({ user, navigate, logout }) {
   const createFromTemplate = async (template) => { try { const project = await api("/api/projects", { method: "POST", body: JSON.stringify({ name: template.name, clientIdea: template.description, template }) }); navigate("project", project.id); } catch (err) { setError(err.message); } };
   return <Layout user={user} page="templates" navigate={navigate} logout={logout}><section className="content"><div className="welcome"><div><small>START FASTER</small><h1>Templates</h1><p>Use a proven structure, then make it yours.</p></div></div>{error && <div className="message error">{error}</div>}<div className="template-grid">{templates.map((template) => <article className="panel padded template-card" key={template.id}><i>✦</i><h2>{template.name}</h2><p>{template.description}</p><button className="primary-btn" onClick={() => createFromTemplate(template)}>Use template →</button></article>)}</div></section></Layout>;
 }
-
 function Settings({ user, setUser, navigate, logout }) {
-const [googleConnected, setGoogleConnected] = useState(false);
-const [googleEmail, setGoogleEmail] = useState("");
-const [googleJustConnected, setGoogleJustConnected] = useState(false);
-useEffect(() => {
-  api("/api/me")
-    .then((result) => {
-      const connected = Boolean(result.google_connected);
+  const [googleConnected, setGoogleConnected] = useState(false);
+  const [googleEmail, setGoogleEmail] = useState("");
+  const [googleJustConnected, setGoogleJustConnected] = useState(false);
 
-      setGoogleConnected(connected);
-      setGoogleEmail(result.google_email || "");
+  useEffect(() => {
+    api("/api/me")
+      .then((result) => {
+        const connected = Boolean(result.google_connected);
 
-      const returningFromGoogle =
-        sessionStorage.getItem("srs-google-connecting") === "true";
+        setGoogleConnected(connected);
+        setGoogleEmail(result.google_email || "");
 
-      if (connected && returningFromGoogle) {
-        setGoogleJustConnected(true);
-      }
+        const returningFromGoogle =
+          sessionStorage.getItem("srs-google-connecting") === "true";
 
-      sessionStorage.removeItem("srs-google-connecting");
-    })
-    .catch((err) => {
-      console.error("Google status check failed:", err);
-    });
-}, []);
+        if (connected && returningFromGoogle) {
+          setGoogleJustConnected(true);
+        }
+
+        sessionStorage.removeItem("srs-google-connecting");
+      })
+      .catch((err) => {
+        console.error("Google status check failed:", err);
+      });
+  }, []);
 
   const [showRemovePhotoModal, setShowRemovePhotoModal] = useState(false);
   const [profile, setProfile] = useState({
-  name: user.name,
-  email: user.email
-});
-const [saving, setSaving] = useState(false);
-const [saveProgress, setSaveProgress] = useState(0);
-const [theme, setTheme] = useState(
-  localStorage.getItem("srs-theme") || "light"
-);
-const [accentColor, setAccentColor] = useState(
-  localStorage.getItem("srs-accent-color") || "#7655b5"
-);
+    name: user.name,
+    email: user.email,
+    role: user.role || "Software Developer"
+  });
+  const [saving, setSaving] = useState(false);
+  const [saveProgress, setSaveProgress] = useState(0);
+  const [theme, setTheme] = useState(
+    localStorage.getItem("srs-theme") || "light"
+  );
+  const [accentColor, setAccentColor] = useState("");
+  const [accentNotice, setAccentNotice] = useState("");
 
-const changeAccentColor = (color) => {
-  setAccentColor(color);
-  localStorage.setItem("srs-accent-color", color);
-  document.documentElement.style.setProperty("--accent", color);
-};
-const changeTheme = (nextTheme) => {
-  setTheme(nextTheme);
-  localStorage.setItem("srs-theme", nextTheme);
-  document.documentElement.setAttribute("data-theme", nextTheme);
-};
-const connectGoogle = async () => {
-  try {
-    setGoogleConnecting(true);
-    setGoogleError("");
+  const changeAccentColor = (item) => {
+    setAccentColor(item.color);
+    setAccentNotice(`Custom accent colours (${item.name}) will be available soon!`);
+  };
 
-    const result = await api("/api/google/connect");
+  const changeTheme = (nextTheme) => {
+    setTheme(nextTheme);
+    localStorage.setItem("srs-theme", nextTheme);
+    document.documentElement.setAttribute("data-theme", nextTheme);
+  };
 
-    if (!result.authorizationUrl) {
-      throw new Error("Google authorization URL was not received.");
+  const connectGoogle = async () => {
+    try {
+      setGoogleConnecting(true);
+      setGoogleError("");
+
+      const result = await api("/api/google/connect");
+
+      if (!result.authorizationUrl) {
+        throw new Error("Google authorization URL was not received.");
+      }
+
+      sessionStorage.setItem("srs-google-connecting", "true");
+      window.location.href = result.authorizationUrl;
+    } catch (err) {
+      setGoogleConnecting(false);
+      setGoogleError(
+        err.message || "Unable to connect your Google account. Please try again."
+      );
+    }
+  };
+
+  const disconnectGoogle = async () => {
+    if (!window.confirm("Are you sure you want to disconnect your Google account?")) {
+      return;
     }
 
-    window.location.href = result.authorizationUrl;
-    sessionStorage.setItem("srs-google-connecting", "true");
-  } catch (err) {
-    setGoogleConnecting(false);
-    setGoogleError(
-      err.message || "Unable to connect your Google account. Please try again."
-    );
-  }
-};
-  const disconnectGoogle = async () => {
-  if (!window.confirm("Are you sure you want to disconnect your Google account?")) {
-    return;
-  }
+    try {
+      setNote("Disconnecting Google...");
 
-  try {
-    setNote("Disconnecting Google...");
+      await api("/api/google/disconnect", {
+        method: "POST"
+      });
 
-    await api("/api/google/disconnect", {
-      method: "POST"
-    });
+      setGoogleConnected(false);
+      setGoogleEmail("");
+      setGoogleJustConnected(false);
+      setNote("Google account disconnected successfully.");
+    } catch (err) {
+      setNote(err.message || "Failed to disconnect Google.");
+    }
+  };
 
-    setGoogleConnected(false);
-    setGoogleEmail("");
-    setNote("Google account disconnected successfully.");
-  } catch (err) {
-    setNote(err.message || "Failed to disconnect Google.");
-  }
-};
-const changePassword = async (event) => {
-  event.preventDefault();
+  const changePassword = async (event) => {
+    event.preventDefault();
 
-  try {
-    await api("/api/me/password", {
-      method: "POST",
-      body: JSON.stringify(password)
-    });
+    try {
+      await api("/api/me/password", {
+        method: "POST",
+        body: JSON.stringify(password)
+      });
 
-    setPassword({
-      currentPassword: "",
-      newPassword: ""
-    });
+      setPassword({
+        currentPassword: "",
+        newPassword: ""
+      });
 
-    setNote("Password changed successfully.");
-  } catch (err) {
-    setNote(err.message);
-  }
-};
-   const [profilePhoto, setProfilePhoto] = useState(
-   user.profile_image || user.profilePhoto || ""
-); const [password, setPassword] = useState({ currentPassword: "", newPassword: "" }); const [note, setNote] = useState("");
-   const [googleConnecting, setGoogleConnecting] = useState(false);
-   const [googleError, setGoogleError] = useState("");
-   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-   const [showNewPassword, setShowNewPassword] = useState(false);
-{
-};
-const saveProfile = async (event) => {
-  event.preventDefault();
+      setNote("Password changed successfully.");
+    } catch (err) {
+      setNote(err.message);
+    }
+  };
 
-  if (saving) return;
+  const [profilePhoto, setProfilePhoto] = useState(
+    user.profile_image || user.profilePhoto || ""
+  );
+  const [password, setPassword] = useState({ currentPassword: "", newPassword: "" });
+  const [note, setNote] = useState("");
+  const [googleConnecting, setGoogleConnecting] = useState(false);
+  const [googleError, setGoogleError] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
 
-  setSaving(true);
-  setSaveProgress(0);
-  setNote("");
+  const saveProfile = async (event) => {
+    event.preventDefault();
 
-  let progress = 0;
+    if (saving) return;
 
-  const progressTimer = setInterval(() => {
-    progress = Math.min(progress + 10, 90);
-    setSaveProgress(progress);
-  }, 150);
-
-  try {
-    const next = await api("/api/me", {
-      method: "PATCH",
-      body: JSON.stringify({
-        ...profile,
-        profile_image: profilePhoto
-      })
-    });
-
-    clearInterval(progressTimer);
-    setSaveProgress(100);
-
-    const updated = {
-      ...user,
-      ...next,
-      profilePhoto: next.profile_image || profilePhoto
-    };
-// Keep the image in application memory, not sessionStorage.
-const sessionUser = {
-  ...updated,
-  profile_image: "",
-  profilePhoto: ""
-};
-
-sessionStorage.setItem("srs-session", JSON.stringify(sessionUser));
-setUser(updated);
-    setNote("Profile saved successfully!");
-
-  } catch (err) {
-    clearInterval(progressTimer);
+    setSaving(true);
     setSaveProgress(0);
-    setNote(err.message || "Failed to save profile.");
-  } finally {
-    clearInterval(progressTimer);
-    setSaving(false);
-  }
-};  const remove = async () => { if (window.confirm("Delete your account and all projects permanently?")) { await api("/api/me", { method: "DELETE" }); logout(); } };
+    setNote("");
+
+    let progress = 0;
+
+    const progressTimer = setInterval(() => {
+      progress = Math.min(progress + 10, 90);
+      setSaveProgress(progress);
+    }, 150);
+
+    try {
+      const next = await api("/api/me", {
+        method: "PATCH",
+        body: JSON.stringify({
+          ...profile,
+          profile_image: profilePhoto
+        })
+      });
+
+      clearInterval(progressTimer);
+      setSaveProgress(100);
+
+      const updated = {
+        ...user,
+        ...next,
+        profilePhoto: next.profile_image || profilePhoto
+      };
+
+      const sessionUser = {
+        ...updated,
+        profile_image: "",
+        profilePhoto: ""
+      };
+
+      sessionStorage.setItem("srs-session", JSON.stringify(sessionUser));
+      setUser(updated);
+      setNote("Profile saved successfully!");
+    } catch (err) {
+      clearInterval(progressTimer);
+      setSaveProgress(0);
+      setNote(err.message || "Failed to save profile.");
+    } finally {
+      clearInterval(progressTimer);
+      setSaving(false);
+    }
+  };
+
+  const remove = async () => {
+    if (window.confirm("Delete your account and all projects permanently?")) {
+      await api("/api/me", { method: "DELETE" });
+      logout();
+    }
+  };
+
   const confirmRemovePhoto = () => {
-setProfilePhoto("");
-setShowRemovePhotoModal(false);
-setNote("Profile photo removed.");
-};
- return <Layout user={{ ...user, ...profile }} page="settings" navigate={navigate} logout={logout}><section className="content settings"><div className="welcome"><div><small>ACCOUNT</small><h1>Settings</h1><p>Manage your profile and workspace access.</p></div></div>
- {note && <div className="message notice">{note}</div>}
-<div className="settings-grid">
-{showRemovePhotoModal && (
+    setProfilePhoto("");
+    setShowRemovePhotoModal(false);
+    setNote("Profile photo removed.");
+  };
 
-  <div className="modal-backdrop">
-    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="remove-photo-title">
-      <div className="section-head">
-        <h2 id="remove-photo-title">Remove profile photo?</h2>
-        <button
-          type="button"
-          className="icon-btn"
-          onClick={() => setShowRemovePhotoModal(false)}
-          aria-label="Close"
-        >
-          ×
-        </button>
-      </div>
+  return (
+    <Layout user={{ ...user, ...profile }} page="settings" navigate={navigate} logout={logout}>
+      <section className="content settings">
+        <div className="welcome">
+          <div>
+            <small>ACCOUNT</small>
+            <h1>Settings</h1>
+            <p>Manage your profile and workspace access.</p>
+          </div>
+        </div>
 
-```
-  <p>Are you sure you want to remove your profile photo?</p>
+        {note && <div className="message notice">{note}</div>}
 
-  <div className="modal-actions">
-    <button
-      type="button"
-      className="secondary-btn"
-      onClick={() => setShowRemovePhotoModal(false)}
-    >
-      Cancel
-    </button>
+        <div className="settings-grid">
+          {showRemovePhotoModal && (
+            <div className="modal-backdrop">
+              <div className="modal" role="dialog" aria-modal="true" aria-labelledby="remove-photo-title">
+                <div className="section-head">
+                  <h2 id="remove-photo-title">Remove profile photo?</h2>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    onClick={() => setShowRemovePhotoModal(false)}
+                    aria-label="Close"
+                  >
+                    ×
+                  </button>
+                </div>
+                <p>Are you sure you want to remove your profile photo?</p>
 
-    <button
-      type="button"
-      className="delete-btn"
-      onClick={confirmRemovePhoto}
-    >
-      Remove
-    </button>
-  </div>
-</div>
-```
+                <div className="modal-actions">
+                  <button
+                    type="button"
+                    className="secondary-btn"
+                    onClick={() => setShowRemovePhotoModal(false)}
+                  >
+                    Cancel
+                  </button>
 
-  </div>
-)}
+                  <button
+                    type="button"
+                    className="delete-btn"
+                    onClick={confirmRemovePhoto}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
-  <section className="panel padded">
-  <div className="section-head">
-    <div>
-      <h2>Appearance</h2>
-      <p>Choose how SRS AI looks on your device.</p>
-    </div>
-  </div>
+          <section className="panel padded">
+            <div className="section-head">
+              <div>
+                <h2>Appearance</h2>
+                <p>Choose how SRS AI looks on your device.</p>
+              </div>
+            </div>
 
-  <div className="theme-options">
-    <button
-      type="button"
-      className={`theme-option ${theme === "light" ? "selected" : ""}`}
-      onClick={() => changeTheme("light")}
-    >
-      <div className="theme-icon">☀</div>
+            <div className="theme-options">
+              <button
+                type="button"
+                className={`theme-option ${theme === "light" ? "selected" : ""}`}
+                onClick={() => changeTheme("light")}
+              >
+                <div className="theme-icon">☀</div>
 
-      <div className="theme-option-text">
-        <strong>Light</strong>
-        <span>Clean & bright</span>
-      </div>
+                <div className="theme-option-text">
+                  <strong>Light</strong>
+                  <span>Clean & bright</span>
+                </div>
 
-      {theme === "light" && <b className="theme-check">✓</b>}
-    </button>
+                {theme === "light" && <b className="theme-check"></b>}
+              </button>
 
-    <button
-      type="button"
-      className={`theme-option ${theme === "dark" ? "selected" : ""}`}
-      onClick={() => changeTheme("dark")}
-    >
-      <div className="theme-icon">◐</div>
+              <button
+                type="button"
+                className={`theme-option ${theme === "dark" ? "selected" : ""}`}
+                onClick={() => changeTheme("dark")}
+              >
+                <div className="theme-icon">◐</div>
 
-      <div className="theme-option-text">
-        <strong>Dark</strong>
-        <span>Easy on the eyes</span>
-      </div>
+                <div className="theme-option-text">
+                  <strong>Dark</strong>
+                  <span>Easy on the eyes</span>
+                </div>
 
-      {theme === "dark" && <b className="theme-check">✓</b>}
-    </button>
-  </div>
+                {theme === "dark" && <b className="theme-check"></b>}
+              </button>
+            </div>
 
-<div className="accent-picker"> 
-     <h3>Accent Colour</h3>
-  <p>Choose your favourite colour for buttons and highlights.</p>
+            <div className="accent-picker">
+              <h3>Accent Colour</h3>
+              <p>Choose your favourite colour for buttons and highlights.</p>
 
-  <div className="accent-colors">
-    {[
-      { name: "Navy Blue", color: "#183153" },
-      { name: "Deep Navy", color: "#101a35" },
-      { name: "Navy Purple", color: "#35245f" },
-      { name: "Midnight Blue", color: "#172554" },
-      { name: "Indigo", color: "#4338ca" },
-      { name: "Royal Purple", color: "#7655b5" },
-      { name: "Dark Teal", color: "#115e59" },
-      { name: "Burgundy", color: "#881337" }
-    ].map((item) => (
-      <button
-        key={item.name}
-        type="button"
-        className={`accent-swatch ${
-          accentColor === item.color ? "selected" : ""
-        }`}
-        style={{ "--swatch-color": item.color }}
-        onClick={() => changeAccentColor(item.color)}
-        title={item.name}
-        aria-label={item.name}
-      >
-        <span className="accent-swatch-circle">
-          {accentColor === item.color ? "✓" : ""}
-        </span>
-        <span>{item.name}</span>
-      </button>
-    ))}
-  </div>
-</div>
-</section>
-<WorkspaceSettingsPanel />
-  <section className="panel padded profile-settings-card">
-  <h2>Profile</h2>
+              <div className="accent-colors">
+                {[
+                  { name: "Navy Blue", color: "#183153" },
+                  { name: "Deep Navy", color: "#101a35" },
+                  { name: "Navy Purple", color: "#1c0c42" },
+                  { name: "Midnight Blue", color: "#172554" },
+                  { name: "Indigo", color: "#4338ca" },
+                  { name: "Royal Purple", color: "#7655b5" },
+                  { name: "Dark Teal", color: "#115e59" },
+                  { name: "Burgundy", color: "#5f0c25" }
+                ].map((item) => (
+                  <button
+                    key={item.name}
+                    type="button"
+                    className="accent-swatch"
+                    style={{ "--swatch-color": item.color }}
+                    onClick={() => changeAccentColor(item)}
+                    title={item.name}
+                    aria-label={item.name}
+                  >
+                    <span className="accent-swatch-circle" />
+                    <span>{item.name}</span>
+                  </button>
+                ))}
+              </div>
+              {accentNotice && (
+                <div className="accent-soon-banner" role="status" aria-live="polite">
+                  <span className="accent-soon-badge">COMING SOON</span>
+                  <span>{accentNotice}</span>
+                </div>
+              )}
+            </div>
+          </section>
 
-  <div className="profile-photo-section">
-    <div className="profile-photo" style={{ backgroundImage: profileGradient(user.id ?? user.email ?? profile.name) }}>
-      {profilePhoto ? (
-        <img src={profilePhoto} alt="Profile" />
-      ) : (
-        <span>{profile.name?.charAt(0).toUpperCase()}</span>
-      )}
-    </div>
+          <WorkspaceSettingsPanel />
+          <section className="panel padded profile-settings-card">
+            <h2>Profile</h2>
 
-  <div className="photo-actions">
-     <label className="photo-btn">
-    <svg
-  className="photo-camera-icon"
-  viewBox="0 0 24 24"
-  fill="none"
-  xmlns="http://www.w3.org/2000/svg"
-  aria-hidden="true"
->
-  <path
-    d="M4 7h3l1.5-2h7L17 7h3v11H4V7Z"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinejoin="round"
-  />
-  <circle
-    cx="12"
-    cy="12.5"
-    r="3"
-    stroke="currentColor"
-    strokeWidth="2"
-  />
-</svg>
-    Change photo
-        <input
-          type="file"
-          accept="image/png,image/jpeg"
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0];
+            <div className="profile-photo-section">
+              <div className="profile-photo" style={{ backgroundImage: profileGradient(user.id ?? user.email ?? profile.name) }}>
+                {profilePhoto ? (
+                  <img src={profilePhoto} alt="Profile" />
+                ) : (
+                  <span>{profile.name?.charAt(0).toUpperCase()}</span>
+                )}
+              </div>
 
-            if (!file) return;
+              <div className="photo-actions">
+                <label className="photo-btn">
+                  <svg
+                    className="photo-camera-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M4 7h3l1.5-2h7L17 7h3v11H4V7Z"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinejoin="round"
+                    />
+                    <circle
+                      cx="12"
+                      cy="12.5"
+                      r="3"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    />
+                  </svg>
+                  Change photo
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg"
+                    hidden
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
 
-            if (file.size > 2 * 1024 * 1024) {
-              setNote("Profile picture must be smaller than 2MB.");
-              return;
-            }
+                      if (!file) return;
 
-const reader = new FileReader();
+                      if (file.size > 2 * 1024 * 1024) {
+                        setNote("Profile picture must be smaller than 2MB.");
+                        return;
+                      }
 
-reader.onload = () => {
-  setProfilePhoto(reader.result);
-};
+                      const reader = new FileReader();
 
-reader.readAsDataURL(file);          }}
-        />
+                      reader.onload = () => {
+                        setProfilePhoto(reader.result);
+                      };
+
+                      reader.readAsDataURL(file);
+                    }}
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  className="remove-photo-btn"
+                  onClick={() => setShowRemovePhotoModal(true)}
+                >
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4h8v2" />
+                    <path d="m19 6-1 14H6L5 6" />
+                    <path d="M10 11v5M14 11v5" />
+                  </svg>
+                  Remove photo
+                </button>
+
+                <small>JPG or PNG · Max 2MB</small>
+              </div>
+            </div>
+<form onSubmit={saveProfile}>
+  <label>
+    Name
+    <input
+      required
+      value={profile.name}
+      onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+    />
   </label>
-<button
-type="button"
-className="remove-photo-btn"
-onClick={() => setShowRemovePhotoModal(true)}
 
->
+  <label>
+    Email
+    <input
+      required
+      type="email"
+      value={profile.email}
+      onChange={(e) => setProfile({ ...profile, email: e.target.value })}
+    />
+  </label>
 
-<svg
-width="17"
-height="17"
-viewBox="0 0 24 24"
-fill="none"
-stroke="currentColor"
-strokeWidth="2"
-strokeLinecap="round"
-strokeLinejoin="round"
-aria-hidden="true"
-
->
-
-```
-<path d="M3 6h18" />
-```
-
-```
-<path d="M8 6V4h8v2" />
-<path d="m19 6-1 14H6L5 6" />
-<path d="M10 11v5M14 11v5" />
-```
-
-  </svg>
-  Remove photo
-</button>
-
-  <small>JPG or PNG · Max 2MB</small>
-</div>
-
-  </div>
-
-  <form onSubmit={saveProfile}><label>Name<input required value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} /></label><label>Email<input required type="email" value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value })} /></label><div className="member-since-row">
-  <span className="member-since-icon" aria-hidden="true">
-    ▦
-  </span>
-
-  <span className="member-since-label">Member since</span>
-
-  <strong className="member-since-date">
-    {user.created_at ? date(user.created_at) : "Date unavailable"}
-  </strong>
-</div><button
-  className="primary-btn full profile-save-btn"
-  type="submit"
-  disabled={saving}
->
-  {saving ? (
-    <div className="save-btn-progress">
-      <div className="save-btn-progress-header">
-        <span>Saving profile...</span>
-        <strong>{saveProgress}%</strong>
-      </div>
-
-      <div className="save-btn-progress-track">
-        <div
-          className="save-btn-progress-fill"
-          style={{ width: `${saveProgress}%` }}
-        />
-      </div>
+  <label>
+    Role / Designation
+    <div className="select-wrapper">
+      <select
+        value={profile.role}
+        onChange={(e) => setProfile({ ...profile, role: e.target.value })}
+      >
+        <option value="Software Developer">Software Developer</option>
+        <option value="System Analyst">System Analyst</option>
+        <option value="Product Manager">Product Manager</option>
+        <option value="Project Lead">Project Lead</option>
+        <option value="Requirements Engineer">Requirements Engineer</option>
+        <option value="Student / Researcher">Student / Researcher</option>
+        <option value="Technical Architect">Technical Architect</option>
+      </select>
     </div>
-  ) : (
-    "Save profile"
-  )}
-</button></form></section><section className="panel padded security-card"><h2>Account security</h2><p>Protect your workspace and keep your account up to date.</p><div className="security-status"><span>●</span><div><b>Last signed in</b><small>{user.last_login_at ? date(user.last_login_at) : "Your first sign-in will appear here"}</small></div></div><div className="security-status"><span>✓</span><div><b>Email verification</b><small>Your account email is verified</small></div></div></section>
+    <small className="field-hint">Used for SRS cover pages and Prepared By authorship</small>
+  </label>
 
-<section className="panel padded connected-accounts-card">
+  <button
+    className="primary-btn full profile-save-btn"
+    type="submit"
+    disabled={saving}
+  >
+    {saving ? (
+      <div className="save-btn-progress">
+        <div className="save-btn-progress-header">
+          <span>Saving profile...</span>
+          <strong>{saveProgress}%</strong>
+        </div>
+
+        <div className="save-btn-progress-track">
+          <div
+            className="save-btn-progress-fill"
+            style={{ width: `${saveProgress}%` }}
+          />
+        </div>
+      </div>
+    ) : (
+      "Save profile"
+    )}
+  </button>
+</form>
+  </section>
+
+          <section className="panel padded account-security-v2">
+            <div className="account-security-head">
+              <h3>Account security</h3>
+              <p>Protect your workspace and keep your account up to date.</p>
+            </div>
+
+            <div className="account-security-list">
+              <div className="security-row">
+                <div className="security-row-main">
+                  <span className="security-row-icon" aria-hidden="true">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                  </span>
+                  <div className="security-row-text">
+                    <strong>Last signed in</strong>
+                    <span>
+                      {user.last_login_at
+                        ? date(user.last_login_at)
+                        : user.updated_at
+                        ? date(user.updated_at)
+                        : "Nov 25, 2026"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="security-row">
+                <div className="security-row-main">
+                  <span className="security-row-icon" aria-hidden="true">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                  </span>
+                  <div className="security-row-text">
+                    <strong>Member since</strong>
+                    <span>{user.created_at ? date(user.created_at) : "Nov 14, 2026"}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="security-row">
+                <div className="security-row-main">
+                  <span className="security-row-icon" aria-hidden="true">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      <polyline points="9 12 11 14 15 10" />
+                    </svg>
+                  </span>
+                  <div className="security-row-text">
+                    <strong>Email verification</strong>
+                    <span>Your account email is verified</span>
+                  </div>
+                </div>
+
+                <span className="security-verified-pill">✓ Verified</span>
+              </div>
+            </div>
+          </section>
+
+         <section className="panel padded connected-accounts-card connected-accounts-v7">
   <div className="section-head">
     <div>
       <h2>Connected accounts</h2>
@@ -1228,208 +1774,230 @@ aria-hidden="true"
     </div>
   </div>
 
+  <div className="conn-v7-box">
+    <div className="conn-v7-top">
+      <div className="google-account-info">
+        <div className="google-logo">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#4285F4" d="M43.6 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.9 6-15.3Z" />
+            <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.7-5.1c-1.8 1.2-4 2-6.8 2-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44Z" />
+            <path fill="#FBBC05" d="M12.8 27.8a12 12 0 0 1 0-7.6V15H5.9a20 20 0 0 0 0 18Z" />
+            <path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.9 15l6.9 5.2c1.6-4.7 6-8.1 11.2-8.1Z" />
+          </svg>
+        </div>
 
-<div className="connected-account-row">
-  <div className="google-account-info">
-    <div className="google-logo">
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <path fill="#4285F4" d="M43.6 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.9 6-15.3Z"/>
-        <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.7-5.1c-1.8 1.2-4 2-6.8 2-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44Z"/>
-        <path fill="#FBBC05" d="M12.8 27.8a12 12 0 0 1 0-7.6V15H5.9a20 20 0 0 0 0 18Z"/>
-        <path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.9 15l6.9 5.2c1.6-4.7 6-8.1 11.2-8.1Z"/>
-      </svg>
-    </div>
+        <div className="google-account-text">
+          <strong>Google</strong>
+          <span>
+            {googleConnecting
+              ? "Please wait while we securely connect your Google account to SRS AI."
+              : googleError
+              ? googleError
+              : googleConnected
+              ? `Connected as ${googleEmail}`
+              : "Connect your Google account to use Drive and Calendar."}
+          </span>
+        </div>
+      </div>
 
-    <div className="google-account-text">
-      <strong>Google</strong>
- <span>
-  {googleConnecting
-    ? "Please wait while we securely connect your Google account to SRS AI."
-    : googleError
-    ? googleError
-    : googleConnected
-    ? `Connected as ${googleEmail}`
-    : "Connect your Google account to use Drive and Calendar."}
-</span>
-  </div>
-  </div>
+      <div className="google-account-actions">
+        <span className="google-status">
+          <span
+            className="google-status-dot"
+            style={{
+              background: googleConnected ? "#22c55e" : "#ef4444"
+            }}
+          />
+          {googleConnected ? "Connected" : "Not connected"}
+        </span>
 
-  <div className="google-account-actions">
-  <span className="google-status">
-  <span
-    className="google-status-dot"
-    style={{
-      background: googleConnected ? "#22c55e" : "#ef4444"
-    }}
-  ></span>
-  {googleConnected ? "Connected" : "Not connected"}
-</span>
+        <button
+          type="button"
+          className={`secondary-btn connect-google-btn ${
+            googleConnected ? "disconnect-google-btn" : ""
+          }`}
+          onClick={googleConnected ? disconnectGoogle : connectGoogle}
+          disabled={googleConnecting}
+        >
+          <span className="connect-icon">
+            {googleConnecting ? "⏳" : googleConnected ? "" : "↗"}
+          </span>
 
-<button
-  type="button"
-  className={`secondary-btn connect-google-btn ${
-    googleConnected ? "disconnect-google-btn" : ""
-  }`}
-  onClick={googleConnected ? disconnectGoogle : connectGoogle}
-  disabled={googleConnecting}
->
-  <span className="connect-icon">
-    {googleConnecting ? "⏳" : googleConnected ? "" : "↗"}
-  </span>
-
-  {googleConnecting
-    ? "Connecting..."
-    : googleConnected
-    ? "Disconnect Google"
-    : "Connect Google"}
-</button>
-</div>
-</div>
-{/* Show success message only after a new connection */}
-{googleJustConnected && (
-  <div className="google-connection-success">
-    <span className="google-success-icon">✓</span>
-    <div>
-      <strong>Google account connected successfully!</strong>
-      <p>Google account: {googleEmail}</p>
-    </div>
-  </div>
-)}
-
-{/* Keep services visible whenever Google is connected */}
-{googleConnected && (
-  <div className="google-services-list">
-
-    <div className="google-service-item">
-      <span className="google-service-icon">
-        <img
-          src="https://upload.wikimedia.org/wikipedia/commons/5/5f/Google_Drive_icon_%282026%29.svg"
-          alt="Google Drive"
-          width="34"
-          height="34"
-        />
-      </span>
-
-      <div className="google-service-info">
-        <strong>Google Drive</strong>
-        <small>Connected</small>
+          {googleConnecting
+            ? "Connecting..."
+            : googleConnected
+            ? "Disconnect Google"
+            : "Connect Google"}
+        </button>
       </div>
     </div>
-    <div className="google-service-item">
-      <span className="google-service-icon">
-        <img
-          src="https://ssl.gstatic.com/images/branding/productlogos/calendar_2026/v2/ico/calendar_2026_256dp.ico"
-          alt="Google Calendar"
-          width="34"
-          height="34"
-        />
-      </span>
 
-      <div className="google-service-info">
-        <strong>Google Calendar</strong>
-        <small>Connected</small>
+    {googleConnected && (
+      <div className="conn-v7-services">
+        <div className="conn-v7-service-cell">
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/5/5f/Google_Drive_icon_%282026%29.svg"
+            alt="Google Drive"
+            width="28"
+            height="28"
+          />
+          <div className="conn-v7-service-copy">
+            <strong>Google Drive</strong>
+            <span className="conn-v7-check">✓ Connected</span>
+          </div>
+        </div>
+
+        <div className="conn-v7-service-cell">
+          <img
+            src="https://ssl.gstatic.com/images/branding/productlogos/calendar_2026/v2/ico/calendar_2026_256dp.ico"
+            alt="Google Calendar"
+            width="28"
+            height="28"
+          />
+          <div className="conn-v7-service-copy">
+            <strong>Google Calendar</strong>
+            <span className="conn-v7-check">✓ Connected</span>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+
+  {googleJustConnected && (
+    <div className="google-connection-success">
+      <span className="google-success-icon">✓</span>
+      <div>
+        <strong>Google account connected successfully!</strong>
+        <p>Google account: {googleEmail}</p>
       </div>
     </div>
-  </div>
-)}
-{googleError && (
-  <div className="google-connection-error">
-    <strong>Google connection failed</strong>
-    <p>{googleError}</p>
-    <small>Please check your connection and try again.</small>
-  </div>
-)}
-<div className="google-account-note">
-  <span className="google-note-icon">ⓘ</span>
-<span>Manage your Google connection and sign-in settings here.</span></div>
+  )}
 
-</section>
-
-<section className="panel padded">
-  <h2>Change password</h2>
-
-<form onSubmit={changePassword}>
-  <label>
-    Current password
-    <div className="password-input-wrapper">
-      <input
-        required
-        type={showCurrentPassword ? "text" : "password"}
-        value={password.currentPassword}
-        onChange={(e) =>
-          setPassword({ ...password, currentPassword: e.target.value })
-        }
-      />
-      <button
-        type="button"
-        className="password-toggle-btn"
-        onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-        aria-label={showCurrentPassword ? "Hide password" : "Show password"}
-      >
-     {showCurrentPassword ? "🙈" : "👁️"}
-      </button>
+  {googleError && (
+    <div className="google-connection-error">
+      <strong>Google connection failed</strong>
+      <p>{googleError}</p>
+      <small>Please check your connection and try again.</small>
     </div>
-  </label>
+  )}
 
-  <label>
-    New password
-    <div className="password-input-wrapper">
-      <input
-        required
-        minLength="8"
-        type={showNewPassword ? "text" : "password"}
-        value={password.newPassword}
-        onChange={(e) =>
-          setPassword({ ...password, newPassword: e.target.value })
-        }
-      />
-      <button
-        type="button"
-        className="password-toggle-btn"
-        onClick={() => setShowNewPassword(!showNewPassword)}
-        aria-label={showNewPassword ? "Hide password" : "Show password"}
-      >
-       {showNewPassword ? "🙈" : "👁️"}
-      </button>
-    </div>
-  </label>
-
-  <button className="primary-btn full">Change password</button>
-</form></section><section className="panel padded danger-panel">
-  <h2>Danger zone</h2>
-
-  <p className="muted">
-    Permanently delete your account, projects, and exports.
-  </p>
-
-  <div className="danger-actions">
-    <button
-      type="button"
-      className="logout-danger-btn"
-      onClick={logout}
-    >
-      <span className="logout-danger-icon" aria-hidden="true">
-        ⇥
-      </span>
-
-      <span className="logout-danger-text">
-        <strong>Logout</strong>
-        <small>Sign out from this device</small>
-      </span>
-    </button>
-
-    <button
-      type="button"
-      className="delete-btn"
-      onClick={remove}
-    >
-      Delete account
-    </button>
+  <div className="google-account-note">
+    <span className="google-note-icon">ⓘ</span>
+    <span>Manage your Google connection and sign-in settings here.</span>
   </div>
 </section>
-</div>
-</section>
-</Layout>;
+          <section className="panel padded">
+            <h2>Change password</h2>
+
+            <form onSubmit={changePassword}>
+              <label>
+                Current password
+                <div className="password-input-wrapper">
+                  <input
+                    required
+                    type={showCurrentPassword ? "text" : "password"}
+                    value={password.currentPassword}
+                    onChange={(e) =>
+                      setPassword({ ...password, currentPassword: e.target.value })
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="password-toggle-btn"
+                    onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                    aria-label={showCurrentPassword ? "Hide password" : "Show password"}
+                  >
+                    {showCurrentPassword ? "🙈" : "👁️"}
+                  </button>
+                </div>
+              </label>
+
+              <label>
+                New password
+                <div className="password-input-wrapper">
+                  <input
+                    required
+                    minLength="8"
+                    type={showNewPassword ? "text" : "password"}
+                    value={password.newPassword}
+                    onChange={(e) =>
+                      setPassword({ ...password, newPassword: e.target.value })
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="password-toggle-btn"
+                    onClick={() => setShowNewPassword(!showNewPassword)}
+                    aria-label={showNewPassword ? "Hide password" : "Show password"}
+                  >
+                    {showNewPassword ? "🙈" : "👁️"}
+                  </button>
+                </div>
+              </label>
+
+              <button className="primary-btn full">Change password</button>
+            </form>
+          </section>
+
+          <section className="panel padded danger-zone-v1">
+            <div className="danger-zone-head">
+              <h2>
+                Danger zone <span className="danger-zone-warn-icon" aria-hidden="true">⚠</span>
+              </h2>
+              <p>Permanently delete your account, projects, and exports.</p>
+            </div>
+
+            <div className="danger-zone-rows">
+              <div className="danger-zone-row">
+                <div className="danger-zone-row-left">
+                  <span className="danger-row-icon danger-row-icon--neutral" aria-hidden="true">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                      <polyline points="16 17 21 12 16 7" />
+                      <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                  </span>
+                  <div className="danger-row-copy">
+                    <strong>Logout</strong>
+                    <span>Sign out from this device</span>
+                  </div>
+                </div>
+
+                <button type="button" className="danger-logout-btn" onClick={logout}>
+                  Logout
+                </button>
+              </div>
+
+              <div className="danger-zone-row">
+                <div className="danger-zone-row-left">
+                  <span className="danger-row-icon danger-row-icon--alert" aria-hidden="true">
+                    !
+                  </span>
+                  <div className="danger-row-copy">
+                    <strong>Delete account</strong>
+                    <span>Permanently delete your profile and all workspace data</span>
+                  </div>
+                </div>
+
+                <button type="button" className="danger-delete-btn" onClick={remove}>
+                  Delete account
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </Layout>
+  );
 }
 
 function NotificationHistory({ user, navigate, logout }) {
@@ -1928,6 +2496,201 @@ const openTicket = async (ticketId) => {
     )}
   </div>
 </section>
+      </section>
+    </Layout>
+  );
+}
+
+function Announcements({ user, navigate, logout }) {
+  const announcements = [
+    {
+      id: 1,
+      title: "Welcome to SRS AI!",
+      description: "Welcome to SRS AI. Create projects, clarify requirements and generate professional Software Requirements Specification documents.",
+      priority: "Important",
+      date: "November 24, 2026"
+    },
+    {
+      id: 2,
+      title: "Google Integration Available",
+      description: "You can connect your Google account to export SRS documents to Google Drive and manage project deadlines through Google Calendar.",
+      priority: "Normal",
+      date: "November 24, 2026"
+    },
+    {
+      id: 3,
+      title: "Stay Updated",
+      description: "Check this page regularly for new features, improvements and important SRS AI updates.",
+      priority: "Normal",
+      date: "November 24, 2026"
+    }
+  ];
+
+  return (
+    <Layout user={user} page="announcements" navigate={navigate} logout={logout}>
+      <section className="content">
+        <div className="welcome">
+          <div>
+            <small>ANNOUNCEMENTS</small>
+            <h1>What's happening at SRS AI?</h1>
+            <p>Stay updated with the latest news, features and important updates.</p>
+          </div>
+        </div>
+
+        <section className="panel padded">
+          <div className="section-head">
+            <div>
+              <h2>Latest Announcements</h2>
+              <p>Updates and news from SRS AI.</p>
+            </div>
+          </div>
+
+          <div className="announcement-list">
+            {announcements.map((item) => (
+              <article className="announcement-card" key={item.id}>
+                <div className="announcement-card-top">
+                  <span className={`announcement-priority ${item.priority.toLowerCase()}`}>
+                    {item.priority}
+                  </span>
+                  <small>{item.date}</small>
+                </div>
+
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      </section>
+    </Layout>
+  );
+}
+function AboutSRS({ user, navigate, logout }) {
+  const features = [
+    {
+      icon: "🚀",
+      title: "Create Projects",
+      description: "Start and manage your software projects."
+    },
+    {
+      icon: "🤖",
+      title: "AI-Guided Requirements",
+      description: "Get smart suggestions and clarify requirements."
+    },
+    {
+      icon: "📄",
+      title: "Generate SRS Documents",
+      description: "Create professional Software Requirements Specification documents."
+    },
+    {
+      icon: "📥",
+      title: "Export Documents",
+      description: "Download documents in PDF and DOCX formats."
+    },
+    {
+      icon: "📁",
+      title: "Google Drive Integration",
+      description: "Export documents directly to Google Drive."
+    },
+    {
+      icon: "📅",
+      title: "Google Calendar Integration",
+      description: "Manage project deadlines through calendar events."
+    },
+    {
+      icon: "📊",
+      title: "Project Management",
+      description: "Track project details, technologies and progress."
+    },
+    {
+      icon: "🎧",
+      title: "Support Centre",
+      description: "Get assistance whenever you need it."
+    }
+  ];
+
+  return (
+    <Layout user={user} page="about" navigate={navigate} logout={logout}>
+      <section className="content about-page">
+
+        <div className="about-hero">
+          <div>
+            <small style={{ color: "#d9d0ff" }}>GET TO KNOW US</small>
+            <h1>About SRS AI</h1>
+            <h2>Your Smart Software Requirements Assistant</h2>
+            <p>
+              SRS AI is an AI-powered platform designed to simplify
+              and improve the software requirements planning process.
+            </p>
+          </div>
+          <div className="about-hero-icon">🤖</div>
+        </div>
+
+        <div className="about-intro-grid">
+          <div className="panel padded about-info-card">
+            <span className="about-big-icon">🎯</span>
+            <h2>Our Purpose</h2>
+            <p>
+              To make software requirements planning easier,
+              more organized and more efficient for students,
+              developers and project teams.
+            </p>
+          </div>
+
+          <div className="panel padded about-info-card">
+            <span className="about-big-icon">⭐</span>
+            <h2>Why SRS AI?</h2>
+            <p>
+              Creating clear and professional SRS documents can be
+              time-consuming. SRS AI helps users collect, clarify
+              and document requirements with AI assistance.
+            </p>
+          </div>
+        </div>
+
+        <div className="panel padded about-features">
+          <h2>✨ Key Features</h2>
+
+          <div className="about-features-grid">
+            {features.map((feature, index) => (
+              <div className="about-feature-card" key={index}>
+                <span>{feature.icon}</span>
+                <div>
+                  <h3>{feature.title}</h3>
+                  <p>{feature.description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+<div className="about-bottom-grid">
+  <div className="about-bottom-card">
+    <h2 style={{ color: "#19152e" }}>
+      👥 Who Can Use SRS AI?
+    </h2>
+    <p style={{ color: "#4b465e" }}>
+      Students, developers, project teams and anyone
+      planning a software application.
+    </p>
+  </div>
+
+  <div className="about-bottom-card">
+    <h2 style={{ color: "#19152e" }}>
+      🏆 Our Goal
+    </h2>
+    <p style={{ color: "#4b465e" }}>
+      Make software requirements planning easier,
+      smarter and more efficient.
+    </p>
+  </div>
+
+  <div className="about-brand-card">
+    <h2>SRS AI</h2>
+    <p style={{ color: "#eeeaff" }}>Build Better. Plan Smarter.</p>
+    <span>Version 1.0.0</span>
+  </div>
+</div>
+
       </section>
     </Layout>
   );
@@ -2670,17 +3433,165 @@ placeholder="Reply to the user..."    value={replyMessage}
   );
 }
 function Modal({ title, onClose, children }) { return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal" onMouseDown={(event) => event.stopPropagation()}><div className="section-head"><h2>{title}</h2><button className="icon-btn" onClick={onClose}>×</button></div>{children}</div></div>; }
-
+function PasswordToggleIcon({ visible }) {
+  return visible ? (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+      <line x1="1" y1="1" x2="23" y2="23" />
+    </svg>
+  ) : (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
 export default function App() {
-  const [session, setSession] = useState(() => { const saved = sessionStorage.getItem("srs-session"); return saved ? JSON.parse(saved) : null; }); const [page, setPage] = useState("dashboard"); const [projectId, setProjectId] = useState(null);
-  const login = (value) => { sessionStorage.setItem("srs-token", value.token); sessionStorage.setItem("srs-session", JSON.stringify(value.user)); setSession(value.user); };
-  const logout = () => { if (!window.confirm("Log out of SRS AI? You can sign back in any time.")) return; sessionStorage.removeItem("srs-token"); sessionStorage.removeItem("srs-session"); setSession(null); };
-  const navigate = (next, id = null) => { setPage(next); setProjectId(id); };
+  const [session, setSession] = useState(() => {
+    const saved = sessionStorage.getItem("srs-session");
+    return saved ? JSON.parse(saved) : null;
+  });
+  const [page, setPage] = useState("dashboard");
+  const [projectId, setProjectId] = useState(null);
+  const [showWelcome, setShowWelcome] = useState(false);
+  const [welcomePercent, setWelcomePercent] = useState(0);
+
+  const login = (value) => {
+    sessionStorage.setItem("srs-token", value.token);
+    sessionStorage.setItem("srs-session", JSON.stringify(value.user));
+    setSession(value.user);
+  };
+
+  const logout = () => {
+    if (!window.confirm("Log out of SRS AI? You can sign back in any time.")) return;
+    sessionStorage.removeItem("srs-token");
+    sessionStorage.removeItem("srs-session");
+    sessionStorage.removeItem("showWelcomeScreen");
+    setShowWelcome(false);
+    setSession(null);
+  };
+
+  const navigate = (next, id = null) => {
+    setPage(next);
+    setProjectId(id);
+  };
+
+  useEffect(() => {
+    if (session && sessionStorage.getItem("showWelcomeScreen") === "false") {
+      sessionStorage.removeItem("showWelcomeScreen");
+      setShowWelcome(false);
+      setWelcomePercent(0);
+
+      const start = Date.now();
+      const duration = 2500;
+      const interval = setInterval(() => {
+        const elapsed = Date.now() - start;
+        const pct = Math.min(100, Math.round((elapsed / duration) * 100));
+        setWelcomePercent(pct);
+      }, 50);
+
+      const timer = setTimeout(() => {
+        clearInterval(interval);
+        setShowWelcome(false);
+      }, 3000);
+
+      return () => {
+        clearInterval(interval);
+        clearTimeout(timer);
+      };
+    }
+  }, [session]);
+
   if (!session) return <Auth onLogin={login} />;
+
+ if (showWelcome) {
+    const firstName = session.name ? session.name.split(" ")[0] : "there";
+    const steps = [
+      { label: "Syncing active SRS projects", threshold: 10 },
+      { label: "Loading AI clarification engine", threshold: 45 },
+      { label: "Workspace ready", threshold: 80 },
+    ];
+
+    return (
+      <div className="welcome-splash-page">
+        <div className="welcome-splash-card">
+          <div className="welcome-splash-header">
+            <div className="welcome-splash-logo">
+              <span className="welcome-splash-badge">S</span>
+              <span className="welcome-splash-brand">SRS AI</span>
+            </div>
+            <span className="welcome-splash-eyebrow">✦ WORKSPACE READY</span>
+          </div>
+
+          <h1>Welcome back, {firstName}!</h1>
+
+          <div className="welcome-checklist" role="list">
+            {steps.map((step) => {
+              const done = welcomePercent >= step.threshold;
+              return (
+                <div
+                  key={step.label}
+                  className={`welcome-check-row ${done ? "done" : ""}`}
+                  role="listitem"
+                >
+                  <span className="welcome-check-icon">
+                    {done ? "✓" : "•"}
+                  </span>
+                  <span>{step.label}</span>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="welcome-splash-bar">
+            <div
+              className="welcome-splash-fill"
+              style={{ width: `${welcomePercent}%` }}
+            />
+          </div>
+          <div className="welcome-splash-status">
+            Loading workspace... {welcomePercent}%
+          </div>
+
+          <button
+            type="button"
+            className="welcome-skip-btn"
+            onClick={() => setShowWelcome(false)}
+          >
+            Enter workspace now →
+          </button>
+        </div>
+      </div>
+    );
+  }
   if (page === "project" && projectId) return <Project user={session} id={projectId} navigate={navigate} logout={logout} />;
   if (page === "templates") return <Templates user={session} navigate={navigate} logout={logout} />;
   if (page === "settings") return <Settings user={session} setUser={setSession} navigate={navigate} logout={logout} />;
   if (page === "notifications") return <NotificationHistory user={session} navigate={navigate} logout={logout} />;
+  if (page === "announcements") return <Announcements user={session} navigate={navigate} logout={logout} />;
+  if (page === "about") return <AboutSRS user={session} navigate={navigate} logout={logout} />;
   if (page === "help") return <HelpSupport user={session} navigate={navigate} logout={logout} />;
   if (page === "admin-support") return <AdminSupport user={session} navigate={navigate} logout={logout} />;
   return <DashboardV2 user={session} navigate={navigate} logout={logout} openProject={(id) => navigate("project", id)} page={page === "projects" ? "projects" : "dashboard"} />;
