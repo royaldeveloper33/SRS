@@ -1725,16 +1725,6 @@ useEffect(() => {
     <Layout user={{ ...user, ...profile }} page="settings" navigate={navigate} logout={logout}>
       <section className="content settings">
         <div className="welcome">
-          <div className="mobile-settings-blocked-wrap">
-  <div className="mobile-settings-admin-notice" role="status" aria-live="polite">
-    <div className="mobile-settings-admin-notice-title">
-      Settings is currently disabled by the admin.
-    </div>
-    <div className="mobile-settings-admin-notice-sub">
-      Available soon for mobile version.
-    </div>
-  </div>
-</div>
           <div>
             <small>ACCOUNT</small>
             <h1>Settings</h1>
@@ -1781,22 +1771,6 @@ useEffect(() => {
               </div>
             </div>
           )}
-{isMobile ? (
-  <div className="mobile-settings-blocked-wrap">
-    <div className="mobile-settings-admin-notice" role="status" aria-live="polite">
-      <div className="mobile-settings-admin-notice-title">
-        Settings is currently disabled by the admin.
-      </div>
-      <div className="mobile-settings-admin-notice-sub">
-        Available soon for mobile version.
-      </div>
-    </div>
-  </div>
-) : (
-  <>
-    {/* existing settings content */}
-  </>
-)}
           <section className="panel padded">
             <div className="section-head">
               <div>
