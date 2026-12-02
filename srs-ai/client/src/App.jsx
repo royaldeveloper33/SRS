@@ -147,22 +147,7 @@ await new Promise((resolve) => setTimeout(resolve, 800));
           <b>Ask the right clarification questions</b>
           <b>Generate a professional SRS in minutes</b>
           <b>Keep every version in one workspace</b>
-          <div className="auth-workflow-card">
-            <span className="auth-workflow-eyebrow">WORKFLOW PREVIEW</span>
-            <div className="auth-workflow-steps">
-              <span className="auth-workflow-step">
-                <span className="step-dot">1</span> Idea
-              </span>
-              <span className="auth-workflow-arrow" aria-hidden="true">→</span>
-              <span className="auth-workflow-step">
-                <span className="step-dot">2</span> AI Clarification
-              </span>
-              <span className="auth-workflow-arrow" aria-hidden="true">→</span>
-              <span className="auth-workflow-step">
-                <span className="step-dot">3</span> Structured SRS
-              </span>
-            </div>
-          </div>
+        
         </div>
         <footer>© 2026 SRS AI · Build with confidence</footer>
       </section>
@@ -344,10 +329,10 @@ await new Promise((resolve) => setTimeout(resolve, 800));
                   </div>
 
                   <div className="google-login-wrapper">
-                    <div
+                  <div
                       id="google-login-button"
                       style={{
-                        display: googleProgress > 0 ? "none" : "block",
+                        display: googleProgress > 0 ? "none" : "flex",
                       }}
                       ref={(element) => {
                         if (
@@ -361,10 +346,16 @@ await new Promise((resolve) => setTimeout(resolve, 800));
                             callback: googleLogin,
                           });
 
+                          const buttonWidth = Math.min(
+                            Math.max(element.offsetWidth || 300, 220),
+                            400
+                          );
+
                           window.google.accounts.id.renderButton(element, {
                             theme: "outline",
                             size: "large",
-                            width: 360,
+                            shape: "rectangular",
+                            width: buttonWidth,
                             text: "continue_with",
                           });
                         }
@@ -372,19 +363,17 @@ await new Promise((resolve) => setTimeout(resolve, 800));
                     ></div>
 
                     {googleProgress > 0 && (
-                      <div className="google-progress">
-                        <span>
-                          Signing in with Google... {googleProgress}%
-                        </span>
+                      <div className="google-progress" role="status" aria-live="polite">
+                        <span>Signing in with Google... {googleProgress}%</span>
                         <div className="login-progress-bar">
                           <div
                             className="login-progress-fill"
                             style={{ width: `${googleProgress}%` }}
-                          ></div>
+                          />
                         </div>
                       </div>
                     )}
-                  </div>
+                    </div>
                 </>
               )}
 
@@ -465,7 +454,163 @@ function Sidebar({ page, navigate, user }) {
     </aside>
   );
 }
-function MobileNav({ page, navigate }) { return <nav className="mobile-nav" aria-label="Main navigation"><button className={page === "dashboard" ? "active" : ""} onClick={() => navigate("dashboard")}><i>⌂</i><span>Dashboard</span></button><button className={page === "projects" || page === "project" ? "active" : ""} onClick={() => navigate("projects")}><i>▤</i><span>Projects</span></button><button className={page === "templates" ? "active" : ""} onClick={() => navigate("templates")}><i>▱</i><span>Templates</span></button><button className={page === "settings" ? "active" : ""} onClick={() => navigate("settings")}><i>⚙</i><span>Settings</span></button></nav>; }
+function MobileNav({ page, navigate, user }) {
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  const isAdmin = user?.email?.toLowerCase() === "sabeel1775@gmail.com";
+
+  const moreItems = [
+    {
+      id: "announcements",
+      label: "Announcements",
+      icon: (
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M3 11l14-5v12L3 13v-2z" />
+          <path d="M17 9a3 3 0 0 1 0 6" />
+        </svg>
+      )
+    },
+    {
+      id: "about",
+      label: "About SRS AI",
+      icon: (
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 10v6M12 7h.01" />
+        </svg>
+      )
+    },
+    {
+      id: "settings",
+      label: "Settings",
+      icon: (
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      )
+    },
+    {
+      id: "help",
+      label: "Help & Support",
+      icon: (
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9.6 9a2.5 2.5 0 0 1 4.8.8c0 2-2.4 2.5-2.4 4.2M12 17h.01" />
+        </svg>
+      )
+    },
+    ...(isAdmin
+      ? [
+          {
+            id: "admin-support",
+            label: "Admin Support",
+            icon: (
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M3 10l9-7 9 7v10H3V10z" />
+                <path d="M9 20v-6h6v6" />
+              </svg>
+            )
+          }
+        ]
+      : [])
+  ];
+
+  const isMoreActive = moreItems.some((item) => item.id === page);
+
+  const handleSelect = (targetPage) => {
+    setMoreOpen(false);
+    navigate(targetPage);
+  };
+
+  return (
+    <>
+      {moreOpen && (
+        <div
+          className="mobile-more-backdrop"
+          onClick={() => setMoreOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {moreOpen && (
+        <div className="mobile-more-menu" role="menu" aria-label="More navigation options">
+          {moreItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="menuitem"
+              className={`mobile-more-item ${page === item.id ? "active" : ""}`}
+              onClick={() => handleSelect(item.id)}
+            >
+              <span className="mobile-more-icon">{item.icon}</span>
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <nav className="mobile-nav" aria-label="Main navigation">
+        <button
+          type="button"
+          className={page === "dashboard" ? "active" : ""}
+          onClick={() => handleSelect("dashboard")}
+        >
+          <i>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
+            </svg>
+          </i>
+          <span>Dashboard</span>
+        </button>
+
+        <button
+          type="button"
+          className={page === "projects" || page === "project" ? "active" : ""}
+          onClick={() => handleSelect("projects")}
+        >
+          <i>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <path d="M8 9h8M8 13h6" />
+            </svg>
+          </i>
+          <span>Projects</span>
+        </button>
+
+        <button
+          type="button"
+          className={page === "templates" ? "active" : ""}
+          onClick={() => handleSelect("templates")}
+        >
+          <i>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <path d="M14 2v6h6M8 13h8M8 17h5" />
+            </svg>
+          </i>
+          <span>Templates</span>
+        </button>
+
+        <button
+          type="button"
+          className={isMoreActive || moreOpen ? "active" : ""}
+          aria-expanded={moreOpen}
+          onClick={() => setMoreOpen((prev) => !prev)}
+        >
+          <i>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="5" cy="12" r="1.6" fill="currentColor" />
+              <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+              <circle cx="19" cy="12" r="1.6" fill="currentColor" />
+            </svg>
+          </i>
+          <span>More</span>
+        </button>
+      </nav>
+    </>
+  );
+}
 function ProjectOverviewTools({ openProject }) {
   const [projects, setProjects] = useState([]);
   const [message, setMessage] = useState("");
@@ -541,52 +686,6 @@ function ProjectOverviewTools({ openProject }) {
         </div>
       )}
 
-      <section className="project-overview-tools panel">
-        <div className="section-head">
-          <div>
-            <small>PROJECT OVERVIEW</small>
-            <h2>Quick project tools</h2>
-            <p>Keep important projects organised and on schedule.</p>
-          </div>
-        </div>
-        {message && <div className="message notice">{message}</div>}
-        {projects.length ? (
-          <div className="overview-list">
-            {projects.slice(0, 4).map((project) => (
-              <article key={project.id} className="overview-item">
-                <button className="overview-main" onClick={() => openProject(project.id)}>
-                  <i style={{ background: project.color || projectIconColor(project.id) }}>
-                    {project.icon || project.name?.charAt(0).toUpperCase() || "P"}
-                  </i>
-                  <span>
-                    <b>{project.name}</b>
-                    <small>
-                      {project.client_name || "No client added"} · {deadlineLabel(project.deadline)}
-                    </small>
-                  </span>
-                </button>
-                <span className={`overview-status ${project.status}`}>{project.status.replace("_", " ")}</span>
-                <div className="overview-actions">
-                  <button title="Favorite" onClick={() => action(project, "favorite")}>
-                    {project.is_favorite ? "★" : "☆"}
-                  </button>
-                  <button title="Duplicate" onClick={() => action(project, "duplicate")}>
-                    ⧉
-                  </button>
-                  <button title="Archive" onClick={() => action(project, "archive")}>
-                    ⌑
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div className="empty">
-            <b>No projects yet</b>
-            <span>Create your first project to use these tools.</span>
-          </div>
-        )}
-      </section>
     </>
   );
 }
@@ -725,13 +824,24 @@ useEffect(() => {
     <Sidebar {...{ page, navigate, user }} />
     <main className="main">
   <header className="topbar">
+    <div className="brand">
+  <span className="brand-mark">S</span>
+  <span>
+    SRS <i>AI</i>
+  </span>
+</div>
+<span className="topbar-divider" />
         <div className="topbar-left-group">
           <div className="topbar-left">
             <h1 className="topbar-title">
               {page ? page.charAt(0).toUpperCase() + page.slice(1) : "Dashboard"}
             </h1>
-            <span className="topbar-date">
+          <span className="topbar-date topbar-date-desktop">
               {now.toLocaleDateString(undefined, { dateStyle: "full" })},{" "}
+              {now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
+            </span>
+            <span className="topbar-date-mobile">
+              {now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} •{" "}
               {now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
             </span>
           </div>
@@ -784,8 +894,7 @@ useEffect(() => {
       )}
       {children}
     </main>
-    <MobileNav {...{ page, navigate }} />
-  </div>
+<MobileNav {...{ page, navigate, user }} />  </div>
 );
 }
 function Dashboard({ user, navigate, openProject, logout, page }) {const [loading, setLoading] = useState(true);
@@ -821,7 +930,8 @@ const load = useCallback(async () => {
   const duplicate = async (project) => { try { const copy = await api(`/api/projects/${project.id}/duplicate`, { method: "POST" }); openProject(copy.id); } catch (err) { setError(err.message); } };
   const archive = async (project) => { try { await api(`/api/projects/${project.id}/archive`, { method: "POST" }); await load(); } catch (err) { setError(err.message); } };
   const favorite = async (project) => { try { await api(`/api/projects/${project.id}/favorite`, { method: "POST" }); await load(); } catch (err) { setError(err.message); } };
-  return <Layout user={user} page="dashboard" navigate={navigate} logout={logout}><section className="content"><div className="welcome"><div><small>YOUR WORKSPACE</small><h1>Good to see you, {user.name.split(" ")[0]}.</h1><p>Turn ideas into requirements your team can build with confidence.</p></div><button className="primary-btn" onClick={() => setShowCreate(true)}>＋ New project</button></div><div className="dashboard-stats" aria-label="Workspace statistics"><article><strong>{stats.total}</strong><span>Total projects</span></article><article><strong>{stats.draft}</strong><span>Draft projects</span></article><article><strong>{stats.completed}</strong><span>Completed</span></article><article><strong>{stats.exported}</strong><span>Documents exported</span></article></div>{error && <div className="message error">{error}</div>}<div className="toolbar"><input placeholder="Search projects…" value={search} onChange={(e) => setSearch(e.target.value)} /><select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All statuses</option><option value="draft">Draft</option><option value="in_progress">In progress</option><option value="complete">Complete</option><option value="archived">Archived</option></select><select value={sort} onChange={(e) => setSort(e.target.value)}><option value="updated">Recently updated</option><option value="name">Name</option></select></div><section className="panel">{loading ? <GenerateLoader
+  return <Layout user={user} page="dashboard" navigate={navigate} logout={logout}><section className="content"><div className="welcome"><div><small>
+    </small><h1>Good to see you, {user.name.split(" ")[0]}.</h1><p>Turn ideas into requirements your team can build with confidence.</p></div><button className="primary-btn" onClick={() => setShowCreate(true)}>＋ New project</button></div><div className="dashboard-stats" aria-label="Workspace statistics"><article><strong>{stats.total}</strong><span>Total projects</span></article><article><strong>{stats.draft}</strong><span>Draft projects</span></article><article><strong>{stats.completed}</strong><span>Completed</span></article><article><strong>{stats.exported}</strong><span>Documents exported</span></article></div>{error && <div className="message error">{error}</div>}<div className="toolbar"><input placeholder="Search projects…" value={search} onChange={(e) => setSearch(e.target.value)} /><select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All statuses</option><option value="draft">Draft</option><option value="in_progress">In progress</option><option value="complete">Complete</option><option value="archived">Archived</option></select><select value={sort} onChange={(e) => setSort(e.target.value)}><option value="updated">Recently updated</option><option value="name">Name</option></select></div><section className="panel">{loading ? <GenerateLoader
   label={`Opening your project... ${projectProgress}%`}
   detail="Loading your requirements workspace…"
   progress={projectProgress}
@@ -833,50 +943,262 @@ const load = useCallback(async () => {
   </strong>
 </div><button className="primary-btn full">Create project →</button></form></Modal>}</Layout>;
 }
-
 function DashboardV2({ user, navigate, openProject, logout, page }) {
   const welcomeKey = `srs-welcome-complete-${user.id || user.email}`;
   const [showLoginBanner, setShowLoginBanner] = useState(true);
 
-useEffect(() => {
-  const timer = setTimeout(() => {
-    setShowLoginBanner(false);
-  }, 4500);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowLoginBanner(false);
+    }, 4500);
 
-  return () => clearTimeout(timer);
-}, []);
-{showLoginBanner && (
-  <div className="login-welcome-strip">
-    {/* Your compact welcome strip JSX */}
-  </div>
-)}
+    return () => clearTimeout(timer);
+  }, []);
+
   const [projects, setProjects] = useState([]);
   const [showCreate, setShowCreate] = useState(false);
   const [error, setError] = useState("");
-  const [showWelcome, setShowWelcome] = useState(() => !localStorage.getItem(welcomeKey));
+  const [showWelcome, setShowWelcome] = useState(true);
   const [form, setForm] = useState({ name: "", clientIdea: "", client_name: "", deadline: "", projectType: "Web application" });
-  const load = useCallback(async () => { try { setProjects(await api("/api/projects?sort=deadline")); } catch (err) { setError(err.message); } }, []);
-  useEffect(() => { load(); }, [load]);
-  const finishWelcome = () => { localStorage.setItem(welcomeKey, "true"); setShowWelcome(false); };
-  const create = async (event) => { event.preventDefault(); try { const project = await api("/api/projects", { method: "POST", body: JSON.stringify({ ...form, notes: `Project type: ${form.projectType}` }) }); finishWelcome(); openProject(project.id); } catch (err) { setError(err.message); } };
-  const dueText = (deadline) => { if (!deadline) return "No target date"; const days = Math.ceil((new Date(deadline) - new Date()) / 86400000); return days < 0 ? `${Math.abs(days)} days overdue` : days === 0 ? "Due today" : `Due in ${days} days`; };
+
+  const load = useCallback(async () => {
+    try {
+      setProjects(await api("/api/projects?sort=deadline"));
+    } catch (err) {
+      setError(err.message);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const finishWelcome = () => {
+    localStorage.setItem(welcomeKey, "true");
+    setShowWelcome(false);
+  };
+
+  const create = async (event) => {
+    event.preventDefault();
+    try {
+      const project = await api("/api/projects", {
+        method: "POST",
+        body: JSON.stringify({ ...form, notes: `Project type: ${form.projectType}` })
+      });
+      finishWelcome();
+      openProject(project.id);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const dueText = (deadline) => {
+    if (!deadline) return "No target date";
+    const days = Math.ceil((new Date(deadline) - new Date()) / 86400000);
+    return days < 0
+      ? `${Math.abs(days)} days overdue`
+      : days === 0
+      ? "Due today"
+      : `Due in ${days} days`;
+  };
+
   const activeProjects = projects.filter((project) => !["complete", "archived"].includes(project.status)).length;
   const approvedProjects = projects.filter((project) => project.status === "complete").length;
-  const urgentProjects = projects.filter((project) => { if (!project.deadline || project.status === "complete" || project.status === "archived") return false; const days = Math.ceil((new Date(project.deadline) - new Date()) / 86400000); return days <= 3; }).length;
-  const upcomingDeadlines = projects.filter((project) => project.deadline && project.status !== "complete" && project.status !== "archived").sort((a, b) => new Date(a.deadline) - new Date(b.deadline)).slice(0, 4);
-  return <Layout user={user} page={page} navigate={navigate} logout={logout}>
-    <section className="content dashboard-content">
-      <div className="welcome dashboard-hero"><div><small>YOUR WORKSPACE</small><h1>Welcome back, {user.name.split(" ")[0]}.</h1><p>Organise your ideas, clarify the scope, and create SRS documents your team can confidently build from.</p></div><button className="primary-btn hero-cta" onClick={() => setShowCreate(true)}>＋ New project</button></div>
-      {error && <div className="message error">{error}</div>}
-      <section className="dashboard-card-grid" aria-label="Project summary"><article className="dashboard-card"><span className="dashboard-card-icon">▤</span><div><small>TOTAL PROJECTS</small><strong>{projects.length}</strong><p>All projects in your workspace</p></div></article><article className="dashboard-card"><span className="dashboard-card-icon active">↗</span><div><small>ACTIVE WORK</small><strong>{activeProjects}</strong><p>Projects currently in progress</p></div></article><article className="dashboard-card"><span className="dashboard-card-icon approved">✓</span><div><small>APPROVED</small><strong>{approvedProjects}</strong><p>Projects ready to deliver</p></div></article><article className={`dashboard-card ${urgentProjects ? "alert" : ""}`}><span className="dashboard-card-icon deadline">◷</span><div><small>DEADLINE ALERTS</small><strong>{urgentProjects}</strong><p>{urgentProjects ? "Due soon or overdue" : "Nothing urgent right now"}</p></div></article></section>
-      {showWelcome && <section className="welcome-launchpad" aria-label="Getting started"><div className="launchpad-grid"><div className="launchpad-copy"><div className="launchpad-title-row"><span className="launchpad-orb">✦</span><small>WELCOME TO SRS AI</small></div><h2>Turn your next big idea into a build-ready plan.</h2><p>Create a project, complete the guided discovery questions, and get a professional SRS ready for your client and development team.</p><div className="launchpad-buttons"><button className="primary-btn" onClick={() => setShowCreate(true)}>Create your first project <span>→</span></button><button className="welcome-dismiss" type="button" onClick={finishWelcome}>I’ll explore first</button></div></div><div className="launchpad-steps"><div className="launchpad-progress"><span>Getting started</span><b>3 simple steps</b></div><article><i>01</i><span><b>Capture the project</b><small>Add the client, completion date, and your software idea.</small></span><em>→</em></article><article><i>02</i><span><b>Answer with confidence</b><small>Use guided choices to clarify the project scope.</small></span><em>→</em></article><article><i>03</i><span><b>Deliver the SRS</b><small>Generate, review, and export a polished document.</small></span></article></div></div></section>}
-      <section className="panel deadline-calendar"><div className="section-head"><div><small>UPCOMING DEADLINES</small><h2>Delivery calendar</h2><p>Keep an eye on the next project milestones.</p></div><button className="text-btn" onClick={() => navigate("projects")}>View projects</button></div>{upcomingDeadlines.length ? <div className="deadline-list">{upcomingDeadlines.map((project) => <button key={project.id} onClick={() => openProject(project.id)}><i>{new Date(project.deadline).toLocaleDateString(undefined, { month: "short" }).toUpperCase()}<b>{new Date(project.deadline).getDate()}</b></i><span><b>{project.name}</b><small>{project.client_name || "No client added"} · {dueText(project.deadline)}</small></span><em>→</em></button>)}</div> : <div className="empty compact-empty"><b>No upcoming deadlines</b><span>Add a completion date to a project to see it here.</span></div>}</section>
-      <section className="panel projects-panel"><div className="section-head"><div><small>ALL PROJECTS</small><h2>Your project workspace</h2></div>{projects.length > 0 && <span className="project-count">{projects.length} active</span>}</div>{projects.length ? <div className="overview-list">{projects.map((project, index) => <article key={project.id} className="overview-item animated-project" style={{ "--item-index": index }}><button className="overview-main" onClick={() => openProject(project.id)}><i style={{ background: project.color || projectIconColor(project.id) }}>{project.icon || project.name?.charAt(0).toUpperCase() || "P"}</i><span><b>{project.name}</b><small>{project.client_name || "No client"} · {dueText(project.deadline)}</small></span></button><span className={`overview-status ${project.status}`}>{project.status.replace("_", " ")}</span></article>)}</div> : <div className="empty compact-empty"><b>No projects yet</b><span>Create your first project to start organising requirements.</span></div>}</section>
-    </section>
-    {showCreate && <Modal title="Plan a new project" onClose={() => setShowCreate(false)}><form onSubmit={create}><label>Project name<input required maxLength="255" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></label><label>Client name <small>(optional)</small><input maxLength="150" placeholder="Client or company" value={form.client_name} onChange={(event) => setForm({ ...form, client_name: event.target.value })} /></label><label>Target completion date <small>(optional)</small><input type="date" min={new Date().toISOString().slice(0, 10)} value={form.deadline} onChange={(event) => setForm({ ...form, deadline: event.target.value })} /></label><label>Project type<select value={form.projectType} onChange={(event) => setForm({ ...form, projectType: event.target.value })}><option>Web application</option><option>Mobile application</option><option>Business portal</option><option>E-commerce store</option><option>Internal tool</option></select></label><label>What are you building?<textarea required rows="5" value={form.clientIdea} onChange={(event) => setForm({ ...form, clientIdea: event.target.value })} /></label><p className="form-hint">After creation, we add starter questions about users, access, goals, and sensitive data.</p><button className="primary-btn full">Create project →</button></form></Modal>}
-  </Layout>;
-}
+  const urgentProjects = projects.filter((project) => {
+    if (!project.deadline || project.status === "complete" || project.status === "archived") return false;
+    const days = Math.ceil((new Date(project.deadline) - new Date()) / 86400000);
+    return days <= 3;
+  }).length;
+  const upcomingDeadlines = projects
+    .filter((project) => project.deadline && project.status !== "complete" && project.status !== "archived")
+    .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
+    .slice(0, 4);
 
+  return (
+    <Layout user={user} page={page} navigate={navigate} logout={logout}>
+      <section className="content dashboard-content">
+        <div className="welcome dashboard-hero">
+          <div>
+            <small>YOUR WORKSPACE</small>
+            <h1>Welcome back, {user.name.split(" ")[0]}.</h1>
+            <p>Organise your ideas, clarify the scope, and create SRS documents your team can confidently build from.</p>
+          </div>
+          <button className="primary-btn hero-cta" onClick={() => setShowCreate(true)}>＋ New project</button>
+        </div>
+
+        {error && <div className="message error">{error}</div>}
+
+        <section className="dashboard-card-grid" aria-label="Project summary">
+          <article className="dashboard-card">
+            <span className="dashboard-card-icon">▤</span>
+            <div>
+              <small>TOTAL PROJECTS</small>
+              <strong>{projects.length}</strong>
+              <p>All projects in your workspace</p>
+            </div>
+          </article>
+          <article className="dashboard-card">
+            <span className="dashboard-card-icon active">↗</span>
+            <div>
+              <small>ACTIVE WORK</small>
+              <strong>{activeProjects}</strong>
+              <p>Projects currently in progress</p>
+            </div>
+          </article>
+          <article className="dashboard-card">
+            <span className="dashboard-card-icon approved">✓</span>
+            <div>
+              <small>APPROVED</small>
+              <strong>{approvedProjects}</strong>
+              <p>Projects ready to deliver</p>
+            </div>
+          </article>
+          <article className={`dashboard-card ${urgentProjects ? "alert" : ""}`}>
+            <span className="dashboard-card-icon deadline">◷</span>
+            <div>
+              <small>DEADLINE ALERTS</small>
+              <strong>{urgentProjects}</strong>
+              <p>{urgentProjects ? "Due soon or overdue" : "Nothing urgent right now"}</p>
+            </div>
+          </article>
+        </section>
+
+
+        {showWelcome && (
+          <section className="welcome-launchpad" aria-label="Getting started">
+            <div className="launchpad-grid">
+              <div className="launchpad-copy">
+                <div className="launchpad-title-row">
+                  <span className="launchpad-orb">✦</span>
+                  <small>WELCOME TO SRS AI</small>
+                </div>
+                <h2>Turn your next big idea into a build-ready plan.</h2>
+                <p>Create a project, complete the guided discovery questions, and get a professional SRS ready for your client and development team.</p>
+                <div className="launchpad-buttons">
+                  <button className="primary-btn" onClick={() => setShowCreate(true)}>Create your first project <span>→</span></button>
+                  <button className="welcome-dismiss" type="button" onClick={finishWelcome}>I’ll explore first</button>
+                </div>
+              </div>
+              <div className="launchpad-steps">
+                <div className="launchpad-progress"><span>Getting started</span><b>3 simple steps</b></div>
+                <article><i>01</i><span><b>Capture the project</b><small>Add the client, completion date, and your software idea.</small></span><em>→</em></article>
+                <article><i>02</i><span><b>Answer with confidence</b><small>Use guided choices to clarify the project scope.</small></span><em>→</em></article>
+                <article><i>03</i><span><b>Deliver the SRS</b><small>Generate, review, and export a polished document.</small></span></article>
+              </div>
+            </div>
+          </section>
+        )}
+              <section className="project-overview-tools panel">
+        <div className="section-head">
+          <div>
+            <small>PROJECT OVERVIEW</small>
+            <h2>Quick project tools</h2>
+            <p>Keep important projects organised and on schedule.</p>
+          </div>
+        </div>
+        {projects.length ? (
+          <div className="overview-list">
+            {projects.slice(0, 4).map((project) => (
+              <article key={project.id} className="overview-item">
+                <button className="overview-main" onClick={() => openProject(project.id)}>
+                  <i style={{ background: project.color || projectIconColor(project.id) }}>
+                    {project.icon || project.name?.charAt(0).toUpperCase() || "P"}
+                  </i>
+                  <span>
+                    <b>{project.name}</b>
+                    <small>
+                      {project.client_name || "No client added"} · {dueText(project.deadline)}
+                    </small>
+                  </span>
+                </button>
+                <span className={`overview-status ${project.status}`}>{project.status.replace("_", " ")}</span>
+                <div className="overview-actions">
+                  <button title="Favorite" onClick={() => action(project, "favorite")}>
+                    {project.is_favorite ? "★" : "☆"}
+                  </button>
+                  <button title="Duplicate" onClick={() => action(project, "duplicate")}>
+                    ⧉
+                  </button>
+                  <button title="Archive" onClick={() => action(project, "archive")}>
+                    ⌑
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="empty">
+            <b>No projects yet</b>
+            <span>Create your first project to use these tools.</span>
+          </div>
+        )}
+      </section>
+        <section className="panel deadline-calendar">
+          <div className="section-head">
+            <div>
+              <small>UPCOMING DEADLINES</small>
+              <h2>Delivery calendar</h2>
+              <p>Keep an eye on the next project milestones.</p>
+            </div>
+            <button className="text-btn" onClick={() => navigate("projects")}>View projects</button>
+          </div>
+          {upcomingDeadlines.length ? (
+            <div className="deadline-list">
+              {upcomingDeadlines.map((project) => (
+                <button key={project.id} onClick={() => openProject(project.id)}>
+                  <i>{new Date(project.deadline).toLocaleDateString(undefined, { month: "short" }).toUpperCase()}<b>{new Date(project.deadline).getDate()}</b></i>
+                  <span><b>{project.name}</b><small>{project.client_name || "No client added"} · {dueText(project.deadline)}</small></span>
+                  <em>→</em>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="empty compact-empty"><b>No upcoming deadlines</b><span>Add a completion date to a project to see it here.</span></div>
+          )}
+        </section>
+
+        <section className="panel projects-panel">
+          <div className="section-head">
+            <div>
+              <small>ALL PROJECTS</small>
+              <h2>Your project workspace</h2>
+            </div>
+            {projects.length > 0 && <span className="project-count">{projects.length} active</span>}
+          </div>
+          {projects.length ? (
+            <div className="overview-list">
+              {projects.map((project, index) => (
+                <article key={project.id} className="overview-item animated-project" style={{ "--item-index": index }}>
+                  <button className="overview-main" onClick={() => openProject(project.id)}>
+                    <i style={{ background: project.color || projectIconColor(project.id) }}>{project.icon || project.name?.charAt(0).toUpperCase() || "P"}</i>
+                    <span><b>{project.name}</b><small>{project.client_name || "No client"} · {dueText(project.deadline)}</small></span>
+                  </button>
+                  <span className={`overview-status ${project.status}`}>{project.status.replace("_", " ")}</span>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="empty compact-empty"><b>No projects yet</b><span>Create your first project to start organising requirements.</span></div>
+          )}
+        </section>
+      </section>
+
+      {showCreate && (
+        <Modal title="Plan a new project" onClose={() => setShowCreate(false)}>
+          <form onSubmit={create}>
+            <label>Project name<input required maxLength="255" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></label>
+            <label>Client name <small>(optional)</small><input maxLength="150" placeholder="Client or company" value={form.client_name} onChange={(event) => setForm({ ...form, client_name: event.target.value })} /></label>
+            <label>Target completion date <small>(optional)</small><input type="date" min={new Date().toISOString().slice(0, 10)} value={form.deadline} onChange={(event) => setForm({ ...form, deadline: event.target.value })} /></label>
+            <label>Project type<select value={form.projectType} onChange={(event) => setForm({ ...form, projectType: event.target.value })}><option>Web application</option><option>Mobile application</option><option>Business portal</option><option>E-commerce store</option><option>Internal tool</option></select></label>
+            <label>What are you building?<textarea required rows="5" value={form.clientIdea} onChange={(event) => setForm({ ...form, clientIdea: event.target.value })} /></label>
+            <p className="form-hint">After creation, we add starter questions about users, access, goals, and sensitive data.</p>
+            <button className="primary-btn full">Create project →</button>
+          </form>
+        </Modal>
+      )}
+    </Layout>
+  );
+}
 function DocumentDeliveryTools({ document, project }) {
   const [message, setMessage] = useState("");
   const [versions, setVersions] = useState([]);
@@ -988,8 +1310,6 @@ function DocumentDeliveryTools({ document, project }) {
           Print SRS
         </button>
       </div>
-
-      {message && <div className="message notice">{message}</div>}
 
       {showVersions && (
         <div className="version-compare">
@@ -1392,6 +1712,15 @@ function Settings({ user, setUser, navigate, logout }) {
     setNote("Profile photo removed.");
   };
 
+  const [isMobile, setIsMobile] = useState(() =>
+  typeof window !== "undefined" ? window.innerWidth <= 768 : false
+);
+
+useEffect(() => {
+  const handleResize = () => setIsMobile(window.innerWidth <= 768);
+  window.addEventListener("resize", handleResize);
+  return () => window.removeEventListener("resize", handleResize);
+}, []);
   return (
     <Layout user={{ ...user, ...profile }} page="settings" navigate={navigate} logout={logout}>
       <section className="content settings">
@@ -1442,7 +1771,16 @@ function Settings({ user, setUser, navigate, logout }) {
               </div>
             </div>
           )}
-
+{isMobile && (
+  <div className="mobile-settings-admin-notice" role="status" aria-live="polite">
+    <div className="mobile-settings-admin-notice-title">
+      Settings is currently disabled by the admin.
+    </div>
+    <div className="mobile-settings-admin-notice-sub">
+      Available soon for mobile version.
+    </div>
+  </div>
+)}
           <section className="panel padded">
             <div className="section-head">
               <div>

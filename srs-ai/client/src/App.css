@@ -9353,3 +9353,1612 @@ aside.sidebar.collapsed nav button {
     box-sizing: border-box !important;
   }
 }
+/* Compact mobile-only fix for Settings cards (Appearance, Profile, Connected accounts) */
+@media (max-width: 768px) {
+  /* 1. Tighten outer Settings page & card padding */
+  .settings-page,
+  .settings-container,
+  [class*="settings"] {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    box-sizing: border-box !important;
+  }
+
+  .settings-card,
+  [class*="settings"] .card,
+  [class*="settings"] section {
+    max-width: 420px !important;
+    width: 100% !important;
+    margin: 0 auto 12px auto !important;
+    padding: 14px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 2. COMPACT APPEARANCE: Make Light/Dark shorter & put Accent Colours in a 4-column grid */
+  [class*="appearance"] [class*="theme"],
+  [class*="appearance"] > div:first-of-type {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  [class*="appearance"] [class*="theme"] > div,
+  [class*="appearance"] [class*="option"] {
+    padding: 10px 8px !important;
+    min-height: auto !important;
+  }
+
+  /* Put all 8 Accent Colour swatches into 4 columns (2 compact rows instead of 4 tall rows) */
+  [class*="accent"] [class*="grid"],
+  [class*="accent"] [class*="colors"],
+  [class*="swatch"] {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px 6px !important;
+    justify-items: center !important;
+    text-align: center !important;
+  }
+
+  /* 3. COMPACT PROFILE: Smaller avatar + side-by-side stacked buttons with zero overlap */
+  [class*="profile"] [class*="photo"],
+  [class*="profile"] [class*="avatar-box"],
+  [class*="profile"] [class*="avatar-row"] {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: 10px !important;
+    margin-bottom: 12px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  [class*="profile"] img,
+  [class*="profile"] [class*="avatar"] {
+    width: 64px !important;
+    height: 64px !important;
+    min-width: 64px !important;
+    min-height: 64px !important;
+    border-radius: 12px !important;
+    object-fit: cover !important;
+  }
+
+  [class*="profile"] [class*="actions"],
+  [class*="profile"] [class*="buttons"] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  [class*="profile"] [class*="actions"] button,
+  [class*="profile"] [class*="buttons"] button {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 32px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+  }
+
+  /* Tighten Profile form inputs */
+  [class*="profile"] input,
+  [class*="profile"] select {
+    height: 38px !important;
+    padding: 6px 10px !important;
+    margin-bottom: 8px !important;
+  }
+
+  /* 4. COMPACT CONNECTED ACCOUNTS: Keep Google, Drive & Calendar tight */
+  [class*="connected"] > div {
+    padding: 10px 12px !important;
+    margin-bottom: 8px !important;
+  }
+
+  [class*="connected"] button {
+    height: 32px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+}
+/* Mobile-only width adjustment for Settings cards (keeps design & desktop untouched) */
+@media (max-width: 768px) {
+  .settings-page,
+  .settings-container,
+  .settings-content,
+  [class*="settings-page"],
+  [class*="settings-container"],
+  .main:has(.settings-card),
+  .main:has([class*="settings"]) {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    box-sizing: border-box !important;
+  }
+
+  .settings-page > div,
+  .settings-container > div,
+  .settings-content > div,
+  .settings-card,
+  [class*="settings"] .card,
+  [class*="settings"] [class*="card"],
+  [class*="settings"] section {
+    width: 100% !important;
+    max-width: 420px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* MOBILE SETTINGS PAGE FIX */
+@media (max-width: 700px) {
+
+  .settings,
+  .settings-page,
+  .settings-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .settings-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    gap: 14px !important;
+  }
+
+  .settings-card,
+  .settings-section,
+  .settings-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+    margin: 0 0 14px !important;
+    padding: 16px !important;
+  }
+
+  .settings input,
+  .settings select,
+  .settings button {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .settings input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .settings button {
+    white-space: normal;
+  }
+
+  .settings {
+    padding: 12px !important;
+    overflow-x: hidden;
+  }
+
+  .settings h2,
+  .settings h3 {
+    overflow-wrap: anywhere;
+  }
+
+  main {
+    padding-bottom: 100px !important;
+  }
+}
+@media (min-width: 900px) {
+  .welcome-launchpad {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 20px !important;
+    overflow: hidden !important;
+  }
+
+  .launchpad-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) !important;
+    align-items: stretch !important;
+    width: 100% !important;
+  }
+
+  .launchpad-copy {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 36px 40px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    border-right: 1px solid rgba(110, 96, 168, 0.14) !important;
+  }
+
+  .launchpad-copy h2 {
+    font-size: 1.75rem !important;
+    line-height: 1.2 !important;
+    max-width: 16ch !important;
+    margin: 14px 0 12px !important;
+  }
+
+  .launchpad-copy p {
+    font-size: 0.92rem !important;
+    line-height: 1.55 !important;
+    max-width: 44ch !important;
+    margin-bottom: 22px !important;
+  }
+
+  .launchpad-buttons {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+
+  .welcome-dismiss {
+    padding-left: 4px !important;
+    font-size: 0.85rem !important;
+  }
+
+  .launchpad-steps {
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 36px 40px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+  }
+
+  .launchpad-progress {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding-bottom: 14px !important;
+    border-bottom: 1px solid rgba(110, 96, 168, 0.14) !important;
+    margin-bottom: 4px !important;
+  }
+
+  .launchpad-steps article {
+    width: 100% !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 14px !important;
+    padding: 15px 0 !important;
+    border-bottom: 1px solid rgba(110, 96, 168, 0.12) !important;
+  }
+
+  .launchpad-steps article:last-child {
+    border-bottom: none !important;
+    padding-bottom: 0 !important;
+  }
+
+  .launchpad-steps article > span {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  .launchpad-steps article > em {
+    margin-left: 4px !important;
+    flex-shrink: 0 !important;
+  }
+}
+/* Match 4 dashboard summary cards to SRS AI purple theme in dark mode */
+.app.dark .dashboard-card-grid .dashboard-card {
+  background: linear-gradient(145deg, #211b32, #181326) !important;
+  border-color: #3d3154 !important;
+  box-shadow: 0 8px 22px rgba(10, 7, 20, 0.35) !important;
+}
+
+.app.dark .dashboard-card-grid .dashboard-card:hover {
+  border-color: #8060c5 !important;
+}
+
+.app.dark .dashboard-card-grid .dashboard-card-icon,
+.app.dark .dashboard-card-grid .dashboard-card-icon.active,
+.app.dark .dashboard-card-grid .dashboard-card-icon.approved {
+  background: rgba(128, 96, 197, 0.2) !important;
+  color: #c4adff !important;
+}
+
+.app.dark .dashboard-card-grid .dashboard-card-icon.deadline {
+  background: rgba(196, 173, 255, 0.14) !important;
+  color: #d8c8ff !important;
+}
+
+.app.dark .dashboard-card-grid .dashboard-card.alert {
+  border-color: #6845b5 !important;
+  background: linear-gradient(145deg, #261e3b, #191426) !important;
+}
+
+.app.dark .dashboard-card-grid .dashboard-card strong {
+  color: #f4f0ff !important;
+}
+
+.app.dark .dashboard-card-grid .dashboard-card small {
+  color: #b7a9dc !important;
+}
+
+.app.dark .dashboard-card-grid .dashboard-card p {
+  color: #9689b8 !important;
+}
+/* Match Delivery calendar date cards & active badge to purple dark theme */
+.app.dark .deadline-list button {
+  background: linear-gradient(145deg, #211b32, #181326) !important;
+  border-color: #3d3154 !important;
+}
+
+.app.dark .deadline-list button:hover {
+  border-color: #8060c5 !important;
+}
+
+.app.dark .deadline-list i {
+  background: rgba(128, 96, 197, 0.22) !important;
+  color: #c4adff !important;
+}
+
+.app.dark .deadline-list em {
+  color: #c4adff !important;
+}
+
+.app.dark .project-count {
+  background: rgba(128, 96, 197, 0.22) !important;
+  color: #d8c8ff !important;
+}
+/* Replace mint/green ring & accents on Getting Started card with purple/lavender */
+.welcome-launchpad::after,
+.welcome-launchpad *::after,
+.launchpad-grid::after,
+.launchpad-steps::after {
+  border-color: rgba(128, 96, 197, 0.14) !important;
+  background: radial-gradient(circle, rgba(128, 96, 197, 0.12), transparent 68%) !important;
+}
+
+.app:not(.dark) .launchpad-steps em,
+.app:not(.dark) .launchpad-steps article > em {
+  color: #8060c5 !important;
+}
+
+.app:not(.dark) .launchpad-progress,
+.app:not(.dark) .launchpad-steps article {
+  border-color: rgba(128, 96, 197, 0.14) !important;
+}
+/* Match GETTING STARTED & I'll explore first to SRS AI purple theme */
+.app:not(.dark) .welcome-launchpad .launchpad-progress,
+.app:not(.dark) .welcome-launchpad .launchpad-progress span,
+.app:not(.dark) .welcome-launchpad .launchpad-progress b {
+  color: #6845b5 !important;
+}
+
+.app:not(.dark) .welcome-launchpad .welcome-dismiss {
+  color: #6845b5 !important;
+}
+
+.app:not(.dark) .welcome-launchpad .welcome-dismiss:hover {
+  color: #8060c5 !important;
+}
+
+.app.dark .welcome-launchpad .launchpad-progress,
+.app.dark .welcome-launchpad .launchpad-progress span,
+.app.dark .welcome-launchpad .launchpad-progress b {
+  color: #c4adff !important;
+}
+
+.app.dark .welcome-launchpad .welcome-dismiss {
+  color: #c4adff !important;
+}
+
+.app.dark .welcome-launchpad .welcome-dismiss:hover {
+  color: #ffffff !important;
+}
+/* Keep project rows in "Your project workspace" away from card corners */
+.projects-panel .project-row,
+.projects-panel .overview-item {
+  margin-left: 16px !important;
+  margin-right: 16px !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+  box-sizing: border-box !important;
+}
+
+.projects-panel .project-row.header {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 24px !important;
+  padding-right: 24px !important;
+}
+
+@media (max-width: 700px) {
+  .projects-panel .project-row,
+  .projects-panel .overview-item {
+    margin-left: 10px !important;
+    margin-right: 10px !important;
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+  }
+}
+/* Add inner padding to Your project workspace & Project Overview cards */
+.panel:has(.overview-list),
+.panel:has(.project-row) {
+  padding: 20px 24px !important;
+}
+
+.panel:has(.overview-list) .overview-item,
+.panel:has(.project-row) .project-row {
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+
+@media (max-width: 700px) {
+  .panel:has(.overview-list),
+  .panel:has(.project-row) {
+    padding: 15px 16px !important;
+  }
+}
+.project-overview-tools {
+  margin-top: 22px !important;
+  margin-bottom: 22px !important;
+}
+/* Fix double-grid squeeze so Getting Started spans the full right half */
+@media (min-width: 900px) {
+  .welcome-launchpad {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .welcome-launchpad .launchpad-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1.15fr !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .welcome-launchpad .launchpad-copy,
+  .welcome-launchpad .launchpad-steps {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+/* Replace green bottom-right ring shadow with a subtle purple glow */
+.welcome-launchpad::after {
+  border-color: rgba(196, 173, 255, 0.14) !important;
+  background: radial-gradient(circle, rgba(128, 96, 197, 0.14), transparent 70%) !important;
+  box-shadow: none !important;
+}
+/* Replace green glow behind "+ New project" in .dashboard-hero with purple */
+.dashboard-hero::after,
+.app.dark .dashboard-hero::after {
+  background: radial-gradient(circle, rgba(128, 96, 197, 0.2), transparent 67%) !important;
+}
+/* Replace green hover rows, card surface, and action buttons in dark mode */
+.app.dark .project-overview-tools,
+.app.dark .panel:has(.overview-list),
+.app.dark .panel:has(.project-row) {
+  background: #1b192b !important;
+  border-color: #39334f !important;
+}
+
+.app.dark .overview-item {
+  border-color: #322c47 !important;
+  border-radius: 8px !important;
+}
+
+.app.dark .overview-item:hover,
+.app.dark .overview-item.animated-project:hover {
+  background: rgba(128, 96, 197, 0.16) !important;
+}
+
+.app:not(.dark) .overview-item:hover,
+.app:not(.dark) .overview-item.animated-project:hover {
+  background: rgba(128, 96, 197, 0.06) !important;
+}
+
+.app.dark .overview-actions button {
+  background: #231e36 !important;
+  border-color: #3f365c !important;
+  color: #c4adff !important;
+}
+
+.app.dark .overview-actions button:hover {
+  background: rgba(128, 96, 197, 0.28) !important;
+  border-color: #8060c5 !important;
+  color: #ffffff !important;
+}
+
+.app.dark .overview-status {
+  color: #c4adff !important;
+}
+/* Hide .topbar .brand on desktop (sidebar already shows SRS AI) */
+@media (min-width: 769px) {
+  .topbar .brand,
+  .topbar .topbar-divider {
+    display: none !important;
+  }
+}
+
+/* Mobile topbar: S SRS AI | Dashboard + compact bell & avatar */
+@media (max-width: 768px) {
+  .topbar {
+    padding: 0 12px !important;
+    min-height: 60px !important;
+    height: 60px !important;
+    gap: 8px !important;
+  }
+
+  .topbar-left-group {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin-top: 0 !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  .topbar .brand {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+  }
+
+  .topbar .brand-mark,
+  .topbar .brand-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    border-radius: 8px !important;
+    background: #7655b5 !important;
+    color: #ffffff !important;
+    font-size: 0.85rem !important;
+    font-weight: 800 !important;
+  }
+
+  .topbar .brand > span:last-child,
+  .topbar .brand-title {
+    display: inline-block !important;
+    max-width: none !important;
+    opacity: 1 !important;
+    font-size: 0.98rem !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    white-space: nowrap !important;
+  }
+
+  .topbar .brand i {
+    color: #7655b5 !important;
+    font-style: normal !important;
+  }
+
+  .app.dark .topbar .brand > span:last-child,
+  .app.dark .topbar .brand-title {
+    color: #f8fafc !important;
+  }
+
+  .app.dark .topbar .brand i {
+    color: #c4adff !important;
+  }
+
+  .topbar-divider {
+    display: block !important;
+    width: 1px !important;
+    height: 20px !important;
+    background: rgba(148, 163, 184, 0.35) !important;
+    flex-shrink: 0 !important;
+  }
+
+  .topbar-left {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  .topbar-title {
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+
+  .topbar-actions {
+    gap: 8px !important;
+    margin-top: 0 !important;
+    flex-shrink: 0 !important;
+  }
+
+  .topbar .notification-bell {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 9px !important;
+  }
+
+  .topbar .topbar-avatar,
+  .topbar-actions .topbar-avatar {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    border-radius: 9px !important;
+    border-width: 2px !important;
+  }
+
+  .topbar .topbar-avatar img,
+  .topbar-actions .topbar-avatar img {
+    border-radius: 7px !important;
+  }
+}
+/* Fix clipped/tall profile icon in mobile topbar */
+@media (max-width: 768px) {
+  .topbar {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    padding: 0 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  .topbar-left-group {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+    margin-right: 0 !important;
+  }
+
+  .topbar-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex: 0 0 auto !important;
+    margin-left: auto !important;
+  }
+
+  .topbar-actions .topbar-avatar,
+  .topbar .topbar-avatar,
+  .topbar-actions > button:has(img),
+  .topbar-actions > div:has(img),
+  .topbar-actions > span:has(img) {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    padding: 0 !important;
+    border-radius: 9px !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+  }
+
+  .topbar-actions img,
+  .topbar .topbar-avatar img {
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 100% !important;
+    min-height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+    border-radius: 7px !important;
+  }
+}
+/* Keep mobile page title prominent while preventing "..." truncation on the date */
+@media (max-width: 768px) {
+  .topbar-left-group {
+    gap: 8px !important;
+  }
+
+  .topbar .brand {
+    gap: 6px !important;
+  }
+
+  .topbar .brand-mark,
+  .topbar .brand-badge {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    font-size: 0.85rem !important;
+  }
+
+  .topbar .brand > span:last-child,
+  .topbar .brand-title {
+    font-size: 0.96rem !important;
+  }
+
+  .topbar-title {
+    font-size: 1.02rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+  }
+}
+/* Ensure mobile topbar and interactive controls receive clicks */
+@media (max-width: 768px) {
+  .topbar,
+  .topbar-left-group,
+  .topbar-actions,
+  .topbar button,
+  .topbar a,
+  .topbar .topbar-avatar {
+    pointer-events: auto !important;
+  }
+
+  .topbar::before,
+  .topbar::after,
+  .topbar-left-group::before,
+  .topbar-left-group::after,
+  .topbar-actions::before,
+  .topbar-actions::after {
+    pointer-events: none !important;
+  }
+
+  .topbar-actions,
+  .topbar button,
+  .topbar .topbar-avatar {
+    position: relative !important;
+    z-index: 5 !important;
+  }
+}
+/* Clean mobile topbar spacing, date under title, and reliable clicks */
+@media (max-width: 768px) {
+  .topbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 8px 12px !important;
+    min-height: 62px !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  .topbar .brand {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex: 0 0 auto !important;
+    margin-right: 2px !important;
+  }
+
+  .topbar .topbar-divider {
+    display: block !important;
+    width: 1px !important;
+    height: 24px !important;
+    flex: 0 0 auto !important;
+    margin: 0 4px !important;
+    background: rgba(148, 163, 184, 0.35) !important;
+  }
+
+  .topbar-left-group {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    margin-left: 4px !important;
+  }
+
+  .topbar-title {
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .topbar-date {
+    display: block !important;
+    font-size: 0.62rem !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    opacity: 0.72 !important;
+    white-space: nowrap !important;
+  }
+
+  .topbar-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex: 0 0 auto !important;
+    position: relative !important;
+    z-index: 20 !important;
+  }
+
+  .topbar-profile summary {
+    list-style: none !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    pointer-events: auto !important;
+  }
+
+  .topbar-profile summary::-webkit-details-marker {
+    display: none !important;
+  }
+
+  .topbar-profile .topbar-profile-name {
+    display: none !important;
+  }
+
+  .topbar-profile .topbar-avatar {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+    border-radius: 9px !important;
+    overflow: hidden !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+}
+/* =========================================================
+   Mobile Bottom Navigation (Dashboard, Projects, Templates, More)
+   ========================================================= */
+.mobile-nav,
+.mobile-more-menu,
+.mobile-more-backdrop {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .main {
+    padding-bottom: 86px !important;
+  }
+
+  .mobile-more-backdrop {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 998 !important;
+    background: rgba(15, 12, 29, 0.28) !important;
+  }
+
+  .mobile-more-menu {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    position: fixed !important;
+    right: 12px !important;
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 68px) !important;
+    z-index: 1001 !important;
+    min-width: 205px !important;
+    padding: 8px !important;
+    background: #1d1831 !important;
+    border: 1px solid #383056 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 16px 38px rgba(13, 10, 26, 0.45) !important;
+    pointer-events: auto !important;
+  }
+
+  .mobile-more-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 11px !important;
+    width: 100% !important;
+    height: 40px !important;
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    color: #e6e2f5 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+  }
+
+  .mobile-more-item:hover {
+    background: rgba(128, 96, 197, 0.22) !important;
+    color: #ffffff !important;
+  }
+
+  .mobile-more-item.active {
+    background: #6b568f !important;
+    color: #ffffff !important;
+  }
+
+  .mobile-more-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 20px !important;
+    height: 20px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .mobile-nav {
+    position: fixed !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    z-index: 1000 !important;
+    height: 60px !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 5px !important;
+    background: #1d1831 !important;
+    border: 1px solid #383056 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 12px 35px rgba(13, 10, 26, 0.38) !important;
+    pointer-events: auto !important;
+  }
+
+  .mobile-nav button {
+    position: relative !important;
+    z-index: 1001 !important;
+    height: 48px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 4px 2px !important;
+    border: 0 !important;
+    border-radius: 11px !important;
+    background: transparent !important;
+    color: #c5bedc !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+  }
+
+  .mobile-nav button i {
+    font-style: normal !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 1 !important;
+  }
+
+  .mobile-nav button span {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+  }
+
+  .mobile-nav button.active {
+    background: #6b568f !important;
+    color: #ffffff !important;
+  }
+}
+/* =========================================================
+   Ultra-Snug Mobile Topbar (Zero Gap Between Dashboard & Date)
+   ========================================================= */
+.topbar-date-mobile {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .topbar-date-desktop {
+    display: none !important;
+  }
+
+  .topbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding: 6px 12px !important;
+    min-height: 52px !important;
+    height: auto !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .topbar .brand {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+  }
+
+  .topbar .brand-mark,
+  .topbar .brand-badge {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    font-size: 0.82rem !important;
+    border-radius: 7px !important;
+  }
+
+  .topbar .brand > span:last-child,
+  .topbar .brand-title {
+    font-size: 0.92rem !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+  }
+
+  .topbar .topbar-divider {
+    display: block !important;
+    width: 1px !important;
+    height: 18px !important;
+    margin: 0 1px 0 2px !important;
+    flex: 0 0 auto !important;
+    background: #e3dcf5 !important;
+    opacity: 0.65 !important;
+  }
+
+  .topbar-left-group {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .topbar-left {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-width: 0 !important;
+  }
+@media (max-width: 768px) {
+  .topbar-left {
+    gap: 0 !important;
+  }
+
+  .topbar-title {
+    font-size: 1.05rem !important;
+    font-weight: 800 !important;
+    line-height: 0.9 !important;
+    letter-spacing: -0.015em !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .topbar-date-mobile {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 1px 6px !important;
+    margin: -8px 0 0 0 !important;
+    border-radius: 999px !important;
+    background: #f1eef9 !important;
+    border: 1px solid #dfd6f5 !important;
+    color: #4f3f7a !important;
+    font-size: 0.68rem !important;
+    font-weight: 600 !important;
+    line-height: 1.05 !important;
+    white-space: nowrap !important;
+  }
+}
+  .app.dark .topbar-date-mobile {
+    background: rgba(128, 96, 197, 0.18) !important;
+    border-color: rgba(196, 173, 255, 0.25) !important;
+    color: #e2d6ff !important;
+  }
+
+  .topbar-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    flex: 0 0 auto !important;
+    margin-left: auto !important;
+  }
+
+  .topbar .notification-bell {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    border-radius: 7px !important;
+  }
+
+  .topbar .topbar-avatar,
+  .topbar-actions .topbar-avatar {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    border-radius: 7px !important;
+  }
+}
+/* =========================================================
+   Fix Mobile Profile Dropdown Visibility (<= 768px)
+   ========================================================= */
+@media (max-width: 768px) {
+  .topbar {
+    overflow: visible !important;
+    z-index: 50 !important;
+  }
+
+  .topbar-profile {
+    position: relative !important;
+  }
+
+  .topbar-profile-menu {
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    right: 0 !important;
+    z-index: 100 !important;
+    min-width: 195px !important;
+    padding: 10px 12px !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+  }
+
+  .topbar-profile:not([open]) .topbar-profile-menu {
+    display: none !important;
+  }
+
+  .topbar-profile-menu span {
+    font-size: 0.78rem !important;
+    color: #64748b !important;
+    padding-bottom: 6px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    word-break: break-all !important;
+  }
+
+  .topbar-profile-menu button {
+    width: 100% !important;
+    padding: 7px 8px !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    color: #0f172a !important;
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+  }
+
+  .topbar-profile-menu button:hover {
+    background: #f3effb !important;
+    color: #6d28d9 !important;
+  }
+
+  .app.dark .topbar-profile-menu {
+    background: #1b192b !important;
+    border-color: #39334f !important;
+  }
+
+  .app.dark .topbar-profile-menu span {
+    color: #94a3b8 !important;
+    border-bottom-color: rgba(148, 163, 184, 0.16) !important;
+  }
+
+  .app.dark .topbar-profile-menu button {
+    color: #f8fafc !important;
+  }
+}
+/* =========================================================
+   Purple Summary Cards & Icon Badges (Light + Dark Mode)
+   ========================================================= */
+.app:not(.dark) .dashboard-card-grid .dashboard-card {
+  border-color: #e4ddf5 !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 8px 22px rgba(104, 69, 181, 0.05) !important;
+}
+
+.app:not(.dark) .dashboard-card-grid .dashboard-card:hover {
+  border-color: #c5b4ec !important;
+  box-shadow: 0 14px 28px rgba(104, 69, 181, 0.1) !important;
+}
+
+.app:not(.dark) .dashboard-card-grid .dashboard-card-icon,
+.app:not(.dark) .dashboard-card-grid .dashboard-card-icon.active,
+.app:not(.dark) .dashboard-card-grid .dashboard-card-icon.approved {
+  background: #f0eafd !important;
+  color: #6845b5 !important;
+}
+/* =========================================================
+   Darker Subtitle & "New to SRS AI?" on Mobile Login (<= 768px)
+   ========================================================= */
+@media (max-width: 768px) {
+  .auth-page .auth-card > p {
+    color: #46445e !important;
+    font-size: 0.88rem !important;
+    font-weight: 500 !important;
+  }
+
+  .auth-page .switch {
+    color: #3f3d56 !important;
+    font-size: 0.85rem !important;
+    font-weight: 500 !important;
+  }
+
+  .auth-page .switch button {
+    color: #30216f !important;
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
+  }
+}
+/* =========================================================
+   Clean Full-Width Google Login Button Alignment
+   ========================================================= */
+.auth-page .google-login-wrapper {
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  margin: 0 !important;
+}
+
+.auth-page #google-login-button {
+  width: 100% !important;
+  min-height: 44px !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+}
+
+.auth-page #google-login-button > div,
+.auth-page #google-login-button iframe {
+  margin: 0 auto !important;
+  border-radius: 8px !important;
+}
+/* =========================================================
+   Full-Width Single-Line Google Sign-In Progress State
+   ========================================================= */
+.auth-page .google-login-wrapper {
+  width: 100% !important;
+  max-width: 100% !important;
+  display: block !important;
+  margin: 0 !important;
+}
+
+.auth-page .google-progress {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 44px !important;
+  padding: 9px 14px !important;
+  border: 1px solid #dedaf0 !important;
+  border-radius: 8px !important;
+  background: #f5f3ff !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  box-sizing: border-box !important;
+}
+
+.auth-page .google-progress span {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  color: #30216f !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  text-align: center !important;
+}
+
+.auth-page .google-progress .login-progress-bar {
+  width: 100% !important;
+  height: 5px !important;
+  border-radius: 999px !important;
+  background: #e2dcf8 !important;
+  overflow: hidden !important;
+}
+
+.auth-page .google-progress .login-progress-fill {
+  height: 100% !important;
+  background: #30216f !important;
+  border-radius: 999px !important;
+  transition: width 0.2s ease !important;
+}
+.auth-page .google-login-wrapper:has(.google-progress) #google-login-button {
+  display: none !important;
+}
+/* =========================================================
+   Settings-Only Mobile Card & Swatch Stretch (<= 768px)
+   ========================================================= */
+@media (max-width: 768px) {
+  /* Outer Settings container & section cards ONLY */
+  .settings-page,
+  .settings-wrap,
+  .settings-card,
+  .settings-panel,
+  .settings-section {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .settings-card,
+  .settings-panel {
+    padding: 16px 14px !important;
+    border-radius: 16px !important;
+  }
+
+  /* Appearance cards (Light & Dark) stacked full-width */
+  .theme-options,
+  .appearance-grid,
+  .appearance-options {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .theme-option,
+  .theme-card,
+  .appearance-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    padding: 14px !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+
+  .theme-option > div,
+  .theme-card > div,
+  .appearance-card > div {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  /* Accent Colour options in a stretched 2x2 grid */
+  .accent-options,
+  .accent-grid,
+  .color-options,
+  .swatch-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .accent-option,
+  .accent-card,
+  .color-option,
+  .swatch-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  .accent-dot,
+  .accent-swatch,
+  .color-dot,
+  .swatch-dot {
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    max-width: 20px !important;
+    flex: 0 0 20px !important;
+    border-radius: 50% !important;
+  }
+}
+/* =========================================================
+   Settings Page Mobile Card Alignment & Stretching (<= 768px)
+   ========================================================= */
+@media (max-width: 768px) {
+  /* Target Settings view & its cards/sections cleanly */
+  .app[data-page="settings"] .main-content,
+  .app[data-page="settings"] .content-area,
+  .app[data-page="settings"] .page-container,
+  .settings-view,
+  .settings-page,
+  .settings-layout,
+  .settings-grid,
+  .settings-section,
+  .settings-card,
+  .account-card,
+  .preferences-card,
+  .profile-card,
+  .security-card,
+  .danger-zone-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .settings-card,
+  .account-card,
+  .preferences-card,
+  .profile-card,
+  .security-card,
+  .danger-zone-card {
+    padding: 16px 14px !important;
+    border-radius: 16px !important;
+  }
+
+  /* Appearance: Full-width stacked Light & Dark cards */
+  .theme-options,
+  .theme-grid,
+  .appearance-options,
+  .appearance-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .theme-option,
+  .theme-card,
+  .appearance-option,
+  .appearance-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 12px 14px !important;
+    border-radius: 14px !important;
+    box-sizing: border-box !important;
+  }
+
+  .theme-option-main,
+  .theme-card-content,
+  .appearance-card-body {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  .theme-option-main > div,
+  .theme-card-content > div,
+  .appearance-card-body > div {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  /* Accent Colour: 2-column stretched grid so labels & circles don't squish */
+  .accent-options,
+  .accent-grid,
+  .accent-colors,
+  .color-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .accent-option,
+  .accent-card,
+  .accent-swatch-card,
+  .color-option {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+    border-radius: 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  .accent-swatch,
+  .accent-dot,
+  .color-swatch,
+  .color-dot {
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    max-width: 20px !important;
+    flex: 0 0 20px !important;
+    border-radius: 50% !important;
+  }
+
+  /* Stack multi-column rows inside Settings (Workspace Preferences, Profile, Security, Danger Zone) */
+  .settings-card .form-row,
+  .settings-card .field-grid,
+  .settings-card .two-col,
+  .settings-card .grid-2,
+  .settings-card .danger-row,
+  .settings-card .security-row,
+  .settings-card .connected-account-row {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .settings-card input,
+  .settings-card select,
+  .settings-card textarea,
+  .settings-card button {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+/* =========================================================
+   Mobile Settings Full-Width Options & Swatches (<= 768px)
+   ========================================================= */
+@media (max-width: 768px) {
+  .app section button,
+  .app main > div > div button {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+/* TEMPORARY: Mobile-only Settings disabled banner (remove later) */
+.mobile-settings-admin-notice {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-settings-admin-notice {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    width: 100% !important;
+    margin: 0 0 12px 0 !important;
+    padding: 12px 14px !important;
+    border-radius: 12px !important;
+    background: #f5f3ff !important;
+    border: 1px solid #d8cff5 !important;
+    color: #30216f !important;
+    box-sizing: border-box !important;
+  }
+
+  .mobile-settings-admin-notice-title {
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+    color: #30216f !important;
+  }
+
+  .mobile-settings-admin-notice-sub {
+    font-size: 0.8rem !important;
+    font-weight: 500 !important;
+    color: #5b4999 !important;
+  }
+}
