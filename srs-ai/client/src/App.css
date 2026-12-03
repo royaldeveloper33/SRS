@@ -10683,390 +10683,580 @@ aside.sidebar.collapsed nav button {
   display: none !important;
 }
 /* =========================================================
-   Settings-Only Mobile Card & Swatch Stretch (<= 768px)
+   Mobile Settings Layout Match (<= 768px)
+   Desktop (> 768px) remains untouched
    ========================================================= */
 @media (max-width: 768px) {
-  /* Outer Settings container & section cards ONLY */
-  .settings-page,
-  .settings-wrap,
-  .settings-card,
-  .settings-panel,
-  .settings-section {
+  .content.settings {
+    max-width: 412px !important;
     width: 100% !important;
-    max-width: 100% !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
+    margin: 0 auto !important;
+    padding: 16px !important;
     box-sizing: border-box !important;
   }
 
-  .settings-card,
-  .settings-panel {
-    padding: 16px 14px !important;
-    border-radius: 16px !important;
+  .settings .settings-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+    width: 100% !important;
   }
 
-  /* Appearance cards (Light & Dark) stacked full-width */
-  .theme-options,
-  .appearance-grid,
-  .appearance-options {
+  .settings .panel.padded,
+  .settings .workspace-pref-card {
+    padding: 18px 16px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Appearance: Light & Dark side-by-side */
+  .settings .theme-options {
     display: grid !important;
-    grid-template-columns: 1fr !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 10px !important;
     width: 100% !important;
   }
 
-  .theme-option,
-  .theme-card,
-  .appearance-card {
+  .settings .theme-option {
+    min-height: 76px !important;
+    padding: 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Accent Colour: 2-column circular swatches */
+  .settings .accent-colors {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px 12px !important;
     width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
+  }
+
+  .settings .accent-swatch {
+    min-height: 78px !important;
+    box-sizing: border-box !important;
+  }
+
+  .settings .accent-swatch-circle {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+  }
+
+  /* Profile photo on left, stacked buttons on right */
+  .profile-settings-card .profile-photo-section {
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
-    justify-content: flex-start !important;
+    gap: 14px !important;
+    padding: 14px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .profile-settings-card .profile-photo {
+    width: 96px !important;
+    height: 96px !important;
+    min-width: 96px !important;
+    max-width: 96px !important;
+    flex: 0 0 96px !important;
+    border-radius: 18px !important;
+  }
+
+  .profile-settings-card .profile-photo-section .photo-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+  }
+
+  .profile-settings-card .profile-photo-section .photo-actions > .photo-btn,
+  .profile-settings-card .profile-photo-section .photo-actions > .remove-photo-btn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    width: 100% !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 12px !important;
+    margin: 0 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Connected accounts & Danger zone buttons */
+  .settings .google-account-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .settings .connect-google-btn {
+    width: 100% !important;
+    height: 36px !important;
+    min-height: 36px !important;
+  }
+
+  .settings .danger-logout-btn,
+  .settings .danger-delete-btn {
+    width: 100% !important;
+    height: 40px !important;
+    min-height: 40px !important;
+  }
+}
+/* =========================================================
+   Stretch Every Settings Card Wider on Mobile Only (<= 768px)
+   ========================================================= */
+@media (max-width: 768px) {
+  .content.settings,
+  .settings,
+  .settings-page,
+  .settings-container,
+  .settings-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    box-sizing: border-box !important;
+  }
+
+  .settings .settings-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .settings .panel,
+  .settings .panel.padded,
+  .settings .workspace-pref-card,
+  .settings .settings-card,
+  .settings section {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
     padding: 14px !important;
     box-sizing: border-box !important;
-    overflow: visible !important;
   }
-
-  .theme-option > div,
-  .theme-card > div,
-  .appearance-card > div {
-    min-width: 0 !important;
-    flex: 1 1 auto !important;
-  }
-
-  /* Accent Colour options in a stretched 2x2 grid */
-  .accent-options,
-  .accent-grid,
-  .color-options,
-  .swatch-grid {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 10px !important;
-    width: 100% !important;
-  }
-
-  .accent-option,
-  .accent-card,
-  .color-option,
-  .swatch-card {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
+}
+@media (max-width: 768px) {
+  .profile-settings-card .profile-photo-section .photo-actions > label.photo-btn {
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 10px !important;
-    padding: 10px 12px !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    width: 100% !important;
+    padding: 0 12px 0 12px !important;
+    padding-inline-start: 12px !important;
+    margin: 0 !important;
+    text-align: center !important;
+    text-indent: 0 !important;
     box-sizing: border-box !important;
   }
 
-  .accent-dot,
-  .accent-swatch,
-  .color-dot,
-  .swatch-dot {
-    width: 20px !important;
-    height: 20px !important;
-    min-width: 20px !important;
-    max-width: 20px !important;
-    flex: 0 0 20px !important;
-    border-radius: 50% !important;
+  .profile-settings-card .profile-photo-section .photo-actions > label.photo-btn svg {
+    margin: 0 !important;
+    flex-shrink: 0 !important;
   }
 }
-/* =========================================================
-   Settings Page Mobile Card Alignment & Stretching (<= 768px)
-   ========================================================= */
 @media (max-width: 768px) {
-  /* Target Settings view & its cards/sections cleanly */
-  .app[data-page="settings"] .main-content,
-  .app[data-page="settings"] .content-area,
-  .app[data-page="settings"] .page-container,
-  .settings-view,
-  .settings-page,
-  .settings-layout,
-  .settings-grid,
-  .settings-section,
-  .settings-card,
-  .account-card,
-  .preferences-card,
-  .profile-card,
-  .security-card,
-  .danger-zone-card {
+  .content.settings,
+  .settings {
     width: 100% !important;
     max-width: 100% !important;
     margin-left: 0 !important;
     margin-right: 0 !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
     box-sizing: border-box !important;
   }
 
-  .settings-card,
-  .account-card,
-  .preferences-card,
-  .profile-card,
-  .security-card,
-  .danger-zone-card {
-    padding: 16px 14px !important;
-    border-radius: 16px !important;
-  }
-
-  /* Appearance: Full-width stacked Light & Dark cards */
-  .theme-options,
-  .theme-grid,
-  .appearance-options,
-  .appearance-grid {
+  .settings .settings-grid {
     display: grid !important;
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 10px !important;
     width: 100% !important;
+    max-width: 100% !important;
   }
 
-  .theme-option,
-  .theme-card,
-  .appearance-option,
-  .appearance-card {
+  .settings .panel,
+  .settings .panel.padded,
+  .settings .workspace-pref-card,
+  .settings section {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 14px !important;
+    box-sizing: border-box !important;
+  }
+}
+@media (max-width: 768px) {
+  .main:has(.content.settings),
+  .main:has(.settings),
+  .content.settings,
+  .settings {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0px !important;
+    padding-right: 0px !important;
+    box-sizing: border-box !important;
+  }
+
+  .settings .settings-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+
+  .settings .panel,
+  .settings .panel.padded,
+  .settings .workspace-pref-card,
+  .settings section {
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    border-radius: 0px !important;
+    box-sizing: border-box !important;
+  }
+}
+@media (max-width: 768px) {
+  .main:has(.content.settings),
+  .main:has(.settings),
+  .content.settings,
+  .settings {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    box-sizing: border-box !important;
+  }
+
+  .settings .settings-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 12px !important;
-    padding: 12px 14px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+
+  .settings .panel,
+  .settings .panel.padded,
+  .settings .workspace-pref-card,
+  .settings section {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 16px !important;
     border-radius: 14px !important;
     box-sizing: border-box !important;
   }
-
-  .theme-option-main,
-  .theme-card-content,
-  .appearance-card-body {
-    display: flex !important;
-    align-items: center !important;
-    gap: 12px !important;
-    min-width: 0 !important;
-    flex: 1 1 auto !important;
+}
+@media (max-width: 768px) {
+  .main:has(.content.settings),
+  .main:has(.settings),
+  .content.settings,
+  .settings {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    box-sizing: border-box !important;
   }
 
-  .theme-option-main > div,
-  .theme-card-content > div,
-  .appearance-card-body > div {
-    min-width: 0 !important;
-    flex: 1 1 auto !important;
-  }
-
-  /* Accent Colour: 2-column stretched grid so labels & circles don't squish */
-  .accent-options,
-  .accent-grid,
-  .accent-colors,
-  .color-grid {
+  .settings .settings-grid {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 10px !important;
     width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
   }
 
-  .accent-option,
-  .accent-card,
-  .accent-swatch-card,
-  .color-option {
+  .settings .panel,
+  .settings .panel.padded,
+  .settings .workspace-pref-card,
+  .settings section {
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 10px !important;
-    padding: 10px 12px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 14px !important;
     border-radius: 12px !important;
     box-sizing: border-box !important;
   }
-
-  .accent-swatch,
-  .accent-dot,
-  .color-swatch,
-  .color-dot {
-    width: 20px !important;
-    height: 20px !important;
-    min-width: 20px !important;
-    max-width: 20px !important;
-    flex: 0 0 20px !important;
-    border-radius: 50% !important;
+}
+@media (max-width: 768px) {
+  .profile-settings-card .profile-photo-section .photo-actions > label.photo-btn {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: 38px !important;
+    padding: 0 10px !important;
+    margin: 0 auto !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+    text-align: center !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
   }
 
-  /* Stack multi-column rows inside Settings (Workspace Preferences, Profile, Security, Danger Zone) */
-  .settings-card .form-row,
-  .settings-card .field-grid,
-  .settings-card .two-col,
-  .settings-card .grid-2,
-  .settings-card .danger-row,
-  .settings-card .security-row,
-  .settings-card .connected-account-row {
+  .profile-settings-card .profile-photo-section .photo-actions > label.photo-btn * {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    position: static !important;
+  }
+}
+@media (max-width: 768px) {
+  .profile-settings-card .profile-photo-section .photo-actions > label.photo-btn {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 38px !important;
+    padding: 0 10px !important;
+    margin: 0 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  .profile-settings-card .profile-photo-section .photo-actions > label.photo-btn input[type="file"] {
+    display: none !important;
+    position: absolute !important;
+  }
+
+  .profile-settings-card .profile-photo-section .photo-actions > label.photo-btn svg {
+    width: 15px !important;
+    height: 15px !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+  }
+}
+@media (max-width: 768px) {
+  .profile-settings-card .profile-photo-section .photo-actions > label.photo-btn .photo-camera-icon,
+  .profile-settings-card .profile-photo-section .photo-actions > label.photo-btn svg {
+    display: inline-block !important;
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    min-height: 16px !important;
+    max-width: 16px !important;
+    max-height: 16px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    overflow: visible !important;
+    margin: 0 2px 0 0 !important;
+    color: #7655b5 !important;
+    stroke: currentColor !important;
+    flex-shrink: 0 !important;
+  }
+}
+@media (max-width: 768px) {
+  .profile-settings-card .profile-photo-section .photo-actions > label.photo-btn {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    height: 38px !important;
+    padding: 0 12px !important;
+    margin: 0 !important;
+    text-align: center !important;
+    line-height: 1 !important;
+  }
+
+  .profile-settings-card .profile-photo-section .photo-actions > label.photo-btn .photo-camera-icon,
+  .profile-settings-card .profile-photo-section .photo-actions > label.photo-btn svg {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    transform: none !important;
+    margin: 0 !important;
+    width: 16px !important;
+    height: 16px !important;
+    flex-shrink: 0 !important;
+  }
+}
+@media (max-width: 768px) {
+  .profile-settings-card .profile-photo-section .photo-actions > label.photo-btn {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    width: 100% !important;
+    height: 38px !important;
+    padding: 0 12px !important;
+    margin: 0 !important;
+    line-height: 1 !important;
+  }
+
+  .profile-settings-card .profile-photo-section .photo-actions > label.photo-btn .photo-camera-icon,
+  .profile-settings-card .profile-photo-section .photo-actions > label.photo-btn svg {
+    position: static !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    transform: none !important;
+    vertical-align: middle !important;
+    margin: 0 !important;
+    width: 16px !important;
+    height: 16px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .profile-settings-card .profile-photo-section .photo-actions > label.photo-btn span {
+    display: inline-block !important;
+    position: static !important;
+    top: 0 !important;
+    transform: none !important;
+    margin: 0 !important;
+    line-height: 1 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+  }
+}
+@media (max-width: 768px) {
+  .profile-settings-card .profile-photo-section .photo-actions label.photo-btn {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    height: 38px !important;
+    padding: 0 12px !important;
+    margin: 0 !important;
+    line-height: 1 !important;
+  }
+
+  .profile-settings-card .profile-photo-section .photo-actions label.photo-btn .photo-camera-icon,
+  .profile-settings-card .profile-photo-section .photo-actions label.photo-btn svg {
+    position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    transform: translateY(0) !important;
+    margin: 0 !important;
+    width: 15px !important;
+    height: 15px !important;
+    min-width: 15px !important;
+    min-height: 15px !important;
+    flex-shrink: 0 !important;
+  }
+}
+/* Fix Change photo icon + text alignment on mobile */
+@media (max-width: 768px) {
+  .settings .profile-photo-section .photo-actions label.photo-btn {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    width: 100% !important;
+    height: 38px !important;
+    padding: 0 12px !important;
+    margin: 0 !important;
+  }
+
+  .settings .profile-photo-section .photo-actions label.photo-btn svg,
+  .settings .profile-photo-section .photo-actions label.photo-btn span {
+    display: inline-flex !important;
+    align-items: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+    position: static !important;
+    transform: none !important;
+  }
+}
+@media (max-width: 768px) {
+  .main,
+  .main .content,
+  .content.settings,
+  .settings {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+    box-sizing: border-box !important;
+  }
+
+  .settings .settings-grid {
     display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: 10px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
     width: 100% !important;
-  }
-
-  .settings-card input,
-  .settings-card select,
-  .settings-card textarea,
-  .settings-card button {
     max-width: 100% !important;
-    box-sizing: border-box !important;
+    margin: 0 !important;
   }
-}
-/* =========================================================
-   Mobile Settings Full-Width Options & Swatches (<= 768px)
-   ========================================================= */
-@media (max-width: 768px) {
-  .app section button,
-  .app main > div > div button {
+
+  .settings .panel,
+  .settings .panel.padded,
+  .settings .workspace-pref-card,
+  .settings .connected-accounts-card,
+  .settings section {
+    width: 100% !important;
     max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 10px !important;
+    border-radius: 10px !important;
     box-sizing: border-box !important;
-  }
-}
-/* TEMPORARY: Mobile-only Settings disabled banner (remove later) */
-.mobile-settings-admin-notice {
-  display: none;
-}
-
-@media (max-width: 768px) {
-  .mobile-settings-admin-notice {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 4px !important;
-    width: 100% !important;
-    margin: 0 0 12px 0 !important;
-    padding: 12px 14px !important;
-    border-radius: 12px !important;
-    background: #f5f3ff !important;
-    border: 1px solid #d8cff5 !important;
-    color: #30216f !important;
-    box-sizing: border-box !important;
-  }
-
-  .mobile-settings-admin-notice-title {
-    font-size: 0.9rem !important;
-    font-weight: 700 !important;
-    color: #30216f !important;
-  }
-
-  .mobile-settings-admin-notice-sub {
-    font-size: 0.8rem !important;
-    font-weight: 500 !important;
-    color: #5b4999 !important;
-  }
-@media (max-width: 768px) {
-  /* Hide all Settings cards on mobile while temporary disabled notice is active */
-  .settings .settings-grid,
-  .settings .message.notice {
-    display: none !important;
-  }
-
-  .mobile-settings-blocked-wrap {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    min-height: 45vh !important;
-    padding: 8px 0 !important;
-    box-sizing: border-box !important;
-  }
-}
-}
-/* =========================================================
-   Mobile-Only Settings Admin Disabled Notice (<= 768px)
-   ========================================================= */
-.mobile-settings-blocked-wrap {
-  display: none;
-}
-
-@media (max-width: 768px) {
-  .settings .settings-grid,
-  .settings .message.notice {
-    display: none !important;
-  }
-
-  .mobile-settings-blocked-wrap {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 100% !important;
-    min-height: 45vh !important;
-    padding: 12px 0 !important;
-    box-sizing: border-box !important;
-  }
-
-  .mobile-settings-admin-notice {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 6px !important;
-    width: 100% !important;
-    padding: 16px !important;
-    border-radius: 14px !important;
-    background: #f5f3ff !important;
-    border: 1px solid #d8cff5 !important;
-    color: #30216f !important;
-    box-sizing: border-box !important;
-  }
-
-  .mobile-settings-admin-notice-title {
-    font-size: 0.95rem !important;
-    font-weight: 700 !important;
-    line-height: 1.35 !important;
-    color: #30216f !important;
-  }
-
-  .mobile-settings-admin-notice-sub {
-    font-size: 0.84rem !important;
-    font-weight: 500 !important;
-    line-height: 1.35 !important;
-    color: #5b4999 !important;
-  }
-}
-.mobile-settings-blocked-wrap {
-  display: none;
-}
-
-@media (max-width: 768px) {
-  .settings .settings-grid,
-  .settings .message.notice {
-    display: none !important;
-  }
-
-  .mobile-settings-blocked-wrap {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 100% !important;
-    padding: 16px 0 !important;
-  }
-
-  .mobile-settings-admin-notice {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 6px !important;
-    width: 100% !important;
-    padding: 16px !important;
-    border-radius: 14px !important;
-    background: #f5f3ff !important;
-    border: 1px solid #d8cff5 !important;
-    color: #30216f !important;
-  }
-
-  .mobile-settings-admin-notice-title {
-    font-size: 0.95rem !important;
-    font-weight: 700 !important;
-    color: #30216f !important;
-  }
-
-  .mobile-settings-admin-notice-sub {
-    font-size: 0.84rem !important;
-    font-weight: 500 !important;
-    color: #5b4999 !important;
   }
 }

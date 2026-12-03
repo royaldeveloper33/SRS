@@ -661,30 +661,6 @@ function ProjectOverviewTools({ openProject }) {
 
   return (
     <>
-      {showLoginStrip && (
-        <div className="login-welcome-strip">
-          <div className="lws-left">
-            <div className="lws-top-row">
-              <span className="lws-eyebrow">WELCOME BACK</span>
-              <span className="lws-badge">+ WORKSPACE READY</span>
-            </div>
-            <div className="lws-main-row">
-              <span className="lws-dot" />
-              <strong>Welcome back, Sabeel! • Workspace ready</strong>
-            </div>
-            <div className="lws-sub-row">
-              <span className="lws-bar" />
-              <span>100% Loaded • AI clarification engine active</span>
-            </div>
-          </div>
-
-          <div className="lws-pills">
-            <span className="lws-pill">✓ Synced SRS projects</span>
-            <span className="lws-pill">✓ AI engine active</span>
-            <span className="lws-pill">✓ Workspace ready</span>
-          </div>
-        </div>
-      )}
 
     </>
   );
@@ -1712,29 +1688,10 @@ function Settings({ user, setUser, navigate, logout }) {
     setNote("Profile photo removed.");
   };
 
-  const [isMobile, setIsMobile] = useState(() =>
-  typeof window !== "undefined" ? window.innerWidth <= 768 : false
-);
-
-useEffect(() => {
-  const handleResize = () => setIsMobile(window.innerWidth <= 768);
-  window.addEventListener("resize", handleResize);
-  return () => window.removeEventListener("resize", handleResize);
-}, []);
   return (
     <Layout user={{ ...user, ...profile }} page="settings" navigate={navigate} logout={logout}>
       <section className="content settings">
         <div className="welcome">
-          <div className="mobile-settings-blocked-wrap">
-  <div className="mobile-settings-admin-notice" role="status" aria-live="polite">
-    <div className="mobile-settings-admin-notice-title">
-      Settings is currently disabled by the admin.
-    </div>
-    <div className="mobile-settings-admin-notice-sub">
-      Available soon for mobile version.
-    </div>
-  </div>
-</div>
           <div>
             <small>ACCOUNT</small>
             <h1>Settings</h1>
@@ -1781,22 +1738,7 @@ useEffect(() => {
               </div>
             </div>
           )}
-{isMobile ? (
-  <div className="mobile-settings-blocked-wrap">
-    <div className="mobile-settings-admin-notice" role="status" aria-live="polite">
-      <div className="mobile-settings-admin-notice-title">
-        Settings is currently disabled by the admin.
-      </div>
-      <div className="mobile-settings-admin-notice-sub">
-        Available soon for mobile version.
-      </div>
-    </div>
-  </div>
-) : (
-  <>
-    {/* existing settings content */}
-  </>
-)}
+
           <section className="panel padded">
             <div className="section-head">
               <div>
@@ -1911,7 +1853,7 @@ useEffect(() => {
                       strokeWidth="2"
                     />
                   </svg>
-                  Change photo
+           <span>Change photo</span>
                   <input
                     type="file"
                     accept="image/png,image/jpeg"
