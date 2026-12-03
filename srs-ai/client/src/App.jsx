@@ -1738,7 +1738,10 @@ function Settings({ user, setUser, navigate, logout }) {
               </div>
             </div>
           )}
+<<<<<<< HEAD
 
+=======
+>>>>>>> d8bdccd1a94cccc3a8621898c86d1835e33d291b
           <section className="panel padded">
             <div className="section-head">
               <div>

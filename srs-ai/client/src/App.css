@@ -11244,6 +11244,7 @@ aside.sidebar.collapsed nav button {
     max-width: 100% !important;
     margin: 0 !important;
   }
+<<<<<<< HEAD
 
   .settings .panel,
   .settings .panel.padded,
@@ -11260,3 +11261,26 @@ aside.sidebar.collapsed nav button {
     box-sizing: border-box !important;
   }
 }
+=======
+}
+
+@media (max-width: 768px) {
+  .settings .settings-grid,
+  .settings .message.notice {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  .settings .settings-grid > * {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+>>>>>>> d8bdccd1a94cccc3a8621898c86d1835e33d291b
