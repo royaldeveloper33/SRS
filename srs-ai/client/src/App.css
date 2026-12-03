@@ -11244,24 +11244,6 @@ aside.sidebar.collapsed nav button {
     max-width: 100% !important;
     margin: 0 !important;
   }
-<<<<<<< HEAD
-
-  .settings .panel,
-  .settings .panel.padded,
-  .settings .workspace-pref-card,
-  .settings .connected-accounts-card,
-  .settings section {
-    width: 100% !important;
-    max-width: 100% !important;
-    min-width: 0 !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    padding: 10px !important;
-    border-radius: 10px !important;
-    box-sizing: border-box !important;
-  }
-}
-=======
 }
 
 @media (max-width: 768px) {
@@ -11283,4 +11265,3 @@ aside.sidebar.collapsed nav button {
     box-sizing: border-box !important;
   }
 }
->>>>>>> d8bdccd1a94cccc3a8621898c86d1835e33d291b
