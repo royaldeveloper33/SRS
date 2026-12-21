@@ -136,9 +136,9 @@ await new Promise((resolve) => setTimeout(resolve, 800));
         <div className="brand-content">
           <small>✦ AI-POWERED REQUIREMENTS</small>
           <h1>
-            Requirements,
+Build better software
             <br />
-            made <em>clear.</em>
+            requirements,<em>faster.</em>
           </h1>
           <p>
             Turn early-stage software ideas into complete, structured
@@ -149,7 +149,7 @@ await new Promise((resolve) => setTimeout(resolve, 800));
           <b>Keep every version in one workspace</b>
         
         </div>
-        <footer>© 2026 SRS AI · Build with confidence</footer>
+        <footer>© 2026 SRS AI. Professional requirements made simple.</footer>
       </section>
 
       <section className="form-panel">
@@ -194,7 +194,7 @@ await new Promise((resolve) => setTimeout(resolve, 800));
           ) : (
             <>
               {register && <small>START FOR FREE</small>}
-              <h2>{register ? "Create your account" : "Welcome back"}</h2>
+              <h2>{register ? "Create your account" : "Welcome Back"}</h2>
               <p>
                 {register
                   ? "We'll send a verification code to your email address."
@@ -286,7 +286,7 @@ await new Promise((resolve) => setTimeout(resolve, 800));
                   ) : register ? (
                     "Create account →"
                   ) : (
-                    "Sign in →"
+                    "Login →"
                   )}
                 </button>
               </form>
@@ -671,19 +671,23 @@ function WorkspaceSettingsPanel() {
   const [preferences, setPreferences] = useState(() =>
     JSON.parse(
       localStorage.getItem("srs-workspace-preferences") ||
-        '{"projectType":"Web application","language":"English","reminders":true,"compact":false}'
+        '{"projectType":"Web application","language":"English","srsTemplate":"IEEE 830 Standard","reminders":true,"compact":false,"autoSave":true}'
     )
   );
 
   const save = (event) => {
     event.preventDefault();
     localStorage.setItem("srs-workspace-preferences", JSON.stringify(preferences));
+    window.dispatchEvent(new Event("srs-preferences-changed"));
     setSaved(true);
     window.setTimeout(() => setSaved(false), 2500);
   };
 
   return (
-    <form className="settings-card workspace-pref-card panel" onSubmit={save}>
+ <form
+  className="settings-card workspace-pref-card panel"
+  onSubmit={save}
+>
       <div className="workspace-pref-header">
         <span className="workspace-pref-eyebrow">WORKSPACE PREFERENCES</span>
         <h3>Make SRS AI work your way</h3>
@@ -696,7 +700,9 @@ function WorkspaceSettingsPanel() {
         </div>
       )}
 
-      <div className="workspace-pref-grid">
+      <div className="workspace-pref-grid"
+        style={{ display: "flex", flexDirection: "column", gap: "14px" }}
+        >
         <div className="workspace-pref-field">
           <label htmlFor="default-project-type">Default project type</label>
           <select
@@ -729,6 +735,22 @@ function WorkspaceSettingsPanel() {
           </select>
         </div>
 
+        <div className="workspace-pref-field">
+          <label htmlFor="default-srs-template">Default SRS template</label>
+          <select
+            id="default-srs-template"
+            value={preferences.srsTemplate || "IEEE 830 Standard"}
+            onChange={(e) =>
+              setPreferences({ ...preferences, srsTemplate: e.target.value })
+            }
+          >
+            <option value="IEEE 830 Standard">IEEE 830 Standard</option>
+            <option value="Agile User Stories">Agile User Stories</option>
+            <option value="Startup MVP Spec">Startup MVP Spec</option>
+            <option value="Academic / Capstone SRS">Academic / Capstone SRS</option>
+          </select>
+        </div>
+
         <label className="workspace-switch-row" htmlFor="toggle-reminders">
           <span className="workspace-switch-label">Show deadline reminders</span>
           <span className="workspace-switch">
@@ -758,6 +780,21 @@ function WorkspaceSettingsPanel() {
             <span className="workspace-switch-slider" />
           </span>
         </label>
+
+        <label className="workspace-switch-row" htmlFor="toggle-autosave">
+          <span className="workspace-switch-label">Auto-save SRS drafts</span>
+          <span className="workspace-switch">
+            <input
+              id="toggle-autosave"
+              type="checkbox"
+              checked={preferences.autoSave !== false}
+              onChange={(e) =>
+                setPreferences({ ...preferences, autoSave: e.target.checked })
+              }
+            />
+            <span className="workspace-switch-slider" />
+          </span>
+        </label>
       </div>
 
       <div className="workspace-pref-footer">
@@ -768,110 +805,227 @@ function WorkspaceSettingsPanel() {
     </form>
   );
 }
-function Layout({ user, page, navigate, logout, children }) {
-const [topbarUnreadCount, setTopbarUnreadCount] = useState(0);
-const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-useEffect(() => {
-  const loadUnreadCount = async () => {
-    try {
-      const data = await api("/api/notifications");
-      setTopbarUnreadCount(data.unreadCount || 0);
-    } catch (err) {
-      console.error("Unable to load notification count:", err);
+const PAGE_HEADERS = {
+  dashboard: {
+  },
+  projects: {
+  },
+  templates: {
+  },
+  announcements: {
+  },
+  about: {
+  },
+  notifications: {
+  },
+  settings: {
+  },
+  help: {
+  },
+  "admin-support": {
+  },
+};
+function Layout({ page, navigate, user, logout, theme, changeTheme, children }) {
+  const [topbarUnreadCount, setTopbarUnreadCount] = useState(0);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [currentTheme, setCurrentTheme] = useState(
+    () => localStorage.getItem("srs-theme") || theme || "light"
+  );
+
+  useEffect(() => {
+    const applyDomTheme = (nextTheme) => {
+      const normalized = nextTheme === "dark" ? "dark" : "light";
+      setCurrentTheme(normalized);
+      document.documentElement.setAttribute("data-theme", normalized);
+      document.documentElement.classList.remove("light", "dark");
+      document.documentElement.classList.add(normalized);
+      document.body.setAttribute("data-theme", normalized);
+      document.body.classList.remove("light", "dark");
+      document.body.classList.add(normalized);
+      document.querySelectorAll(".app").forEach((el) => {
+        el.classList.remove("light", "dark");
+        el.classList.add(normalized);
+      });
+    };
+
+    applyDomTheme(localStorage.getItem("srs-theme") || theme || "light");
+
+    const handleThemeSync = (event) => {
+      const nextTheme = event?.detail || localStorage.getItem("srs-theme") || "light";
+      applyDomTheme(nextTheme);
+    };
+
+    window.addEventListener("srs-theme-changed", handleThemeSync);
+    window.addEventListener("storage", handleThemeSync);
+    return () => {
+      window.removeEventListener("srs-theme-changed", handleThemeSync);
+      window.removeEventListener("storage", handleThemeSync);
+    };
+  }, [page, theme]);
+
+  const handleTopbarThemeChange = (nextTheme) => {
+    const normalized = nextTheme === "dark" ? "dark" : "light";
+    localStorage.setItem("srs-theme", normalized);
+    setCurrentTheme(normalized);
+    document.documentElement.setAttribute("data-theme", normalized);
+    document.documentElement.classList.remove("light", "dark");
+    document.documentElement.classList.add(normalized);
+    document.body.setAttribute("data-theme", normalized);
+    document.body.classList.remove("light", "dark");
+    document.body.classList.add(normalized);
+    document.querySelectorAll(".app").forEach((el) => {
+      el.classList.remove("light", "dark");
+      el.classList.add(normalized);
+    });
+    window.dispatchEvent(new CustomEvent("srs-theme-changed", { detail: normalized }));
+    if (typeof changeTheme === "function") {
+      changeTheme(normalized);
     }
   };
 
-  loadUnreadCount();
+  useEffect(() => {
+    const loadUnreadCount = async () => {
+      try {
+        const data = await api("/api/notifications");
+        setTopbarUnreadCount(data.unreadCount || 0);
+      } catch (err) {
+        console.error("Unable to load notification count:", err);
+      }
+    };
 
-  window.addEventListener("notifications-updated", loadUnreadCount);
+    loadUnreadCount();
 
-  return () => {
-    window.removeEventListener("notifications-updated", loadUnreadCount);
-  };
-}, []);
-const [now, setNow] = useState(() => new Date());
+    window.addEventListener("notifications-updated", loadUnreadCount);
 
-useEffect(() => {
-  const timer = setInterval(() => setNow(new Date()), 1000);
-  return () => clearInterval(timer);
-}, []);
- return (
-  <div className={`app ${localStorage.getItem("srs-theme") || "light"}`}>
-    <Sidebar {...{ page, navigate, user }} />
-    <main className="main">
-  <header className="topbar">
-    <div className="brand">
-  <span className="brand-mark">S</span>
-  <span>
-    SRS <i>AI</i>
-  </span>
-</div>
-<span className="topbar-divider" />
-        <div className="topbar-left-group">
+    return () => {
+      window.removeEventListener("notifications-updated", loadUnreadCount);
+    };
+  }, []);
+
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className={`app ${currentTheme}`}>
+      <Sidebar {...{ page, navigate, user }} />
+      <main className="main">
+        <header className="topbar">
           <div className="topbar-left">
-            <h1 className="topbar-title">
-              {page ? page.charAt(0).toUpperCase() + page.slice(1) : "Dashboard"}
-            </h1>
-          <span className="topbar-date topbar-date-desktop">
-              {now.toLocaleDateString(undefined, { dateStyle: "full" })},{" "}
-              {now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
-            </span>
-            <span className="topbar-date-mobile">
-              {now.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} •{" "}
-              {now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
-            </span>
+            <div className="topbar-brand">
+              <span className="topbar-logo-badge">S</span>
+              <span className="topbar-brand-text">
+                SRS <strong>AI</strong>
+              </span>
+            </div>
+
+            <span className="topbar-divider" aria-hidden="true" />
+
+            <div className="topbar-date-stack">
+              <strong className="topbar-date-day">
+                {now.toLocaleDateString("en-US", { weekday: "long" })}
+              </strong>
+              <span className="topbar-date-full">
+                {now.toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </span>
+            </div>
           </div>
+
+          {/* Right: Notification Bell & Profile Dropdown */}
+          <div className="topbar-actions">
+            <button
+              type="button"
+              className="notification-bell"
+              onClick={() => navigate("notifications")}
+              aria-label="Open notification history"
+              title="Notifications"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+              </svg>
+
+              {topbarUnreadCount > 0 && (
+                <span className="notification-dot" />
+              )}
+            </button>
+
+            <details className="topbar-profile">
+              <summary aria-label={`Profile: ${user.name}`}>
+                <span
+                  className="topbar-avatar"
+                  style={{ backgroundImage: profileGradient(user.id ?? user.email ?? user.name) }}
+                >
+                  {user.profile_image || user.profilePhoto
+                    ? <img src={user.profile_image || user.profilePhoto} alt="" />
+                    : user.name?.trim().charAt(0).toUpperCase() || "U"}
+                </span>
+
+                <span className="topbar-profile-name">{user.name}</span>
+              </summary>
+
+              <div className="topbar-profile-menu">
+                <span>{user.email}</span>
+
+                <div className="dropdown-theme-section" onClick={(e) => e.stopPropagation()}>
+                  <span className="dropdown-theme-label">Theme</span>
+                  <div className="dropdown-theme-switch" role="group" aria-label="Theme switcher">
+                    <button
+                      type="button"
+                      className={`dropdown-theme-btn ${currentTheme === "light" ? "active" : ""}`}
+                      onClick={() => handleTopbarThemeChange("light")}
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+                      </svg>
+                      <span>Light Mode</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className={`dropdown-theme-btn ${currentTheme === "dark" ? "active" : ""}`}
+                      onClick={() => handleTopbarThemeChange("dark")}
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                      </svg>
+                      <span>Dark Mode</span>
+                    </button>
+                  </div>
+                </div>
+
+                <button type="button" onClick={() => navigate("settings")}>Settings</button>
+                <button type="button" onClick={logout}>Sign out</button>
+              </div>
+            </details>
+          </div>
+        </header>
+
+        {page === "dashboard" && (
+          <div className="overview-shell">
+            <ProjectOverviewTools openProject={(id) => navigate("project", id)} />
+          </div>
+        )}
+
+        <div className="workspace-page-title-bar">
+          <h2>{(PAGE_HEADERS[page] || PAGE_HEADERS.dashboard).title}</h2>
+          <p className="workspace-page-subtitle">
+            {(PAGE_HEADERS[page] || PAGE_HEADERS.dashboard).subtitle}
+          </p>
         </div>
 
-  {/* Right: Notification Bell & Profile Dropdown */}
-  <div className="topbar-actions">
-    <button
-      type="button"
-      className="notification-bell"
-      onClick={() => navigate("notifications")}
-      aria-label="Open notification history"
-      title="Notifications"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
-      </svg>
-
-      {topbarUnreadCount > 0 && (
-        <span className="notification-dot" />
-      )}
-    </button>
-
-    <details className="topbar-profile">
-      <summary aria-label={`Profile: ${user.name}`}>
-        <span
-          className="topbar-avatar"
-          style={{ backgroundImage: profileGradient(user.id ?? user.email ?? user.name) }}
-        >
-          {user.profile_image || user.profilePhoto
-            ? <img src={user.profile_image || user.profilePhoto} alt="" />
-            : user.name?.trim().charAt(0).toUpperCase() || "U"}
-        </span>
-
-        <span className="topbar-profile-name">{user.name}</span>
-      </summary>
-
-      <div className="topbar-profile-menu">
-        <span>{user.email}</span>
-        <button type="button" onClick={() => navigate("settings")}>Settings</button>
-        <button type="button" onClick={logout}>Sign out</button>
-      </div>
-    </details>
-  </div>
-</header>
-      {page === "dashboard" && (
-        <div className="overview-shell">
-          <ProjectOverviewTools openProject={(id) => navigate("project", id)} />
-        </div>
-      )}
-      {children}
-    </main>
-<MobileNav {...{ page, navigate, user }} />  </div>
-);
+        {children}
+      </main>
+      <MobileNav {...{ page, navigate, user }} />
+    </div>
+  );
 }
 function Dashboard({ user, navigate, openProject, logout, page }) {const [loading, setLoading] = useState(true);
 const [projectProgress, setProjectProgress] = useState(0);
@@ -919,7 +1073,7 @@ const load = useCallback(async () => {
   </strong>
 </div><button className="primary-btn full">Create project →</button></form></Modal>}</Layout>;
 }
-function DashboardV2({ user, navigate, openProject, logout, page }) {
+function DashboardV2({ page, user, navigate, logout, openProject }) {
   const welcomeKey = `srs-welcome-complete-${user.id || user.email}`;
   const [showLoginBanner, setShowLoginBanner] = useState(true);
 
@@ -990,14 +1144,35 @@ function DashboardV2({ user, navigate, openProject, logout, page }) {
     .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
     .slice(0, 4);
 
+    const theme = localStorage.getItem("srs-theme") || "light";
+const changeTheme = (nextTheme) => {
+  const normalized = nextTheme === "dark" ? "dark" : "light";
+  localStorage.setItem("srs-theme", normalized);
+
+  document.documentElement.setAttribute("data-theme", normalized);
+  document.documentElement.classList.remove("light", "dark");
+  document.documentElement.classList.add(normalized);
+
+  document.body.setAttribute("data-theme", normalized);
+  document.body.classList.remove("light", "dark");
+  document.body.classList.add(normalized);
+
+  document.querySelectorAll(".app").forEach((el) => {
+    el.classList.remove("light", "dark");
+    el.classList.add(normalized);
+  });
+
+  window.dispatchEvent(new CustomEvent("srs-theme-changed", { detail: normalized }));
+};
+
   return (
-    <Layout user={user} page={page} navigate={navigate} logout={logout}>
+  <Layout page={page} navigate={navigate} user={user} logout={logout} theme={theme} changeTheme={changeTheme}>
       <section className="content dashboard-content">
         <div className="welcome dashboard-hero">
           <div>
-            <small>YOUR WORKSPACE</small>
-            <h1>Welcome back, {user.name.split(" ")[0]}.</h1>
-            <p>Organise your ideas, clarify the scope, and create SRS documents your team can confidently build from.</p>
+          <small>{page === "projects" ? "WORKSPACE" : "YOUR WORKSPACE"}</small>
+          <h1>{page === "projects" ? "Projects" : `Welcome back, ${user?.name?.split(" ")[0] || "Sabeel"}.`}</h1>
+          <p>{page === "projects" ? "Create, organize, and manage your SRS documents and team workspaces." : "Track your active projects, key metrics, and upcoming deadlines at a glance."}</p>
           </div>
           <button className="primary-btn hero-cta" onClick={() => setShowCreate(true)}>＋ New project</button>
         </div>
@@ -1039,9 +1214,8 @@ function DashboardV2({ user, navigate, openProject, logout, page }) {
           </article>
         </section>
 
-
-        {showWelcome && (
-          <section className="welcome-launchpad" aria-label="Getting started">
+{page === "dashboard" && showWelcome && (
+    <section className="welcome-launchpad" aria-label="Getting started">
             <div className="launchpad-grid">
               <div className="launchpad-copy">
                 <div className="launchpad-title-row">
@@ -1064,6 +1238,7 @@ function DashboardV2({ user, navigate, openProject, logout, page }) {
             </div>
           </section>
         )}
+        {page !== "dashboard" && <>
               <section className="project-overview-tools panel">
         <div className="section-head">
           <div>
@@ -1157,8 +1332,8 @@ function DashboardV2({ user, navigate, openProject, logout, page }) {
             <div className="empty compact-empty"><b>No projects yet</b><span>Create your first project to start organising requirements.</span></div>
           )}
         </section>
+        </>}
       </section>
-
       {showCreate && (
         <Modal title="Plan a new project" onClose={() => setShowCreate(false)}>
           <form onSubmit={create}>
@@ -1381,9 +1556,14 @@ function ProjectManagementContent({ project, document, onEdit, onApprove, onFavo
   {calendarBusy ? "Syncing…" : "Add to Google Calendar"}
 </button></article><article className="panel document-tools"><small>DOCUMENT TOOLS</small><h2>{wordCount.toLocaleString()} words</h2><p>{wordCount ? `${Math.max(1, Math.ceil(wordCount / 200))} min read` : "Start your SRS draft"}</p><div><button className="text-btn" onClick={copySrs}>Copy SRS</button><button className="text-btn" onClick={() => window.print()}>Print</button></div></article></section>{feedback && <div className="message notice">{feedback}</div>}<section className="panel project-management"><div className="project-management-main"><div><small>PROJECT CONTROL CENTER</small><h2>Manage project details</h2><p>Client: <b>{project.client_name || "Not added"}</b> · Deadline: <b>{deadline}</b></p></div><div className="project-meta"><span><b>Created</b>{date(project.created_at)}</span><span><b>Last updated</b>{date(project.updated_at)}</span><span><b>Status</b>{project.status === "complete" ? "Approved" : project.status.replace("_", " ")}</span></div></div><div className="project-control-actions"><button className="outline" onClick={onEdit} disabled={Boolean(busy)}>Edit details</button><button className="outline" onClick={onFavorite} disabled={Boolean(busy)}>{project.is_favorite ? "★ Favorited" : "☆ Favorite"}</button><button className="outline" onClick={onDuplicate} disabled={Boolean(busy)}>Duplicate</button><button className="outline" onClick={onActivity} disabled={Boolean(busy)}>Activity</button>{project.status !== "complete" && <button className="primary-btn" onClick={onApprove} disabled={Boolean(busy)}>✓ Mark approved</button>}<button className="text-btn archive-btn" onClick={onArchive} disabled={Boolean(busy)}>Archive project</button></div></section><section className="panel padded requirements-panel"><div className="section-head"><div><small>REQUIREMENTS REGISTER</small><h2>Manual requirements</h2><p>Add feature requirements without using AI.</p></div><button className="outline" onClick={() => setShowRequirements(!showRequirements)}>{showRequirements ? "Close" : "＋ Add requirement"}</button></div>{showRequirements && <form className="requirement-form" onSubmit={addRequirement}><label>Requirement title<input required value={requirement.title} placeholder="For example: Users can reset their password" onChange={(event) => setRequirement({ ...requirement, title: event.target.value })} /></label><label>Type<select value={requirement.type} onChange={(event) => setRequirement({ ...requirement, type: event.target.value })}><option>Functional</option><option>Non-functional</option></select></label><label>Priority<select value={requirement.priority} onChange={(event) => setRequirement({ ...requirement, priority: event.target.value })}><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></label><label>Status<select value={requirement.status} onChange={(event) => setRequirement({ ...requirement, status: event.target.value })}><option>Planned</option><option>In progress</option><option>Completed</option></select></label><label className="wide">Description<textarea rows="2" value={requirement.description} onChange={(event) => setRequirement({ ...requirement, description: event.target.value })} /></label><label className="wide">Acceptance criteria<textarea rows="2" placeholder="How do we know this feature works?" value={requirement.acceptance_criteria} onChange={(event) => setRequirement({ ...requirement, acceptance_criteria: event.target.value })} /></label><button className="primary-btn" disabled={addingRequirement}>{addingRequirement ? "Adding…" : "Add requirement"}</button></form>}{localRequirements.length ? <div className="requirements-list">{localRequirements.map((item) => <article key={item.id}><span className="requirement-code">{item.code}</span><div><b>{item.title}</b><small>{item.type} · {item.priority} priority · {item.status}</small>{item.acceptance_criteria && <p>Acceptance: {item.acceptance_criteria}</p>}</div></article>)}</div> : <div className="empty">No manual requirements yet. Add one to build a clear feature list.</div>}</section>{activity && <section className="panel padded activity-panel"><div className="section-head"><div><small>RECENT ACTIVITY</small><h2>Project timeline</h2></div><button className="text-btn" onClick={onActivity}>Hide</button></div>{activity.length ? <div className="activity-list">{activity.map((item) => <div key={item.id}><i>•</i><span><b>{item.detail || item.action}</b><small>{date(item.created_at)}</small></span></div>)}</div> : <div className="empty">No project activity recorded yet.</div>}</section>}</>;
 }
-
+const MAX_SRS_GENERATIONS = 3;
+const srsLimitKey = (user) =>
+  `srs-ai-gen-count:${String(user?.id || user?.email || "account").trim().toLowerCase()}`;
 function Project({ user, id, navigate, logout }) {
   const [project, setProject] = useState(null); const [draft, setDraft] = useState(""); const [answers, setAnswers] = useState({}); const [versions, setVersions] = useState([]); const [exports, setExports] = useState([]); const [note, setNote] = useState(""); const [showRemovePhotoModal, setShowRemovePhotoModal] = useState(false); const [busy, setBusy] = useState(false); const [srsProgress, setSrsProgress] = useState(0); const [projectProgress, setProjectProgress] = useState(0); const [deleteProgress, setDeleteProgress] = useState(0); const [showManage, setShowManage] = useState(false); const [activity, setActivity] = useState(null); const [manageForm, setManageForm] = useState({}); const [plan, setPlan] = useState(emptyProjectPlan());
+  const srsLimitKey = `srs-ai-gen-count:${String(user?.id || user?.email || "account").toLowerCase()}`;
+  const [srsCount, setSrsCount] = useState(() => Number(localStorage.getItem(srsLimitKey) || 0) || 0);
+  const srsLimitReached = srsCount >= 3;
   const load = useCallback(async () => {
   setProjectProgress(10);
 
@@ -1425,7 +1605,14 @@ function Project({ user, id, navigate, logout }) {
   const save = async () => { setBusy("save"); try { await (latest ? api(`/api/documents/${latest.id}`, { method: "PATCH", body: JSON.stringify({ content: { ...(latest.content || {}), text: draft, projectPlan: plan } }) }) : api(`/api/projects/${id}/documents`, { method: "POST", body: JSON.stringify({ title: "Software Requirements Specification", content: { text: draft, projectPlan: plan } }) })); setNote("SRS draft saved."); await load(); } catch (err) { setNote(err.message); } finally { setBusy(false); } };
   const saveProjectPlan = async (nextPlan) => { setBusy("plan"); try { const savedContent = { ...(latest?.content || {}), text: draft, projectPlan: nextPlan }; await (latest ? api(`/api/documents/${latest.id}`, { method: "PATCH", body: JSON.stringify({ content: savedContent }) }) : api(`/api/projects/${id}/documents`, { method: "POST", body: JSON.stringify({ title: "Software Requirements Specification", content: savedContent }) })); if (nextPlan.approvalStatus === "approved" && project.status !== "complete") await api(`/api/projects/${id}`, { method: "PATCH", body: JSON.stringify({ name: project.name, clientIdea: project.client_idea, status: "complete" }) }); setNote("Governance details saved."); await load(); } catch (err) { setNote(err.message); } finally { setBusy(false); } };
   const saveAnswer = async (questionId, answer = answers[questionId], selectedChoices) => { setBusy(`answer-${questionId}`); try { await api(`/api/questions/${questionId}`, { method: "PATCH", body: JSON.stringify({ answer, ...(selectedChoices ? { selected_choices: selectedChoices } : {}) }) }); setNote("Answer saved."); await load(); } catch (err) { setNote(err.message); } finally { setBusy(false); } };
-const generate = async (kind) => {
+  const generate = async (kind) => {
+  if (kind === "srs" && srsLimitReached) {
+    setNote(
+      "Generation limit reached: Each account can generate up to 3 SRS documents. You can still view, edit, and export your existing documents anytime."
+    );
+    return;
+  }
+
   setBusy(kind);
 
   if (kind === "srs") {
@@ -1441,9 +1628,9 @@ const generate = async (kind) => {
     }, 1200);
 
     try {
-    const generated = await api(`/api/projects/${id}/ai/${kind}`, {
-  method: "POST"
-});
+      const generated = await api(`/api/projects/${id}/ai/${kind}`, {
+        method: "POST"
+      });
       setSrsProgress(100);
 
       setNote(
@@ -1451,6 +1638,13 @@ const generate = async (kind) => {
       );
 
       await load();
+
+      // 👇 PASTE THOSE 3 LINES RIGHT HERE 👇
+      const nextCount = Math.min(3, srsCount + 1);
+      setSrsCount(nextCount);
+      localStorage.setItem(srsLimitKey, String(nextCount));
+      // 👆 ------------------------- 👆
+
       setDraft(generated.content?.text || "");
       await new Promise((resolve) => window.setTimeout(resolve, 500));
     } catch (err) {
@@ -1463,8 +1657,7 @@ const generate = async (kind) => {
 
     return;
   }
-
-  try {
+    try {
     await api(`/api/projects/${id}/ai/${kind}`, {
       method: "POST"
     });
@@ -1490,13 +1683,20 @@ const generate = async (kind) => {
   const duplicateProject = async () => { setBusy("duplicate"); try { const copy = await api(`/api/projects/${id}/duplicate`, { method: "POST" }); navigate("project", copy.id); } catch (err) { setNote(err.message); } finally { setBusy(false); } };
   const archiveProject = async () => { if (!window.confirm("Archive this project? You can keep its documents without showing it in active work.")) return; setBusy("archive"); try { await api(`/api/projects/${id}/archive`, { method: "POST" }); navigate("dashboard"); } catch (err) { setNote(err.message); } finally { setBusy(false); } };
   const toggleActivity = async () => { if (activity) return setActivity(null); setBusy("activity"); try { setActivity(await api(`/api/projects/${id}/activity`)); } catch (err) { setNote(err.message); } finally { setBusy(false); } };
-  return <Layout user={user} page="project" navigate={navigate} logout={logout}><section className="content"><div className="breadcrumb"><button onClick={() => navigate("dashboard")}>Projects</button> / <b>{project.name}</b></div><div className="welcome"><div><small>ACTIVE PROJECT</small><h1>{project.name}</h1><p>{project.client_idea}</p></div><div className="actions"><button className="outline" onClick={() => generate("questions")} disabled={Boolean(busy)}>✦ Ask AI</button><button className="primary-btn" onClick={() => generate("srs")} disabled={Boolean(busy)}>{busy === "srs" ? `Generating SRS... ${srsProgress}%` : "✦ Generate SRS"}</button><button className="outline" onClick={() => navigate("dashboard")} disabled={Boolean(busy)}>← Back</button><button className="delete-btn" onClick={removeProject} disabled={Boolean(busy)}>{busy === "delete" ? <InlineLoader>Deleting…</InlineLoader> : "Delete project"}</button></div></div>{note && <div className="message notice">{note}</div>}{busy === "questions" && <GenerateLoader label="Creating clarification questions" detail="Finding the details that matter most…" />}{busy === "delete" && <GenerateLoader label="Deleting your project" detail="Removing the project, SRS versions, and exports safely…" progress={deleteProgress} />}<ProjectManagementPanel project={project} onEdit={openManage} onApprove={approveProject} onFavorite={favoriteProject} onDuplicate={duplicateProject} onArchive={archiveProject} onActivity={toggleActivity} activity={activity} busy={busy} /><div className="project-grid"><section className="panel padded appearance-settings-card"><div className="section-head"><div><h2>Clarification questions</h2><p>Answer these to improve the SRS.</p></div></div>{project.clarification_questions?.length ? project.clarification_questions.map((q, index) => <article className="question" key={q.id}><i>{index + 1}</i><div><b>{q.question}</b><QuestionAnswer question={q} value={answers[q.id] || ""} onChange={(answer) => setAnswers({ ...answers, [q.id]: answer })} onSave={(answer, selectedChoices) => saveAnswer(q.id, answer, selectedChoices)} busy={busy === `answer-${q.id}`} /></div></article>) : <div className="empty">No clarification questions yet. Use Ask AI to generate them.</div>}</section><section className="panel padded appearance-settings-card"><div className="section-head"><div><h2>Current SRS {latest && <small>v{latest.version}</small>}</h2><p>Simple explanation for users, clear instructions for developers, plus time and cost estimates.</p></div><button className="outline" onClick={showVersions} disabled={!latest || Boolean(busy)}>{busy === "history" ? <InlineLoader>Loading…</InlineLoader> : "History"}</button></div><textarea className="srs-editor" rows="18" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Generate or write your SRS here…" /><div className="actions"><button className="primary-btn" onClick={save} disabled={Boolean(busy)}>{busy === "save" ? <InlineLoader>Saving…</InlineLoader> : "Save version"}</button><button className="outline" onClick={() => download("pdf")} disabled={!latest || Boolean(busy)}>{busy === "export-pdf" ? <InlineLoader>Exporting…</InlineLoader> : "Export PDF"}</button><button className="outline" onClick={() => download("docx")} disabled={!latest || Boolean(busy)}>{busy === "export-docx" ? <InlineLoader>Exporting…</InlineLoader> : "Export DOCX"}</button></div>{versions.length > 0 && <div className="version-list"><b>Version history</b>{versions.map((version) => <div key={version.id}><span>Version {version.version} · {date(version.created_at)}</span><button className="text-btn" onClick={() => restore(version.version)} disabled={Boolean(busy)}>{busy === `restore-${version.version}` ? <InlineLoader>Restoring…</InlineLoader> : "Restore"}</button></div>)}</div>}{exports.length > 0 && <div className="version-list"><b>Export history</b>{exports.map((item) => <div key={item.id}><span>{item.format.toUpperCase()} · {date(item.created_at)}</span><span>Downloaded</span></div>)}</div>}</section></div></section>{showManage && <Modal title="Edit project details" onClose={() => setShowManage(false)}><form onSubmit={updateProject}><label>Project name<input required maxLength="255" value={manageForm.name || ""} onChange={(event) => setManageForm({ ...manageForm, name: event.target.value })} /></label><label>Client name<input maxLength="150" value={manageForm.client_name || ""} onChange={(event) => setManageForm({ ...manageForm, client_name: event.target.value })} /></label><label>Completion date<input type="date" value={manageForm.deadline || ""} onChange={(event) => setManageForm({ ...manageForm, deadline: event.target.value })} /></label><label>Project status<select value={manageForm.status || "draft"} onChange={(event) => setManageForm({ ...manageForm, status: event.target.value })}><option value="draft">Draft</option><option value="in_progress">In progress</option><option value="complete">Approved / complete</option></select></label><label>Project description<textarea required rows="4" value={manageForm.clientIdea || ""} onChange={(event) => setManageForm({ ...manageForm, clientIdea: event.target.value })} /></label><label>Private project notes <small>(optional)</small><textarea rows="3" value={manageForm.notes || ""} onChange={(event) => setManageForm({ ...manageForm, notes: event.target.value })} /></label><button className="primary-btn full" disabled={Boolean(busy)}>{busy === "project-update" ? "Saving project…" : "Save project changes"}</button></form></Modal>}</Layout>;
+  return <Layout user={user} page="project" navigate={navigate} logout={logout}><section className="content"><div className="breadcrumb"><button onClick={() => navigate("dashboard")}>Projects</button> / <b>{project.name}</b></div><div className="welcome"><div><small>ACTIVE PROJECT</small><h1>{project.name}</h1><p>{project.client_idea}</p></div><div className="actions"><button className="outline" onClick={() => generate("questions")} disabled={Boolean(busy)}>✦ Ask AI</button><div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-start", gap: "4px" }}>
+  <button className="primary-btn" onClick={() => generate("srs")} disabled={Boolean(busy)}>
+    {busy === "srs" ? `Generating SRS... ${srsProgress}%` : "✦ Generate SRS"}
+  </button>
+  <small style={{ fontSize: "12px", opacity: 0.85 }}>
+    {srsLimitReached ? "3 / 3 generations used · Limit reached" : `${srsCount} / 3 generations used`}
+  </small>
+</div><button className="outline" onClick={() => navigate("dashboard")} disabled={Boolean(busy)}>← Back</button><button className="delete-btn" onClick={removeProject} disabled={Boolean(busy)}>{busy === "delete" ? <InlineLoader>Deleting…</InlineLoader> : "Delete project"}</button></div></div>{note && <div className="message notice">{note}</div>}{busy === "questions" && <GenerateLoader label="Creating clarification questions" detail="Finding the details that matter most…" />}{busy === "delete" && <GenerateLoader label="Deleting your project" detail="Removing the project, SRS versions, and exports safely…" progress={deleteProgress} />}<ProjectManagementPanel project={project} onEdit={openManage} onApprove={approveProject} onFavorite={favoriteProject} onDuplicate={duplicateProject} onArchive={archiveProject} onActivity={toggleActivity} activity={activity} busy={busy} /><div className="project-grid"><section className="panel padded appearance-settings-card"><div className="section-head"><div><h2>Clarification questions</h2><p>Answer these to improve the SRS.</p></div></div>{project.clarification_questions?.length ? project.clarification_questions.map((q, index) => <article className="question" key={q.id}><i>{index + 1}</i><div><b>{q.question}</b><QuestionAnswer question={q} value={answers[q.id] || ""} onChange={(answer) => setAnswers({ ...answers, [q.id]: answer })} onSave={(answer, selectedChoices) => saveAnswer(q.id, answer, selectedChoices)} busy={busy === `answer-${q.id}`} /></div></article>) : <div className="empty">No clarification questions yet. Use Ask AI to generate them.</div>}</section><section className="panel padded appearance-settings-card"><div className="section-head"><div><h2>Current SRS {latest && <small>v{latest.version}</small>}</h2><p>Simple explanation for users, clear instructions for developers, plus time and cost estimates.</p></div><button className="outline" onClick={showVersions} disabled={!latest || Boolean(busy)}>{busy === "history" ? <InlineLoader>Loading…</InlineLoader> : "History"}</button></div><textarea className="srs-editor" rows="18" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Generate or write your SRS here…" /><div className="actions"><button className="primary-btn" onClick={save} disabled={Boolean(busy)}>{busy === "save" ? <InlineLoader>Saving…</InlineLoader> : "Save version"}</button><button className="outline" onClick={() => download("pdf")} disabled={!latest || Boolean(busy)}>{busy === "export-pdf" ? <InlineLoader>Exporting…</InlineLoader> : "Export PDF"}</button><button className="outline" onClick={() => download("docx")} disabled={!latest || Boolean(busy)}>{busy === "export-docx" ? <InlineLoader>Exporting…</InlineLoader> : "Export DOCX"}</button></div>{versions.length > 0 && <div className="version-list"><b>Version history</b>{versions.map((version) => <div key={version.id}><span>Version {version.version} · {date(version.created_at)}</span><button className="text-btn" onClick={() => restore(version.version)} disabled={Boolean(busy)}>{busy === `restore-${version.version}` ? <InlineLoader>Restoring…</InlineLoader> : "Restore"}</button></div>)}</div>}{exports.length > 0 && <div className="version-list"><b>Export history</b>{exports.map((item) => <div key={item.id}><span>{item.format.toUpperCase()} · {date(item.created_at)}</span><span>Downloaded</span></div>)}</div>}</section></div></section>{showManage && <Modal title="Edit project details" onClose={() => setShowManage(false)}><form onSubmit={updateProject}><label>Project name<input required maxLength="255" value={manageForm.name || ""} onChange={(event) => setManageForm({ ...manageForm, name: event.target.value })} /></label><label>Client name<input maxLength="150" value={manageForm.client_name || ""} onChange={(event) => setManageForm({ ...manageForm, client_name: event.target.value })} /></label><label>Completion date<input type="date" value={manageForm.deadline || ""} onChange={(event) => setManageForm({ ...manageForm, deadline: event.target.value })} /></label><label>Project status<select value={manageForm.status || "draft"} onChange={(event) => setManageForm({ ...manageForm, status: event.target.value })}><option value="draft">Draft</option><option value="in_progress">In progress</option><option value="complete">Approved / complete</option></select></label><label>Project description<textarea required rows="4" value={manageForm.clientIdea || ""} onChange={(event) => setManageForm({ ...manageForm, clientIdea: event.target.value })} /></label><label>Private project notes <small>(optional)</small><textarea rows="3" value={manageForm.notes || ""} onChange={(event) => setManageForm({ ...manageForm, notes: event.target.value })} /></label><button className="primary-btn full" disabled={Boolean(busy)}>{busy === "project-update" ? "Saving project…" : "Save project changes"}</button></form></Modal>}</Layout>;
 }
 
 function Templates({ user, navigate, logout }) {
   const [templates, setTemplates] = useState([]); const [error, setError] = useState(""); useEffect(() => { api("/api/templates").then(setTemplates).catch((err) => setError(err.message)); }, []);
   const createFromTemplate = async (template) => { try { const project = await api("/api/projects", { method: "POST", body: JSON.stringify({ name: template.name, clientIdea: template.description, template }) }); navigate("project", project.id); } catch (err) { setError(err.message); } };
-  return <Layout user={user} page="templates" navigate={navigate} logout={logout}><section className="content"><div className="welcome"><div><small>START FASTER</small><h1>Templates</h1><p>Use a proven structure, then make it yours.</p></div></div>{error && <div className="message error">{error}</div>}<div className="template-grid">{templates.map((template) => <article className="panel padded template-card" key={template.id}><i>✦</i><h2>{template.name}</h2><p>{template.description}</p><button className="primary-btn" onClick={() => createFromTemplate(template)}>Use template →</button></article>)}</div></section></Layout>;
+  return <Layout user={user} page="templates" navigate={navigate} logout={logout}><section className="content"><div className="welcome"><div><small>START FASTER</small><h1>Templates</h1><p>Start faster with pre-built SRS structures tailored to your project type.</p></div></div>{error && <div className="message error">{error}</div>}<div className="template-grid">{templates.map((template) => <article className="panel padded template-card" key={template.id}><i>✦</i><h2>{template.name}</h2><p>{template.description}</p><button className="primary-btn" onClick={() => createFromTemplate(template)}>Use template →</button></article>)}</div></section></Layout>;
 }
 function Settings({ user, setUser, navigate, logout }) {
   const [googleConnected, setGoogleConnected] = useState(false);
@@ -1699,9 +1899,9 @@ function Settings({ user, setUser, navigate, logout }) {
           </div>
         </div>
 
-        {note && <div className="message notice">{note}</div>}
+       {note && <div className="message notice">{note}</div>}
+<div className="settings-grid settings-grid-v2">
 
-        <div className="settings-grid">
           {showRemovePhotoModal && (
             <div className="modal-backdrop">
               <div className="modal" role="dialog" aria-modal="true" aria-labelledby="remove-photo-title">
@@ -1739,86 +1939,11 @@ function Settings({ user, setUser, navigate, logout }) {
             </div>
           )}
 
-          <section className="panel padded">
-            <div className="section-head">
-              <div>
-                <h2>Appearance</h2>
-                <p>Choose how SRS AI looks on your device.</p>
-              </div>
-            </div>
-
-            <div className="theme-options">
-              <button
-                type="button"
-                className={`theme-option ${theme === "light" ? "selected" : ""}`}
-                onClick={() => changeTheme("light")}
-              >
-                <div className="theme-icon">☀</div>
-
-                <div className="theme-option-text">
-                  <strong>Light</strong>
-                  <span>Clean & bright</span>
-                </div>
-
-                {theme === "light" && <b className="theme-check"></b>}
-              </button>
-
-              <button
-                type="button"
-                className={`theme-option ${theme === "dark" ? "selected" : ""}`}
-                onClick={() => changeTheme("dark")}
-              >
-                <div className="theme-icon">◐</div>
-
-                <div className="theme-option-text">
-                  <strong>Dark</strong>
-                  <span>Easy on the eyes</span>
-                </div>
-
-                {theme === "dark" && <b className="theme-check"></b>}
-              </button>
-            </div>
-
-            <div className="accent-picker">
-              <h3>Accent Colour</h3>
-              <p>Choose your favourite colour for buttons and highlights.</p>
-
-              <div className="accent-colors">
-                {[
-                  { name: "Navy Blue", color: "#183153" },
-                  { name: "Deep Navy", color: "#101a35" },
-                  { name: "Navy Purple", color: "#1c0c42" },
-                  { name: "Midnight Blue", color: "#172554" },
-                  { name: "Indigo", color: "#4338ca" },
-                  { name: "Royal Purple", color: "#7655b5" },
-                  { name: "Dark Teal", color: "#115e59" },
-                  { name: "Burgundy", color: "#5f0c25" }
-                ].map((item) => (
-                  <button
-                    key={item.name}
-                    type="button"
-                    className="accent-swatch"
-                    style={{ "--swatch-color": item.color }}
-                    onClick={() => changeAccentColor(item)}
-                    title={item.name}
-                    aria-label={item.name}
-                  >
-                    <span className="accent-swatch-circle" />
-                    <span>{item.name}</span>
-                  </button>
-                ))}
-              </div>
-              {accentNotice && (
-                <div className="accent-soon-banner" role="status" aria-live="polite">
-                  <span className="accent-soon-badge">COMING SOON</span>
-                  <span>{accentNotice}</span>
-                </div>
-              )}
-            </div>
-          </section>
-
           <WorkspaceSettingsPanel />
-          <section className="panel padded profile-settings-card">
+  <section
+  className="panel padded profile-settings-card"
+  style={{ gridColumn: "1 / 2", gridRow: "1", width: "100%", maxWidth: "100%" }}
+>
             <h2>Profile</h2>
 
             <div className="profile-photo-section">
@@ -1853,7 +1978,7 @@ function Settings({ user, setUser, navigate, logout }) {
                       strokeWidth="2"
                     />
                   </svg>
-           <span>Change photo</span>
+                  <span>Change photo</span>
                   <input
                     type="file"
                     accept="image/png,image/jpeg"
@@ -1906,72 +2031,76 @@ function Settings({ user, setUser, navigate, logout }) {
                 <small>JPG or PNG · Max 2MB</small>
               </div>
             </div>
-<form onSubmit={saveProfile}>
-  <label>
-    Name
-    <input
-      required
-      value={profile.name}
-      onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-    />
-  </label>
 
-  <label>
-    Email
-    <input
-      required
-      type="email"
-      value={profile.email}
-      onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-    />
-  </label>
+            <form onSubmit={saveProfile}>
+              <label>
+                Name
+                <input
+                  required
+                  value={profile.name}
+                  onChange={(e) => setProfile({ ...profile, name: e.target.value })}
+                />
+              </label>
 
-  <label>
-    Role / Designation
-    <div className="select-wrapper">
-      <select
-        value={profile.role}
-        onChange={(e) => setProfile({ ...profile, role: e.target.value })}
-      >
-        <option value="Software Developer">Software Developer</option>
-        <option value="System Analyst">System Analyst</option>
-        <option value="Product Manager">Product Manager</option>
-        <option value="Project Lead">Project Lead</option>
-        <option value="Requirements Engineer">Requirements Engineer</option>
-        <option value="Student / Researcher">Student / Researcher</option>
-        <option value="Technical Architect">Technical Architect</option>
-      </select>
-    </div>
-    <small className="field-hint">Used for SRS cover pages and Prepared By authorship</small>
-  </label>
+              <label>
+                Email
+                <input
+                  required
+                  type="email"
+                  value={profile.email}
+                  onChange={(e) => setProfile({ ...profile, email: e.target.value })}
+                />
+              </label>
 
-  <button
-    className="primary-btn full profile-save-btn"
-    type="submit"
-    disabled={saving}
-  >
-    {saving ? (
-      <div className="save-btn-progress">
-        <div className="save-btn-progress-header">
-          <span>Saving profile...</span>
-          <strong>{saveProgress}%</strong>
-        </div>
+              <label>
+                Role / Designation
+                <div className="select-wrapper">
+                  <select
+                    value={profile.role}
+                    onChange={(e) => setProfile({ ...profile, role: e.target.value })}
+                  >
+                    <option value="Software Developer">Software Developer</option>
+                    <option value="System Analyst">System Analyst</option>
+                    <option value="Product Manager">Product Manager</option>
+                    <option value="Project Lead">Project Lead</option>
+                    <option value="Requirements Engineer">Requirements Engineer</option>
+                    <option value="Student / Researcher">Student / Researcher</option>
+                    <option value="Technical Architect">Technical Architect</option>
+                  </select>
+                </div>
+                <small className="field-hint">Used for SRS cover pages and Prepared By authorship</small>
+              </label>
 
-        <div className="save-btn-progress-track">
-          <div
-            className="save-btn-progress-fill"
-            style={{ width: `${saveProgress}%` }}
-          />
-        </div>
-      </div>
-    ) : (
-      "Save profile"
-    )}
-  </button>
-</form>
-  </section>
+              <button
+                className="primary-btn full profile-save-btn"
+                type="submit"
+                disabled={saving}
+              >
+                {saving ? (
+                  <div className="save-btn-progress">
+                    <div className="save-btn-progress-header">
+                      <span>Saving profile...</span>
+                      <strong>{saveProgress}%</strong>
+                    </div>
 
-          <section className="panel padded account-security-v2">
+                    <div className="save-btn-progress-track">
+                      <div
+                        className="save-btn-progress-fill"
+                        style={{ width: `${saveProgress}%` }}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  "Save profile"
+                )}
+              </button>
+            </form>
+          </section>
+        
+          <section
+  className="panel padded account-security-v2"
+  style={{ gridColumn: "2 / 3", gridRow: "2", width: "100%", maxWidth: "100%" }}
+>
             <div className="account-security-head">
               <h3>Account security</h3>
               <p>Protect your workspace and keep your account up to date.</p>
@@ -2061,128 +2190,138 @@ function Settings({ user, setUser, navigate, logout }) {
               </div>
             </div>
           </section>
+          
+        
+<section
+  className="panel padded connected-accounts-card connected-accounts-v7"
+  style={{ gridColumn: "1 / 2", gridRow: "2", width: "100%", maxWidth: "100%" }}
+>
+            <div className="section-head">
+              <div>
+                <h2>Connected accounts</h2>
+                <p>Manage your connected third-party accounts.</p>
+              </div>
+            </div>
 
-         <section className="panel padded connected-accounts-card connected-accounts-v7">
-  <div className="section-head">
-    <div>
-      <h2>Connected accounts</h2>
-      <p>Manage your connected third-party accounts.</p>
-    </div>
-  </div>
+            <div className="conn-v7-box">
+              <div className="conn-v7-top">
+                <div className="google-account-info">
+                  <div className="google-logo">
+                    <svg viewBox="0 0 48 48" aria-hidden="true">
+                      <path fill="#4285F4" d="M43.6 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.9 6-15.3Z" />
+                      <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.7-5.1c-1.8 1.2-4 2-6.8 2-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44Z" />
+                      <path fill="#FBBC05" d="M12.8 27.8a12 12 0 0 1 0-7.6V15H5.9a20 20 0 0 0 0 18Z" />
+                      <path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.9 15l6.9 5.2c1.6-4.7 6-8.1 11.2-8.1Z" />
+                    </svg>
+                  </div>
 
-  <div className="conn-v7-box">
-    <div className="conn-v7-top">
-      <div className="google-account-info">
-        <div className="google-logo">
-          <svg viewBox="0 0 48 48" aria-hidden="true">
-            <path fill="#4285F4" d="M43.6 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.9 6-15.3Z" />
-            <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.7-5.1c-1.8 1.2-4 2-6.8 2-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44Z" />
-            <path fill="#FBBC05" d="M12.8 27.8a12 12 0 0 1 0-7.6V15H5.9a20 20 0 0 0 0 18Z" />
-            <path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.9 15l6.9 5.2c1.6-4.7 6-8.1 11.2-8.1Z" />
-          </svg>
-        </div>
+                  <div className="google-account-text">
+                    <strong>Google</strong>
+                    <span>
+                      {googleConnecting
+                        ? "Please wait while we securely connect your Google account to SRS AI."
+                        : googleError
+                        ? googleError
+                        : googleConnected
+                        ? `Connected as ${googleEmail}`
+                        : "Connect your Google account to use Drive and Calendar."}
+                    </span>
+                  </div>
+                </div>
 
-        <div className="google-account-text">
-          <strong>Google</strong>
-          <span>
-            {googleConnecting
-              ? "Please wait while we securely connect your Google account to SRS AI."
-              : googleError
-              ? googleError
-              : googleConnected
-              ? `Connected as ${googleEmail}`
-              : "Connect your Google account to use Drive and Calendar."}
-          </span>
-        </div>
-      </div>
+                <div className="google-account-actions">
+                  <span className="google-status">
+                    <span
+                      className="google-status-dot"
+                      style={{
+                        background: googleConnected ? "#22c55e" : "#ef4444"
+                      }}
+                    />
+                    {googleConnected ? "Connected" : "Not connected"}
+                  </span>
 
-      <div className="google-account-actions">
-        <span className="google-status">
-          <span
-            className="google-status-dot"
-            style={{
-              background: googleConnected ? "#22c55e" : "#ef4444"
-            }}
-          />
-          {googleConnected ? "Connected" : "Not connected"}
-        </span>
+                  <button
+                    type="button"
+                    className={`secondary-btn connect-google-btn ${
+                      googleConnected ? "disconnect-google-btn" : ""
+                    }`}
+                    onClick={googleConnected ? disconnectGoogle : connectGoogle}
+                    disabled={googleConnecting}
+                  >
+                    <span className="connect-icon">
+                      {googleConnecting ? "⏳" : googleConnected ? "" : "↗"}
+                    </span>
 
-        <button
-          type="button"
-          className={`secondary-btn connect-google-btn ${
-            googleConnected ? "disconnect-google-btn" : ""
-          }`}
-          onClick={googleConnected ? disconnectGoogle : connectGoogle}
-          disabled={googleConnecting}
-        >
-          <span className="connect-icon">
-            {googleConnecting ? "⏳" : googleConnected ? "" : "↗"}
-          </span>
+                    {googleConnecting
+                      ? "Connecting..."
+                      : googleConnected
+                      ? "Disconnect Google"
+                      : "Connect Google"}
+                  </button>
+                </div>
+              </div>
 
-          {googleConnecting
-            ? "Connecting..."
-            : googleConnected
-            ? "Disconnect Google"
-            : "Connect Google"}
-        </button>
-      </div>
-    </div>
+              {googleConnected && (
+                <div className="conn-v7-services">
+                  <div className="conn-v7-service-cell">
+                    <img
+                      src="https://upload.wikimedia.org/wikipedia/commons/5/5f/Google_Drive_icon_%282026%29.svg"
+                      alt="Google Drive"
+                      width="28"
+                      height="28"
+                    />
+                    <div className="conn-v7-service-copy">
+                      <strong>Google Drive</strong>
+                      <span className="conn-v7-check">✓ Connected</span>
+                    </div>
+                  </div>
 
-    {googleConnected && (
-      <div className="conn-v7-services">
-        <div className="conn-v7-service-cell">
-          <img
-            src="https://upload.wikimedia.org/wikipedia/commons/5/5f/Google_Drive_icon_%282026%29.svg"
-            alt="Google Drive"
-            width="28"
-            height="28"
-          />
-          <div className="conn-v7-service-copy">
-            <strong>Google Drive</strong>
-            <span className="conn-v7-check">✓ Connected</span>
-          </div>
-        </div>
+                  <div className="conn-v7-service-cell">
+                    <img
+                      src="https://ssl.gstatic.com/images/branding/productlogos/calendar_2026/v2/ico/calendar_2026_256dp.ico"
+                      alt="Google Calendar"
+                      width="28"
+                      height="28"
+                    />
+                    <div className="conn-v7-service-copy">
+                      <strong>Google Calendar</strong>
+                      <span className="conn-v7-check">✓ Connected</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
 
-        <div className="conn-v7-service-cell">
-          <img
-            src="https://ssl.gstatic.com/images/branding/productlogos/calendar_2026/v2/ico/calendar_2026_256dp.ico"
-            alt="Google Calendar"
-            width="28"
-            height="28"
-          />
-          <div className="conn-v7-service-copy">
-            <strong>Google Calendar</strong>
-            <span className="conn-v7-check">✓ Connected</span>
-          </div>
-        </div>
-      </div>
-    )}
-  </div>
+            {googleJustConnected && (
+              <div className="google-connection-success">
+                <span className="google-success-icon">✓</span>
+                <div>
+                  <strong>Google account connected successfully!</strong>
+                  <p>Google account: {googleEmail}</p>
+                </div>
+              </div>
+            )}
 
-  {googleJustConnected && (
-    <div className="google-connection-success">
-      <span className="google-success-icon">✓</span>
-      <div>
-        <strong>Google account connected successfully!</strong>
-        <p>Google account: {googleEmail}</p>
-      </div>
-    </div>
-  )}
+            {googleError && (
+              <div className="google-connection-error">
+                <strong>Google connection failed</strong>
+                <p>{googleError}</p>
+                <small>Please check your connection and try again.</small>
+              </div>
+            )}
 
-  {googleError && (
-    <div className="google-connection-error">
-      <strong>Google connection failed</strong>
-      <p>{googleError}</p>
-      <small>Please check your connection and try again.</small>
-    </div>
-  )}
+            <div className="google-account-note">
+              <span className="google-note-icon">ⓘ</span>
+              <span>Manage your Google connection and sign-in settings here.</span>
+            </div>
+          </section>
 
-  <div className="google-account-note">
-    <span className="google-note-icon">ⓘ</span>
-    <span>Manage your Google connection and sign-in settings here.</span>
-  </div>
-</section>
-          <section className="panel padded">
+
+         
+          <section
+            className="panel padded change-password-card"
+            style={{ gridColumn: "1 / 2", gridRow: "3", width: "100%", maxWidth: "100%" }}
+          >
             <h2>Change password</h2>
 
             <form onSubmit={changePassword}>
@@ -2235,7 +2374,10 @@ function Settings({ user, setUser, navigate, logout }) {
             </form>
           </section>
 
-          <section className="panel padded danger-zone-v1">
+          <section
+            className="panel padded danger-zone-v1"
+            style={{ gridColumn: "2 / 3", gridRow: "3", width: "100%", maxWidth: "100%" }}
+          >
             <div className="danger-zone-head">
               <h2>
                 Danger zone <span className="danger-zone-warn-icon" aria-hidden="true">⚠</span>
@@ -2295,7 +2437,6 @@ function Settings({ user, setUser, navigate, logout }) {
     </Layout>
   );
 }
-
 function NotificationHistory({ user, navigate, logout }) {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -2366,7 +2507,7 @@ window.dispatchEvent(new Event("notifications-updated"));
           <div>
             <small>YOUR WORKSPACE</small>
             <h1>Notification History</h1>
-            <p>Stay updated with important project activities and reminders.</p>
+            <p>Review recent activity, alerts, and updates across your workspace.</p>
           </div>
         </div>
 
@@ -2577,7 +2718,7 @@ const openTicket = async (ticketId) => {
           <div>
             <small>SUPPORT CENTRE</small>
             <h1>How can we help you?</h1>
-            <p>We're here to help you get the most out of SRS AI.</p>
+            <p>Find quick answers, documentation, and direct assistance for your workspace.</p>
           </div>
         </div>
 
@@ -2799,6 +2940,13 @@ const openTicket = async (ticketId) => {
 
 function Announcements({ user, navigate, logout }) {
   const announcements = [
+       {
+      id: 4,
+      title: "SRS Generation Limit Update (3 per Account)",
+      description: "Each account can now generate up to 3 SRS documents. You can track your remaining generations directly under the Generate SRS button, and view, edit, or export your existing documents anytime.",
+      priority: "Important",
+      date: "December 16, 2026"
+    },
     {
       id: 1,
       title: "Welcome to SRS AI!",
@@ -2829,7 +2977,7 @@ function Announcements({ user, navigate, logout }) {
           <div>
             <small>ANNOUNCEMENTS</small>
             <h1>What's happening at SRS AI?</h1>
-            <p>Stay updated with the latest news, features and important updates.</p>
+            <p>Stay updated with the latest product releases, improvements, and workspace news.</p>
           </div>
         </div>
 
@@ -3213,7 +3361,7 @@ const updateAdminTicketPriority = async (priority) => {
           <div>
             <small>ADMIN PANEL</small>
             <h1>Support Dashboard</h1>
-            <p>Manage support tickets submitted by users.</p>
+            <p>Manage user requests, workspace permissions, and system operations.</p>
           </div>
         </div>
 <div className="admin-stats-grid">
@@ -3271,9 +3419,9 @@ const updateAdminTicketPriority = async (priority) => {
   <p>Email: {selectedAdminUser.email}</p>
 
 <p>
-  Account Status:
+  Account Status: 
   <strong>
-    {selectedAdminUser.is_active ? "Active" : "Deactivated"}
+    {selectedAdminUser.is_active ? " Active" : " Deactivated"}
   </strong>
 </p>
 

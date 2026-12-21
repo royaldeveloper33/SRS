@@ -11265,3 +11265,2026 @@ aside.sidebar.collapsed nav button {
     box-sizing: border-box !important;
   }
 }
+/* Hide Accent Colour picker on PC and mobile */
+.accent-colour-section,
+.accent-color-section,
+.accent-swatches,
+.accent-grid,
+.accent-option,
+.accent-swatch {
+  display: none !important;
+}
+/* Hide Accent Colour heading and subtitle on desktop and mobile */
+.accent-colour-title,
+.accent-color-title,
+.accent-colour-subtitle,
+.accent-color-subtitle {
+  display: none !important;
+}
+/* Profile dropdown segmented Light/Dark theme switcher */
+.topbar-profile-menu {
+  min-width: 245px;
+}
+
+.dropdown-theme-section {
+  padding: 10px 12px 12px;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+  margin: 6px 0;
+}
+
+.dropdown-theme-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted, #64748b);
+  margin-bottom: 8px;
+}
+
+.dropdown-theme-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(148, 163, 184, 0.15);
+  border-radius: 10px;
+}
+
+.dropdown-theme-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-muted, #475569);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.dropdown-theme-btn:hover {
+  color: var(--ink, #1e293b);
+}
+
+.dropdown-theme-btn.active {
+  background: #ffffff;
+  color: #7655b5;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+/* Dark mode support */
+[data-theme="dark"] .dropdown-theme-switch,
+.dark .dropdown-theme-switch {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="dark"] .dropdown-theme-btn.active,
+.dark .dropdown-theme-btn.active {
+  background: #27273a;
+  color: #c4b5fd;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+/* Dark mode support */
+.app.dark .dropdown-theme-switch,
+[data-theme="dark"] .dropdown-theme-switch,
+.dark .dropdown-theme-switch {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.app.dark .dropdown-theme-btn.active,
+[data-theme="dark"] .dropdown-theme-btn.active,
+.dark .dropdown-theme-btn.active {
+  background: #27273a;
+  color: #c4b5fd;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  :root[data-theme="dark"],
+body[data-theme="dark"],
+.dark,
+.app.dark {
+  color-scheme: dark;
+}
+}
+/* Clean 2-column Settings layout:
+   Row 1: Profile (left) | Workspace Preferences (right)
+   Row 2: Account Security (left) | Connected Accounts (right)
+   Row 3: Change Password (left) | Danger Zone (right) */
+.app .settings .settings-grid,
+.app.dark .settings .settings-grid,
+.app.light .settings .settings-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 24px !important;
+  align-items: start !important;
+}
+
+.app .settings .settings-grid > *,
+.app.dark .settings .settings-grid > *,
+.app.light .settings .settings-grid > * {
+  grid-area: auto !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+  order: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.app .settings .settings-grid > .profile-settings-card {
+  grid-column: 1 / 2 !important;
+  grid-row: 1 !important;
+  order: 1 !important;
+}
+
+.app .settings .settings-grid > .workspace-pref-card {
+  grid-column: 2 / 3 !important;
+  grid-row: 1 !important;
+  order: 2 !important;
+}
+
+.app .settings .settings-grid > .account-security-v2 {
+  grid-column: 1 / 2 !important;
+  grid-row: 2 !important;
+  order: 3 !important;
+}
+
+.app .settings .settings-grid > .connected-accounts-card,
+.app .settings .settings-grid > .connected-accounts-v7 {
+  grid-column: 2 / 3 !important;
+  grid-row: 2 !important;
+  order: 4 !important;
+}
+
+.app .settings .settings-grid > .change-password-card {
+  grid-column: 1 / 2 !important;
+  grid-row: 3 !important;
+  order: 5 !important;
+}
+
+.app .settings .settings-grid > .danger-zone-v1 {
+  grid-column: 2 / 3 !important;
+  grid-row: 3 !important;
+  order: 6 !important;
+}
+
+@media (max-width: 900px) {
+  .app .settings .settings-grid,
+  .app.dark .settings .settings-grid,
+  .app.light .settings .settings-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .app .settings .settings-grid > *,
+  .app.dark .settings .settings-grid > *,
+  .app.light .settings .settings-grid > * {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    order: 0 !important;
+  }
+}
+/* Equal-height cards per row in the 2-column Settings grid */
+.app .settings .settings-grid,
+.app.dark .settings .settings-grid,
+.app.light .settings .settings-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 24px !important;
+  align-items: stretch !important;
+}
+
+.app .settings .settings-grid > *,
+.app.dark .settings .settings-grid > *,
+.app.light .settings .settings-grid > * {
+  grid-area: auto !important;
+  grid-column: auto !important;
+  grid-row: auto !important;
+  order: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.app .settings .settings-grid > .profile-settings-card {
+  grid-column: 1 / 2 !important;
+  grid-row: 1 !important;
+  order: 1 !important;
+}
+
+.app .settings .settings-grid > .workspace-pref-card {
+  grid-column: 2 / 3 !important;
+  grid-row: 1 !important;
+  order: 2 !important;
+}
+
+.app .settings .settings-grid > .account-security-v2 {
+  grid-column: 1 / 2 !important;
+  grid-row: 2 !important;
+  order: 3 !important;
+}
+
+.app .settings .settings-grid > .connected-accounts-card,
+.app .settings .settings-grid > .connected-accounts-v7 {
+  grid-column: 2 / 3 !important;
+  grid-row: 2 !important;
+  order: 4 !important;
+}
+
+.app .settings .settings-grid > .change-password-card {
+  grid-column: 1 / 2 !important;
+  grid-row: 3 !important;
+  order: 5 !important;
+}
+
+.app .settings .settings-grid > .danger-zone-v1 {
+  grid-column: 2 / 3 !important;
+  grid-row: 3 !important;
+  order: 6 !important;
+}
+
+/* Push action buttons/footers to the bottom inside taller stretched cards */
+.app .settings .settings-grid > * > form:last-child,
+.app .settings .settings-grid > * .workspace-pref-footer {
+  margin-top: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 !important;
+}
+
+.app .settings .settings-grid > * > form:last-child > button[type="submit"],
+.app .settings .settings-grid > * > form:last-child > button:last-child,
+.app .settings .settings-grid > * .workspace-save-btn {
+  margin-top: auto !important;
+}
+
+@media (max-width: 900px) {
+  .app .settings .settings-grid,
+  .app.dark .settings .settings-grid,
+  .app.light .settings .settings-grid {
+    grid-template-columns: 1fr !important;
+    align-items: start !important;
+  }
+
+  .app .settings .settings-grid > *,
+  .app.dark .settings .settings-grid > *,
+  .app.light .settings .settings-grid > * {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    order: 0 !important;
+    height: auto !important;
+  }
+}
+/* Give Workspace Preferences breathing room: stack fields & switches cleanly */
+.app .settings .workspace-pref-card .workspace-pref-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  width: 100% !important;
+  margin-top: 8px !important;
+}
+
+.app .settings .workspace-pref-card .workspace-pref-field {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+
+.app .settings .workspace-pref-card .workspace-pref-field select {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.app .settings .workspace-pref-card .workspace-switch-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  width: 100% !important;
+  padding: 6px 0 !important;
+  margin: 0 !important;
+}
+
+.app .settings .workspace-pref-card .workspace-switch-label {
+  flex: 1 !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+}
+
+.app .settings .workspace-pref-card .workspace-switch {
+  flex-shrink: 0 !important;
+}
+
+.app .settings .workspace-pref-card .workspace-pref-footer {
+  margin-top: auto !important;
+  padding-top: 18px !important;
+  width: 100% !important;
+}
+
+.app .settings .workspace-pref-card .workspace-save-btn {
+  width: 100% !important;
+  display: block !important;
+}
+/* Mobile Settings: stretch cards closer to the left and right screen edges */
+@media (max-width: 900px) {
+  .app .main .content.settings,
+  .app.dark .main .content.settings,
+  .app.light .main .content.settings {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    padding-bottom: 110px !important;
+  }
+
+  .app .settings .settings-grid,
+  .app.dark .settings .settings-grid,
+  .app.light .settings .settings-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 14px !important;
+  }
+
+  .app .settings .settings-grid > *,
+  .app.dark .settings .settings-grid > *,
+  .app.light .settings .settings-grid > * {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+}
+
+/* Dashboard bottom card ("ALL PROJECTS") inner spacing */
+.app .content .panel:last-of-type,
+.app .content .card:last-of-type,
+.app .dashboard .panel:last-of-type,
+.app .dashboard .card:last-of-type {
+  padding: 20px 24px !important;
+  box-sizing: border-box !important;
+}
+
+.app .content .panel:last-of-type > *:first-child,
+.app .content .card:last-of-type > *:first-child {
+  padding-top: 4px !important;
+  padding-left: 4px !important;
+}
+
+/* Remove divider line under SRS AI header at top of sidebar */
+.app .sidebar > *:first-child,
+.app aside > *:first-child,
+.app .sidebar > *:first-child > *,
+.app aside > *:first-child > * {
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+.app .sidebar > *:first-child + hr,
+.app aside > *:first-child + hr,
+.app .sidebar > *:first-child * + hr,
+.app aside > *:first-child * + hr {
+  display: none !important;
+}
+/* Option 3: Floating top bar with soft shadow (no bottom border line) */
+.app .topbar,
+.app .main > header,
+.app .main-header,
+.app.dark .topbar,
+.app.dark .main > header,
+.app.dark .main-header {
+  border-bottom: none !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
+  position: relative !important;
+  z-index: 10 !important;
+}
+/* Dashboard Topbar: Super clean white background and soft shadow */
+.app .main > header:first-child,
+.app .main > div:first-child {
+  background-color: #ffffff !important;
+  border-bottom: none !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+  padding-top: 16px !important;
+  padding-bottom: 16px !important;
+  margin-bottom: 16px !important; /* Adds space below the shadow */
+  position: relative !important;
+  z-index: 50 !important; /* Ensures it sits on top */
+  border-radius: 0 !important;
+}
+
+/* Adjust main content padding to account for the clean header */
+.app .main {
+  padding-top: 0 !important;
+}
+/* Dashboard Topbar: Theme-aware floating background & soft shadow */
+.app .main > header:first-child,
+.app .main > div:first-child,
+.app.light .main > header:first-child,
+.app.light .main > div:first-child {
+  background-color: #ffffff !important;
+  border-bottom: none !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+  padding-top: 16px !important;
+  padding-bottom: 16px !important;
+  margin-bottom: 16px !important;
+  position: relative !important;
+  z-index: 50 !important;
+  border-radius: 0 !important;
+}
+
+.app.dark .main > header:first-child,
+.app.dark .main > div:first-child {
+  background-color: #161524 !important;
+  border-bottom: none !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+}
+
+.app .main {
+  padding-top: 0 !important;
+}
+/* Auth / Login page: darken muted subtitles & footer text for better contrast */
+.auth-page p,
+.auth-card p,
+.auth-subtitle,
+.auth-footer,
+.auth-switch,
+.login-page p,
+.login-card p,
+.login-subtitle,
+.login-footer,
+[class*="auth"] p,
+[class*="auth"] footer,
+[class*="auth"] [class*="footer"],
+[class*="auth"] [class*="switch"],
+[class*="auth"] [class*="sub"],
+[class*="login"] p,
+[class*="login"] footer {
+  color: #475569 !important;
+  font-weight: 500 !important;
+  opacity: 1 !important;
+}
+
+/* Keep the left-panel copyright text sharp against the lavender background */
+[class*="auth"] [class*="left"] p,
+[class*="auth"] [class*="brand"] p,
+[class*="auth"] [class*="copy"] {
+  color: #334155 !important;
+  font-weight: 500 !important;
+  opacity: 1 !important;
+}
+/* Remove decorative purple blur/glow behind "+ New project" in light & dark mode */
+.app .dashboard-hero::before,
+.app .dashboard-hero::after,
+.app .welcome-header::before,
+.app .welcome-header::after,
+.app .workspace-hero::before,
+.app .workspace-hero::after,
+.app .content > div:first-child::before,
+.app .content > div:first-child::after,
+.app.dark .dashboard-hero::before,
+.app.dark .dashboard-hero::after,
+.app.dark .welcome-header::before,
+.app.dark .welcome-header::after,
+.app.dark .workspace-hero::before,
+.app.dark .workspace-hero::after,
+.app.dark .content > div:first-child::before,
+.app.dark .content > div:first-child::after {
+  display: none !important;
+  background: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.app .dashboard-hero,
+.app .welcome-header,
+.app .workspace-hero,
+.app.dark .dashboard-hero,
+.app.dark .welcome-header,
+.app.dark .workspace-hero {
+  background-image: none !important;
+}
+
+/* Remove any outer glow shadow on the "+ New project" button itself */
+.app .dashboard-hero button,
+.app .welcome-header button,
+.app .workspace-hero button,
+.app .content > div:first-child button {
+  box-shadow: none !important;
+}
+/* Strip all shadows, filters, and radial glows from the Dashboard onboarding banner & icon */
+.app .content > *:nth-child(2) *,
+.app .content > *:nth-child(3) *,
+.app .dashboard > *:nth-child(2) *,
+.app .dashboard > *:nth-child(3) * {
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.app .content > *:nth-child(2)::before,
+.app .content > *:nth-child(2)::after,
+.app .content > *:nth-child(3)::before,
+.app .content > *:nth-child(3)::after,
+.app .dashboard > *:nth-child(2)::before,
+.app .dashboard > *:nth-child(2)::after,
+.app .dashboard > *:nth-child(3)::before,
+.app .dashboard > *:nth-child(3)::after {
+  display: none !important;
+  background: none !important;
+}
+/* Mobile Settings: align cards flush with Settings header near screen edges */
+@media (max-width: 900px) {
+  .app .main,
+  .app .content,
+  .app .content.settings {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Target any grid or section wrapper below the Settings page header */
+  .app .content.settings > div,
+  .app .content.settings section,
+  .app .content [class*="setting"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    grid-template-columns: 1fr !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Target every individual Settings card */
+  .app .content.settings > div > div,
+  .app .content.settings section > div,
+  .app .content [class*="setting"] > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    box-sizing: border-box !important;
+  }
+}
+@media (max-width: 600px) {
+  .app [class*="theme-toggle"],
+  .app [class*="theme-switch"],
+  .app [class*="mode-switch"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 6px;
+    box-sizing: border-box;
+  }
+
+  .app [class*="theme-toggle"] button,
+  .app [class*="theme-switch"] button,
+  .app [class*="mode-switch"] button {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 8px 6px;
+    border: none;
+    outline: none;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 600px) {
+  .app [class*="theme-toggle"],
+  .app [class*="theme-switch"],
+  .app [class*="mode-switch"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 6px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .app [class*="theme-toggle"] button,
+  .app [class*="theme-switch"] button,
+  .app [class*="mode-switch"] button {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 8px 4px;
+    font-size: 11px;
+    line-height: 1.2;
+    border: none;
+    outline: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+}
+/* Dark Mode Only: Deep Jet-Black Sidebar */
+.app.dark .sidebar,
+.app.dark [class*="sidebar"],
+.app.dark aside {
+  background: #070709 !important;
+  background-color: #070709 !important;
+  background-image: none !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.workspace-page-title-bar {
+  padding: 18px 28px 0;
+}
+
+.workspace-page-title-bar h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+}
+/* Single-line SRS AI logo above the date on both Desktop & Mobile */
+.topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  margin-bottom: 4px;
+}
+
+.topbar-brand .brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.topbar-brand > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.topbar-brand i {
+  font-style: normal;
+  color: #7c3aed;
+}
+
+@media (max-width: 768px) {
+  .topbar-brand {
+    margin-bottom: 2px;
+  }
+
+  .topbar-brand .brand-mark {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+
+  .topbar-brand > span:last-child {
+    font-size: 16px;
+  }
+}
+@media (max-width: 768px) {
+  /* Hide the original duplicate .brand inside .topbar on mobile */
+  .topbar > .brand,
+  .topbar > .topbar-divider {
+    display: none !important;
+  }
+
+  /* Keep only the single left-aligned .topbar-brand on mobile */
+  .topbar-brand {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+}
+.workspace-page-subtitle {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #64748b;
+}
+
+/* Remove empty shell height and tighten top gap below .topbar across all pages */
+.main .overview-shell:empty {
+  display: none !important;
+}
+
+.main {
+  gap: 0 !important;
+}
+
+.main > .content,
+.main > section.content {
+  padding-top: 20px !important;
+}
+
+/* Remove extra top offset on the first header/hero block inside every page */
+.main > .content > :first-child {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+@media (max-width: 768px) {
+  .main > .content,
+  .main > section.content {
+    padding-top: 14px !important;
+  }
+}
+/* Fix top padding & vertical spacing inside About SRS AI hero banner */
+.about-hero,
+.about-banner,
+.about-page > section:first-child,
+.about-page > div:first-child {
+  padding: 36px 40px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 24px !important;
+}
+
+.about-hero small,
+.about-banner small,
+.about-page > section:first-child small,
+.about-page > div:first-child small {
+  display: block !important;
+  margin: 0 0 10px 0 !important;
+  letter-spacing: 0.08em !important;
+  line-height: 1.2 !important;
+}
+
+.about-hero h1,
+.about-hero h2,
+.about-banner h1,
+.about-banner h2,
+.about-page > section:first-child h1,
+.about-page > div:first-child h1 {
+  margin: 0 0 12px 0 !important;
+  line-height: 1.15 !important;
+}
+
+.about-hero h3,
+.about-hero strong,
+.about-banner h3,
+.about-page > section:first-child h3,
+.about-page > div:first-child h3 {
+  margin: 0 0 10px 0 !important;
+  line-height: 1.35 !important;
+}
+
+.about-hero p,
+.about-banner p,
+.about-page > section:first-child p,
+.about-page > div:first-child p {
+  margin: 0 !important;
+  line-height: 1.6 !important;
+  max-width: 60ch !important;
+}
+/* Topbar Option B: Single-row logo + lavender date pill */
+.topbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  height: 68px !important;
+  padding: 0 28px !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid #eef0f6 !important;
+  box-shadow: none !important;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topbar-logo-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #6d28d9, #7c3aed);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topbar-brand-text {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+.topbar-brand-text strong {
+  color: #6d28d9;
+  font-weight: 700;
+}
+
+.topbar-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #f5f3ff;
+  border: 1px solid #e9d5ff;
+  color: #5b21b6;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.topbar-date-pill svg {
+  color: #7c3aed;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 0 16px !important;
+  }
+
+  .topbar-date-pill {
+    display: none;
+  }
+}
+/* Put SRS AI logo and date pill side-by-side on one clean row */
+.topbar .topbar-left,
+header.topbar > div:first-child {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 16px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.topbar .topbar-brand {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  white-space: nowrap !important;
+}
+
+/* Keep the date pill sleek and compact */
+.topbar .topbar-date-pill {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 5px 12px !important;
+  font-size: 12.5px !important;
+  line-height: 1.2 !important;
+  border-radius: 999px !important;
+  background: #f5f3ff !important;
+  border: 1px solid #e9d5ff !important;
+  color: #5b21b6 !important;
+  white-space: nowrap !important;
+}
+
+.topbar .topbar-date-pill span {
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+}
+/* Keep logo + date pill together on the left, bell + avatar on the right */
+.topbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+}
+
+.topbar .topbar-left {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 14px !important;
+  margin-right: auto !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.topbar .topbar-brand {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.topbar .topbar-date-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 5px 12px !important;
+  font-size: 12.5px !important;
+  line-height: 1.2 !important;
+  border-radius: 999px !important;
+  background: #f5f3ff !important;
+  border: 1px solid #e9d5ff !important;
+  color: #5b21b6 !important;
+  white-space: nowrap !important;
+}
+
+.topbar .topbar-date-pill span {
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+}
+/* Align logo + date pill together on the far left of the topbar */
+.topbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 28px !important;
+}
+
+.topbar .topbar-left {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 16px !important;
+  width: auto !important;
+  margin-right: auto !important;
+  margin-left: 0 !important;
+}
+
+.topbar .topbar-brand {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  white-space: nowrap !important;
+}
+/* Force topbar-left to sit flush-left with logo and date pill right next to each other */
+.topbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 28px !important;
+}
+
+.topbar .topbar-left {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex: 0 0 auto !important;
+  width: fit-content !important;
+  gap: 14px !important;
+  margin: 0 auto 0 0 !important;
+}
+
+.topbar .topbar-brand {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  gap: 10px !important;
+}
+
+.topbar .topbar-date-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  margin-left: 0 !important;
+}
+/* Pull SRS AI and the date pill tightly together on the left */
+.topbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+}
+
+.topbar .topbar-left,
+.topbar > *:first-child {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex: 0 1 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  gap: 12px !important;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}
+
+.topbar .topbar-left > *,
+.topbar .topbar-brand,
+.topbar .topbar-date-pill {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+/* Un-clip and expand SRS AI text next to the purple S badge */
+.topbar .topbar-left,
+.topbar .topbar-brand,
+.topbar .topbar-brand-text,
+.topbar .topbar-brand-text strong {
+  width: auto !important;
+  min-width: max-content !important;
+  max-width: none !important;
+  overflow: visible !important;
+  clip: auto !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  white-space: nowrap !important;
+}
+
+.topbar .topbar-brand {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding-right: 4px !important;
+}
+
+.topbar .topbar-brand-text {
+  display: inline-block !important;
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  line-height: 1 !important;
+}
+
+.topbar .topbar-brand-text strong {
+  color: #6d28d9 !important;
+  font-weight: 700 !important;
+}
+/* Flush-left topbar logo + rounded-square date badge with no inner floating box */
+.topbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 32px !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid #eef0f6 !important;
+  box-shadow: none !important;
+}
+
+.topbar .topbar-left,
+.topbar > *:first-child {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 14px !important;
+  margin: 0 auto 0 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.topbar .topbar-date-pill {
+  border-radius: 8px !important;
+  padding: 6px 12px !important;
+}
+/* Move SRS AI logo + rounded-square date pill closer to the left edge */
+.topbar,
+header.topbar {
+  padding-left: 24px !important;
+}
+
+.topbar .topbar-left {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+  padding-left: 0 !important;
+}
+
+.topbar .topbar-date-pill {
+  border-radius: 8px !important;
+}
+/* Snaps SRS AI & Date Badge flush against the far left of the topbar */
+.topbar,
+header.topbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  height: 68px !important;
+  padding: 0 16px !important; /* Tight 16px padding on the far left */
+  background: #ffffff !important;
+  border-bottom: 1px solid #eef0f6 !important;
+  box-shadow: none !important;
+}
+
+.topbar .topbar-left,
+.topbar > *:first-child {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  margin: 0 auto 0 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.topbar .topbar-brand {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.topbar .topbar-brand-text {
+  font-size: 16.5px !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+}
+
+.topbar .topbar-brand-text strong {
+  color: #6d28d9 !important;
+  font-weight: 700 !important;
+}
+
+.topbar .topbar-date-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 5px 11px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: #5b21b6 !important;
+  background: #f5f3ff !important;
+  border: 1px solid #e9d5ff !important;
+  border-radius: 8px !important; /* Clean rounded square */
+  white-space: nowrap !important;
+}
+
+.topbar .topbar-date-pill svg {
+  color: #7c3aed !important;
+}
+/* Automatically target whatever parent container holds .topbar-left */
+*:has(> .topbar-left),
+*:has(> * > .topbar-left) {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 16px !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  justify-content: space-between !important;
+}
+
+.topbar-left {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+  padding-left: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+/* Remove the card box around SRS AI + date and align flush left */
+.topbar-left,
+.topbar-left * {
+  box-shadow: none !important;
+}
+
+.topbar-left {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 auto 0 0 !important;
+  width: auto !important;
+  max-width: none !important;
+}
+
+/* Also flatten any direct parent box wrapping .topbar-left */
+*:has(> .topbar-left) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding-left: 16px !important;
+  margin-left: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.topbar-date-pill {
+  border-radius: 8px !important;
+}
+
+/* Remove vertical and horizontal white gaps/lines in dark mode */
+.app.dark,
+.app.dark .main,
+[data-theme="dark"] .app,
+[data-theme="dark"] .main {
+  background-color: #090614 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.app.dark .sidebar,
+[data-theme="dark"] .sidebar {
+  border-right-color: rgba(255, 255, 255, 0.06) !important;
+  box-shadow: none !important;
+}
+
+.app.dark header.topbar,
+[data-theme="dark"] header.topbar {
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background-color: #110b24 !important;
+}
+/* Remove vertical & horizontal border/gap lines in BOTH light and dark mode */
+.app,
+.app .main,
+.app .sidebar,
+.app header.topbar {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  gap: 0 !important;
+}
+
+.app .main {
+  margin-left: 0 !important;
+  padding-top: 0 !important;
+}
+
+.app header.topbar {
+  margin: 0 !important;
+  padding-left: 16px !important;
+  padding-right: 20px !important;
+  border-radius: 0 !important;
+}
+
+/* Keep "SRS AI" clearly visible in both modes */
+.app header.topbar .topbar-brand-text {
+  color: #0f172a !important;
+}
+
+.app.dark header.topbar .topbar-brand-text,
+[data-theme="dark"] .app header.topbar .topbar-brand-text {
+  color: #ffffff !important;
+}
+/* Eliminate the vertical and horizontal strips caused by container gaps/padding */
+html,
+body,
+#root,
+.app {
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  column-gap: 0 !important;
+  row-gap: 0 !important;
+}
+
+.app .main {
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  column-gap: 0 !important;
+  row-gap: 0 !important;
+}
+
+/* Match container background to the main canvas so zero seam shows in Light or Dark mode */
+.app,
+.app .main {
+  background-color: #f8fafc !important;
+}
+
+.app.dark,
+.app.dark .main,
+[data-theme="dark"] .app,
+[data-theme="dark"] .main {
+  background-color: #0d0a1a !important;
+}
+
+/* Make the topbar flush with the sidebar and top edge */
+.app header.topbar {
+  margin: 0 !important;
+  padding: 0 24px 0 16px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+/* Remove the horizontal strip above and below the topbar */
+.app .main > header.topbar,
+.app header.topbar {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* Pull topbar flush to the top if .main or a wrapper has top padding/margin */
+.app .main > header.topbar:first-child {
+  margin-top: 0 !important;
+}
+/* Remove the 18px top padding & background band on .workspace-page-title-bar */
+.app .workspace-page-title-bar,
+.app.dark .workspace-page-title-bar,
+[data-theme="dark"] .workspace-page-title-bar {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Collapse it completely when its h2/p are hidden or empty */
+.app .workspace-page-title-bar:has(h2:empty),
+.app .workspace-page-title-bar:empty {
+  display: none !important;
+  padding: 0 !important;
+  height: 0 !important;
+}
+/* 1. Match the topbar "S" badge and "SRS AI" text to your sidebar brand theme */
+.app header.topbar .topbar-logo-badge {
+  background: linear-gradient(135deg, #8b7cf6 0%, #6d5ce7 100%) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.app header.topbar .topbar-brand-text {
+  color: #18142b !important;
+  font-weight: 700 !important;
+}
+
+.app header.topbar .topbar-brand-text strong {
+  color: #7c69ef !important;
+  font-weight: 700 !important;
+}
+
+/* Dark mode brand text ("SRS" bright white, "AI" soft matching lavender) */
+.app.dark header.topbar .topbar-brand-text,
+[data-theme="dark"] header.topbar .topbar-brand-text {
+  color: #f8fafc !important;
+}
+
+.app.dark header.topbar .topbar-brand-text strong,
+[data-theme="dark"] header.topbar .topbar-brand-text strong {
+  color: #9b8afb !important;
+}
+
+/* 2. Remove the white date pill background in Dark Mode */
+.app.dark header.topbar .topbar-date-pill,
+[data-theme="dark"] header.topbar .topbar-date-pill {
+  background: rgba(139, 124, 246, 0.14) !important;
+  background-color: rgba(139, 124, 246, 0.14) !important;
+  border: 1px solid rgba(155, 138, 251, 0.28) !important;
+  color: #e9e5ff !important;
+}
+
+.app.dark header.topbar .topbar-date-pill svg,
+[data-theme="dark"] header.topbar .topbar-date-pill svg {
+  color: #a78bfa !important;
+}
+
+/* Hide the topbar date pill on mobile viewports only */
+@media (max-width: 768px) {
+  .app header.topbar .topbar-date-pill,
+  .app.dark header.topbar .topbar-date-pill,
+  [data-theme="dark"] header.topbar .topbar-date-pill,
+  header.topbar .topbar-date-pill {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+}
+/* Mobile responsive width & vertical spacing adjustments */
+@media (max-width: 768px) {
+  html,
+  body,
+  #root,
+  .app {
+    width: 100% !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+
+  /* Compact topbar height & balanced left/right padding */
+  .app header.topbar {
+    height: 54px !important;
+    min-height: 54px !important;
+    padding: 0 12px !important;
+    width: 100% !important;
+  }
+
+  .app header.topbar .topbar-logo-badge {
+    width: 30px !important;
+    height: 30px !important;
+    font-size: 14px !important;
+    border-radius: 8px !important;
+  }
+
+  .app header.topbar .topbar-brand-text {
+    font-size: 16px !important;
+  }
+
+  /* Main content width & bottom clearance above the floating mobile nav */
+  .app .main {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-bottom: 84px !important;
+  }
+
+  .app .content,
+  .app .dashboard-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 14px 14px 24px 14px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Tighter heading & hero vertical spacing on mobile */
+  .app .content h1,
+  .app .dashboard-content h1 {
+    font-size: 22px !important;
+    line-height: 1.25 !important;
+    margin-bottom: 6px !important;
+  }
+
+  /* Full-width primary action buttons & compact card padding */
+  .app .dashboard-content > button,
+  .app .dashboard-header-actions button {
+    padding: 10px 16px !important;
+    font-size: 13px !important;
+  }
+
+  /* Balanced mobile bottom navigation bar width & height */
+  .app nav.mobile-nav,
+  nav.mobile-nav {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 10px !important;
+    width: auto !important;
+    max-width: calc(100vw - 20px) !important;
+    height: 58px !important;
+    padding: 6px 8px !important;
+    border-radius: 16px !important;
+    box-sizing: border-box !important;
+  }
+
+  nav.mobile-nav button,
+  nav.mobile-nav a {
+    padding: 6px 8px !important;
+    font-size: 11px !important;
+    gap: 3px !important;
+  }
+}
+@media (max-width: 768px) {
+  /* Match topbar width & horizontal insets to the bottom mobile-nav bar */
+  .app header.topbar,
+  .app.dark header.topbar,
+  [data-theme="dark"] header.topbar {
+    width: calc(100% - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    margin: 10px auto 0 auto !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    padding: 0 12px !important;
+    border-radius: 16px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Keep notification bell and profile avatar compact inside the narrower mobile topbar */
+  .app header.topbar .topbar-actions {
+    gap: 8px !important;
+  }
+
+  .app header.topbar .topbar-actions button {
+    padding: 4px 8px !important;
+  }
+}
+@media (max-width: 768px) {
+  /* Expand topbar full-width across mobile with clean height & inner breathing room */
+  .app header.topbar,
+  .app.dark header.topbar,
+  [data-theme="dark"] header.topbar {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    height: 58px !important;
+    min-height: 58px !important;
+    padding: 0 14px !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+  }
+
+  .app header.topbar .topbar-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+    flex-shrink: 1 !important;
+  }
+
+  .app header.topbar .topbar-logo-badge {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 14px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .app header.topbar .topbar-brand-text {
+    font-size: 16px !important;
+    white-space: nowrap !important;
+  }
+
+  .app header.topbar .topbar-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .app header.topbar .topbar-actions button {
+    padding: 6px 8px !important;
+    min-width: auto !important;
+  }
+}
+@media (max-width: 768px) {
+  /* Pull topbar slightly inward from the screen edges with balanced padding */
+  .app header.topbar,
+  .app.dark header.topbar,
+  [data-theme="dark"] header.topbar {
+    width: calc(100% - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    min-width: 0 !important;
+    margin: 8px 10px 0 10px !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    padding: 0 14px !important;
+    border-radius: 14px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+  }
+}
+@media (max-width: 768px) {
+  /* Allow the profile dropdown to overflow below the topbar and sit above page content */
+  .app header.topbar,
+  .app.dark header.topbar,
+  [data-theme="dark"] header.topbar {
+    width: calc(100% - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    min-width: 0 !important;
+    margin: 8px 10px 0 10px !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    padding: 0 14px !important;
+    border-radius: 14px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    position: relative !important;
+    z-index: 1200 !important;
+    overflow: visible !important;
+  }
+
+  /* Ensure the profile trigger button and wrapper receive clicks cleanly */
+  .app header.topbar .topbar-actions,
+  .app header.topbar .profile-menu-wrap,
+  .app header.topbar .topbar-profile-wrap {
+    position: relative !important;
+    z-index: 1205 !important;
+    overflow: visible !important;
+    pointer-events: auto !important;
+  }
+
+  /* Keep the opened profile dropdown visible and anchored to the right edge on mobile */
+  .app header.topbar .profile-dropdown,
+  .app header.topbar .topbar-profile-dropdown,
+  .app header.topbar [class*="profile"][class*="menu"],
+  .app header.topbar [class*="profile"][class*="dropdown"] {
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    right: 0 !important;
+    left: auto !important;
+    z-index: 1300 !important;
+    max-width: calc(100vw - 28px) !important;
+    pointer-events: auto !important;
+  }
+}
+@media (max-width: 768px) {
+  
+
+  /* Prevent "Light Mode" and "Dark Mode" labels from clipping on mobile */
+  .app header.topbar [class*="profile"] [class*="theme"] {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .app header.topbar [class*="profile"] [class*="theme"] button {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    padding: 8px 6px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Remove any horizontal divider lines inside the mobile dropdown */
+  .app header.topbar [class*="profile"] hr,
+  .app header.topbar [class*="profile"] [class*="divider"],
+  .app header.topbar [class*="profile"] > * {
+    border-top: none !important;
+    border-bottom: none !important;
+  }
+}
+@media (max-width: 768px) {
+  /* Fit the mobile profile dropdown cleanly inside the screen with room on the right */
+  .app header.topbar [class*="profile"][class*="menu"],
+  .app header.topbar [class*="profile"][class*="dropdown"],
+  .app header.topbar .profile-dropdown,
+  .app header.topbar .topbar-profile-dropdown {
+    position: fixed !important;
+    top: 68px !important;
+    right: 12px !important;
+    left: auto !important;
+    width: min(260px, calc(100vw - 24px)) !important;
+    max-width: calc(100vw - 24px) !important;
+    min-width: 0 !important;
+    padding: 12px !important;
+    box-sizing: border-box !important;
+    z-index: 2000 !important;
+  }
+
+  /* Prevent "Light Mode" and "Dark Mode" labels from clipping on mobile */
+  .app header.topbar [class*="profile"] [class*="theme"] {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .app header.topbar [class*="profile"] [class*="theme"] button {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    padding: 8px 6px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Remove any horizontal divider lines inside the mobile dropdown */
+  .app header.topbar [class*="profile"] hr,
+  .app header.topbar [class*="profile"] [class*="divider"],
+  .app header.topbar [class*="profile"] > * {
+    border-top: none !important;
+    border-bottom: none !important;
+  }
+}
+@media (max-width: 768px) {
+  /* Stretch mobile topbar across the full screen width and give it comfortable height */
+  .app .main {
+    width: 100% !important;
+    max-width: 100vw !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  .app header.topbar,
+  .app.dark header.topbar,
+  [data-theme="dark"] header.topbar {
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-width: 100% !important;
+    margin: 0 !important;
+    height: 62px !important;
+    min-height: 62px !important;
+    padding: 0 16px !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    position: relative !important;
+    z-index: 1200 !important;
+    overflow: visible !important;
+  }
+}
+@media (max-width: 768px) {
+  /* Full-width mobile topbar with generous left/right inner padding away from corners */
+  .app header.topbar,
+  .app.dark header.topbar,
+  [data-theme="dark"] header.topbar {
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-width: 100% !important;
+    margin: 0 !important;
+    height: 62px !important;
+    min-height: 62px !important;
+    padding: 0 22px !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    position: relative !important;
+    z-index: 1200 !important;
+    overflow: visible !important;
+  }
+
+  /* Match main content left/right padding so the logo aligns with the page text below */
+  .app .content,
+  .app .dashboard-content {
+    padding-left: 22px !important;
+    padding-right: 22px !important;
+  }
+}
+
+/* SRS 3-generation counter under the Generate SRS button */
+.srs-gen-control {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.srs-gen-counter {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #64607a;
+}
+
+.app.dark .srs-gen-counter,
+[data-theme="dark"] .srs-gen-counter {
+  color: #a5a0c2;
+}
+
+.srs-gen-counter.limit-reached {
+  color: #c2410c;
+  font-weight: 600;
+}
+
+.app.dark .srs-gen-counter.limit-reached,
+[data-theme="dark"] .srs-gen-counter.limit-reached {
+  color: #fb923c;
+}
+
+@media (max-width: 768px) {
+  .srs-gen-control {
+    align-items: stretch;
+  }
+
+  .srs-gen-counter {
+    text-align: center;
+  }
+}
+@media (max-width: 768px) {
+  .app .content.about-page .about-hero {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 14px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 32px 20px 24px 20px !important;
+    margin-top: 10px !important;
+    border-radius: 18px !important;
+    overflow: visible !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+  }
+
+  .app .content.about-page .about-hero small {
+    display: inline-block !important;
+    position: static !important;
+    top: auto !important;
+    margin: 0 0 8px 0 !important;
+    padding: 0 !important;
+    line-height: 1.4 !important;
+    transform: none !important;
+  }
+
+  .app .content.about-page .about-hero h1 {
+    font-size: 26px !important;
+    line-height: 1.2 !important;
+    margin: 0 0 8px 0 !important;
+    transform: none !important;
+  }
+
+  .app .content.about-page .about-hero h2 {
+    font-size: 17px !important;
+    line-height: 1.35 !important;
+    margin: 0 0 10px 0 !important;
+    transform: none !important;
+  }
+
+  .app .content.about-page .about-hero p {
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+
+  .app .content.about-page .about-hero-icon {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 36px !important;
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 14px !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    margin: 0 !important;
+    position: static !important;
+    transform: none !important;
+  }
+}
+
+/* Concept 05: Dark Mode Accented / Floating Topbar */
+html body .app header.topbar {
+  background: #f6f5fa !important;
+  border: 1px solid rgba(109, 74, 166, 0.12) !important;
+  border-radius: 14px !important;
+  margin: 12px 16px 0 16px !important;
+  padding: 10px 18px !important;
+  box-shadow: 0 4px 16px rgba(24, 18, 46, 0.05) !important;
+}
+
+html body .app.dark header.topbar,
+html[data-theme="dark"] body .app header.topbar {
+  background: #1c192b !important;
+  border: 1px solid rgba(167, 139, 250, 0.18) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+}
+
+html body .app header.topbar .topbar-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+}
+
+html body .app header.topbar .topbar-left .topbar-brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+html body .app header.topbar .topbar-left .topbar-brand .topbar-logo-badge {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 9px !important;
+  background: #6D4AA6 !important;
+  background-color: #6D4AA6 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 2px 8px rgba(109, 74, 166, 0.28) !important;
+}
+
+html body .app header.topbar .topbar-left .topbar-brand .topbar-brand-text,
+html body .app header.topbar .topbar-left .topbar-brand .topbar-brand-text strong {
+  color: #18142c !important;
+  font-weight: 800 !important;
+  font-size: 17px !important;
+  letter-spacing: -0.02em !important;
+}
+
+html body .app.dark header.topbar .topbar-left .topbar-brand .topbar-brand-text,
+html body .app.dark header.topbar .topbar-left .topbar-brand .topbar-brand-text strong,
+html[data-theme="dark"] body .app header.topbar .topbar-left .topbar-brand .topbar-brand-text,
+html[data-theme="dark"] body .app header.topbar .topbar-left .topbar-brand .topbar-brand-text strong {
+  color: #f5f3ff !important;
+}
+
+html body .app header.topbar .topbar-divider {
+  width: 1px !important;
+  height: 26px !important;
+  background: rgba(24, 20, 44, 0.14) !important;
+  flex-shrink: 0 !important;
+}
+
+html body .app.dark header.topbar .topbar-divider,
+html[data-theme="dark"] body .app header.topbar .topbar-divider {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+
+html body .app header.topbar .topbar-date-stack {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  line-height: 1.25 !important;
+}
+
+html body .app header.topbar .topbar-date-day {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: #1e1a34 !important;
+}
+
+html body .app.dark header.topbar .topbar-date-day,
+html[data-theme="dark"] body .app header.topbar .topbar-date-day {
+  color: #f3f1ff !important;
+}
+
+html body .app header.topbar .topbar-date-full {
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  color: #6b6682 !important;
+}
+
+html body .app.dark header.topbar .topbar-date-full,
+html[data-theme="dark"] body .app header.topbar .topbar-date-full {
+  color: #a59fc0 !important;
+}
+
+@media (max-width: 480px) {
+  html body .app header.topbar {
+    margin: 8px 10px 0 10px !important;
+    padding: 8px 12px !important;
+  }
+
+  html body .app header.topbar .topbar-left {
+    gap: 10px !important;
+  }
+}
+/* Remove the gap between the sidebar and topbar in light mode */
+html body .app.light header.topbar,
+html[data-theme="light"] body .app header.topbar {
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: 1px solid rgba(109, 74, 166, 0.12) !important;
+  background: #ffffff !important;
+  padding: 12px 24px !important;
+  box-shadow: 0 2px 10px rgba(24, 18, 46, 0.03) !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Also ensure .main sits flush against the sidebar with no left gap */
+html body .app.light main.main,
+html[data-theme="light"] body .app main.main {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
