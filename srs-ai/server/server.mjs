@@ -1,4 +1,5 @@
 import cron from "node-cron";
+import { buildSrsPrompt } from "./srs-prompt.mjs";
 import "dotenv/config";
 import express from "express";
 import bcrypt from "bcryptjs";
@@ -1622,7 +1623,7 @@ app.post("/api/projects/:projectId/ai/questions", handle(async (request, respons
 }));
 app.post("/api/projects/:projectId/ai/srs", handle(async (request, response) => {
   const id = parseId(request.params.projectId); if (!(await assertProject(request, response, id))) return;
-  try { const project = await prisma.projects.findUniqueOrThrow({ where: { id }, include: { clarification_questions: { orderBy: { created_at: "asc" } } } }); const result = await geminiGenerate(`You are a senior product manager, business analyst, solution architect, and delivery estimator. Write a simple, professional Software Requirements Specification in Markdown. Explain the product in plain language for the user, then give clear build instructions for developers. Include: goal, users, user features, developer notes, functional requirements, acceptance criteria, non-functional requirements, assumptions, out-of-scope items, delivery phases, estimated hours and weeks, and an estimated low/high project cost using a stated hourly-rate assumption. Label all time and cost values as estimates.\n\nProject: ${project.name}\nIdea: ${project.client_idea}\nClarification answers:\n${project.clarification_questions.map((q) => `Q: ${q.question}\nA: ${q.answer || "Not answered"}`).join("\n\n") || "None"}`); const document = await prisma.srs_documents.create({
+  try { const project = await prisma.projects.findUniqueOrThrow({ where: { id }, include: { clarification_questions: { orderBy: { created_at: "asc" } } } }); const result = await geminiGenerate(buildSrsPrompt(project)); const document = await prisma.srs_documents.create({
   data: {
     project_id: id,
     title: "Software Requirements Specification",
@@ -1659,7 +1660,10 @@ app.get("/api/projects/:projectId/exports", handle(async (request, response) => 
 app.get("/api/documents/:documentId/export", handle(async (request, response) => {
   const documentId = parseId(request.params.documentId); const format = String(request.query.format || "").toLowerCase(); if (!documentId || !["pdf", "docx"].includes(format)) return response.status(400).json({ error: "documentId and format (pdf or docx) are required" });
   const document = await prisma.srs_documents.findUnique({ where: { id: documentId }, include: { projects: true } }); if (!document || document.projects.user_id !== request.user.id) return response.status(404).json({ error: "SRS document not found" });
-  const text = typeof document.content?.text === "string" ? document.content.text : "No SRS content available."; const filename = `${document.projects.name.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "srs"}-srs.${format}`; await prisma.document_exports.create({ data: { project_id: document.project_id, format, storage_url: `generated://${filename}` } }); response.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+  const sourceText = typeof document.content?.text === "string" ? document.content.text : "No SRS content available.";
+  const plan = document.content?.projectPlan || {};
+  const text = [sourceText, ...(plan.risks?.length ? ["# Risk register\n" + plan.risks.map((risk) => `- ${risk.title} — Impact: ${risk.impact}; Probability: ${risk.probability}. Mitigation: ${risk.mitigation || "Not recorded"}`).join("\n")] : []), ...(plan.assumptions ? [`# Assumptions\n${plan.assumptions}`] : []), ...(plan.exclusions ? [`# Exclusions\n${plan.exclusions}`] : []), `# Client approval\nReviewer: ${plan.reviewerName || document.projects.client_name || "Not recorded"}\nStatus: ${plan.approvalStatus || "draft"}\nDate: ${plan.approvedAt || "Pending"}\nNotes: ${plan.approvalNote || "None"}`].join("\n\n");
+  const filename = `${document.projects.name.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "srs"}-srs.${format}`; await prisma.document_exports.create({ data: { project_id: document.project_id, format, storage_url: `generated://${filename}` } }); response.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
 if (format === "pdf") {
   response.setHeader("Content-Type", "application/pdf");
 
@@ -1734,7 +1738,7 @@ const CARD_BACKGROUND = "#F1EDFA";
   for (const rawLine of lines) {
     const line = rawLine.trim();
 
-    if (/^#\s+/.test(line)) {
+    if (/^#{1,2}\s+/.test(line)) {
       if (
         currentSection.lines.length ||
         currentSection.title !== "Introduction"
@@ -1743,7 +1747,7 @@ const CARD_BACKGROUND = "#F1EDFA";
       }
 
       currentSection = {
-        title: cleanMarkdown(line.replace(/^#\s+/, "")),
+        title: cleanMarkdown(line.replace(/^#{1,2}\s+/, "")),
         lines: []
       };
     } else {
@@ -1794,6 +1798,8 @@ const CARD_BACKGROUND = "#F1EDFA";
 
   const metadata = [
     ["PROJECT", projectName],
+    ["CLIENT", document.projects.client_name || "Not specified"],
+    ["AUTHOR", request.user.name || "SRS AI"],
     ["DOCUMENT VERSION", `Version ${version}`],
     ["GENERATED", date]
   ];
@@ -1887,6 +1893,11 @@ for (let sectionIndex = 0; sectionIndex < sections.length; sectionIndex++) {
       size: "A4",
       margins: { top: 68, bottom: 58, left: 54, right: 54 }
     });
+  pdf.addNamedDestination(`section-${sectionIndex + 1}`, "Fit");
+  const tocItem = tocItems[sectionIndex];
+  pdf.switchToPage(tocItem.tocPage);
+  pdf.goTo(left, tocItem.tocY, width, 25, `section-${sectionIndex + 1}`);
+  pdf.switchToPage(pdf.bufferedPageRange().count - 1);
 
    let y = 65;
 
@@ -1910,7 +1921,7 @@ pdf.rect(0, 0, pageWidth, 7)
     pdf.fillColor(PURPLE)
       .font("Helvetica-Bold")
       .fontSize(9)
-      .text("SRS AI  /  SOFTWARE REQUIREMENTS", left, 35);
+      .text("SRS AI  /  SOFTWARE REQUIREMENTS", left, 35, { lineBreak: false });
   }
 }
 
@@ -1930,13 +1941,13 @@ pdf.rect(0, 0, pageWidth, 7)
         width: width - 40
       });
 
-    y += 48;
+    y += Math.max(35, pdf.y - y + 12);
 
     for (const rawLine of section.lines) {
       const trimmed = rawLine.trim();
 
       if (!trimmed || /^---+$/.test(trimmed)) {
-        y += 7;
+        y += 3;
         continue;
       }
 
@@ -1984,9 +1995,9 @@ y = pdf.y + 10;
       }
 
       const bullet = /^\s*([-*+]|\d+\.)\s+/.test(trimmed);
-      const paragraph = cleanMarkdown(trimmed);
+      const paragraph = cleanMarkdown(trimmed).replace(/^•\s*/, "");
 
-      const fontSize = 10;
+      const fontSize = 11;
       const paragraphX = bullet ? left + 18 : left;
       const paragraphWidth = bullet ? width - 18 : width;
 
@@ -1997,7 +2008,7 @@ y = pdf.y + 10;
         lineGap: 3
       });
 
-      ensureSpace(paragraphHeight + 12);
+      if (paragraphHeight < pageHeight - 150) ensureSpace(paragraphHeight + 12);
 
       if (bullet) {
         pdf.circle(left + 5, y + 6, 2).fill(PURPLE);
@@ -2009,7 +2020,7 @@ y = pdf.y + 10;
           lineGap: 3
         });
 
-      y = pdf.y + 9;
+      y = pdf.y + 5;
     }
   }
 // Fill in the actual starting page numbers in the Table of Contents.
@@ -2044,12 +2055,13 @@ pdf.switchToPage(pdf.bufferedPageRange().count - 1);
       .strokeColor(BORDER).lineWidth(0.5).stroke();
 
     pdf.fillColor(MUTED).font("Helvetica").fontSize(8)
-      .text("SRS AI  •  SOFTWARE REQUIREMENTS", left, pageHeight - 30);
+      .text("SRS AI  /  SOFTWARE REQUIREMENTS", left, pageHeight - 30, { lineBreak: false });
 
     pdf.fillColor(PURPLE).font("Helvetica-Bold").fontSize(8)
       .text(`Page ${i + 1} of ${pageRange.count}`, left, pageHeight - 30, {
         width,
-        align: "right"
+        align: "right",
+        lineBreak: false
       });
   }
 
