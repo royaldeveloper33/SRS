@@ -905,7 +905,7 @@ function Layout({ page, navigate, user, logout, theme, changeTheme, children }) 
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
+    const timer = setInterval(() => setNow(new Date()), 60000);
     return () => clearInterval(timer);
   }, []);
 
@@ -1497,6 +1497,32 @@ function ProjectGovernancePanel({ plan, onChange, onSave, busy }) {
   return <section className="project-governance"><div className="governance-grid"><section className="panel padded risk-register"><div className="section-head"><div><small>PROJECT SAFEGUARDS</small><h2>Risks, assumptions & exclusions</h2><p>Capture decisions that protect the scope before development begins.</p></div><button className="outline" onClick={() => setShowRiskForm(!showRiskForm)}>{showRiskForm ? "Close" : "＋ Add risk"}</button></div>{showRiskForm && <form className="risk-form" onSubmit={addRisk}><label>Risk title<input required value={risk.title} placeholder="For example: Payment gateway approval delay" onChange={(event) => setRisk({ ...risk, title: event.target.value })} /></label><label>Impact<select value={risk.impact} onChange={(event) => setRisk({ ...risk, impact: event.target.value })}><option>Low</option><option>Medium</option><option>High</option></select></label><label>Probability<select value={risk.probability} onChange={(event) => setRisk({ ...risk, probability: event.target.value })}><option>Low</option><option>Medium</option><option>High</option></select></label><label className="wide">Mitigation plan<textarea rows="2" value={risk.mitigation} placeholder="How will the team reduce this risk?" onChange={(event) => setRisk({ ...risk, mitigation: event.target.value })} /></label><button className="primary-btn">Add risk</button></form>}{plan.risks?.length ? <div className="risk-list">{plan.risks.map((item) => <article key={item.id}><div><b>{item.title}</b><small><span className={`risk-tag ${item.impact.toLowerCase()}`}>{item.impact} impact</span> · {item.probability} probability</small>{item.mitigation && <p>Mitigation: {item.mitigation}</p>}</div><button className="text-btn" onClick={() => removeRisk(item.id)}>Remove</button></article>)}</div> : <div className="empty compact-empty">No risks recorded yet. Add risks early to prevent scope surprises.</div>}<label className="governance-field">Assumptions<textarea rows="3" value={plan.assumptions} placeholder="What must be true for this project to succeed?" onChange={(event) => onChange({ ...plan, assumptions: event.target.value })} /></label><label className="governance-field">Exclusions / out of scope<textarea rows="3" value={plan.exclusions} placeholder="What is intentionally not included in this project?" onChange={(event) => onChange({ ...plan, exclusions: event.target.value })} /></label></section><section className="panel padded approval-card"><small>CLIENT APPROVAL</small><h2>{approvalLabel}</h2><p>Record the client’s review outcome and keep a clear decision trail.</p><label>Client / reviewer name<input value={plan.reviewerName} placeholder="Name of reviewer" onChange={(event) => onChange({ ...plan, reviewerName: event.target.value })} /></label><label>Review note<textarea rows="4" value={plan.approvalNote} placeholder="Optional note, feedback, or approval reference" onChange={(event) => onChange({ ...plan, approvalNote: event.target.value })} /></label><div className="approval-actions"><button className="outline" onClick={() => setApproval("waiting")}>Request review</button><button className="outline" onClick={() => setApproval("changes_requested")}>Changes requested</button><button className="primary-btn" onClick={() => setApproval("approved")}>✓ Mark approved</button></div>{plan.approvedAt && <small className="approval-date">Approved {date(plan.approvedAt)}</small>}<button className="primary-btn full governance-save" onClick={() => onSave(plan)} disabled={Boolean(busy)}>{busy === "plan" ? "Saving…" : "Save governance details"}</button></section></div></section>;
 }
 
+function RequirementWorkspace({ project, plan, onChange, onSave, busy }) {
+  const [search, setSearch] = useState("");
+  const [priority, setPriority] = useState("");
+  const [status, setStatus] = useState("");
+  const [selected, setSelected] = useState("");
+  const [entry, setEntry] = useState("");
+  const [kind, setKind] = useState("comment");
+  const [template, setTemplate] = useState("Web");
+  const entries = plan.workspaceEntries || [];
+  const requirements = project.project_requirements || [];
+  const filtered = requirements.filter(item => `${item.code} ${item.title} ${item.description || ""}`.toLowerCase().includes(search.toLowerCase()) && (!priority || item.priority === priority) && (!status || item.status === status));
+  const update = entries => onChange({ ...plan, workspaceEntries: entries });
+  const add = event => { event.preventDefault(); if (!entry.trim()) return; update([...entries, { id: crypto.randomUUID(), requirement: selected, kind, text: entry.trim() }]); setEntry(""); };
+  const toggle = id => update(entries.map(item => item.id === id ? { ...item, checked: !item.checked } : item));
+  const checks = [["Client", !!project.client_name], ["Deadline", !!project.deadline], ["Requirements", !!requirements.length], ["SRS", !!project.srs_documents?.[0]?.content?.text], ["Approval", plan.approvalStatus === "approved"]];
+  return <section className="panel padded requirements-panel"><div className="section-head"><div><small>WORKSPACE</small><h2>Requirement workspace</h2><p>Review quality, trace tests and track decisions.</p></div></div>
+    <p>Completion {checks.filter(([, done]) => done).length} of {checks.length}</p><div className="health-checks">{checks.map(([label, done]) => <span className={done ? "done" : ""} key={label}>{done ? "✓" : "○"} {label}</span>)}</div>
+    <div className="toolbar"><input placeholder="Search ID or requirement" value={search} onChange={e => setSearch(e.target.value)} /><select value={priority} onChange={e => setPriority(e.target.value)}><option value="">All priorities</option>{["Low", "Medium", "High", "Critical"].map(x => <option key={x}>{x}</option>)}</select><select value={status} onChange={e => setStatus(e.target.value)}><option value="">All statuses</option>{["Planned", "In progress", "Completed"].map(x => <option key={x}>{x}</option>)}</select></div>
+    {filtered.map(item => <article className="question" key={item.id}><div><b>{item.code} · {item.title}</b><p>{item.priority} · {item.status}</p><p>{!item.description ? "Quality check: add a description. " : ""}{!item.acceptance_criteria ? "Quality check: add acceptance criteria." : ""}</p><p>User story · As a {project.target_users || "user"}, I want to {item.title.charAt(0).toLowerCase() + item.title.slice(1)}, so that I can achieve my goal.</p>{item.acceptance_criteria && <p>Acceptance criteria · {item.acceptance_criteria}</p>}</div></article>)}
+    <form className="requirement-form" onSubmit={add}><label>Requirement<select value={selected} onChange={e => setSelected(e.target.value)}><option value="">Project level</option>{requirements.map(item => <option key={item.id} value={item.code}>{item.code}</option>)}</select></label><label>Record type<select value={kind} onChange={e => setKind(e.target.value)}>{[["comment", "Review comment"], ["change", "Change request and impact"], ["test", "Linked test case"], ["check", "Acceptance checklist item"]].map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label className="wide">Details<input required value={entry} onChange={e => setEntry(e.target.value)} /></label><button className="outline">Add record</button></form>
+    {entries.map(item => <div className="question" key={item.id}>{item.kind === "check" && <input type="checkbox" checked={!!item.checked} onChange={() => toggle(item.id)} />} <span>{item.requirement || "Project"} · {item.kind} · {item.text}</span><button className="text-btn" onClick={() => update(entries.filter(x => x.id !== item.id))}>Remove</button></div>)}
+    <div className="actions"><button className="primary-btn" disabled={!!busy} onClick={() => onSave(plan)}>Save workspace records</button></div>
+    <label>Starter template<select value={template} onChange={e => setTemplate(e.target.value)}>{["Web", "Mobile", "Ecommerce", "ERP"].map(x => <option key={x}>{x}</option>)}</select></label><details><summary>Template outline</summary><p>{template} · Users, scope, workflows, data, acceptance criteria.</p></details>
+  </section>;
+}
+
 function ProjectManagementPanel(props) {
   const latest = props.project.srs_documents?.[0];
   const [plan, setPlan] = useState(latest?.content?.projectPlan || emptyProjectPlan());
@@ -1506,10 +1532,10 @@ function ProjectManagementPanel(props) {
       const content = { ...(latest?.content || {}), text: latest?.content?.text || "", projectPlan: nextPlan };
       await (latest ? api(`/api/documents/${latest.id}`, { method: "PATCH", body: JSON.stringify({ content }) }) : api(`/api/projects/${props.project.id}/documents`, { method: "POST", body: JSON.stringify({ title: "Software Requirements Specification", content }) }));
       if (nextPlan.approvalStatus === "approved" && props.project.status !== "complete") await api(`/api/projects/${props.project.id}`, { method: "PATCH", body: JSON.stringify({ name: props.project.name, clientIdea: props.project.client_idea, status: "complete" }) });
-      window.location.reload();
+      window.dispatchEvent(new Event("project-updated"));
     } catch (error) { window.alert(error.message); }
   };
-  return <><DocumentDeliveryTools document={latest} project={props.project} /><ProjectManagementContent {...props} /><ProjectGovernancePanel plan={plan} onChange={setPlan} onSave={savePlan} busy={props.busy} /></>;
+  return <><DocumentDeliveryTools document={latest} project={props.project} /><ProjectManagementContent {...props} /><RequirementWorkspace project={props.project} plan={plan} onChange={setPlan} onSave={savePlan} busy={props.busy} /><ProjectGovernancePanel plan={plan} onChange={setPlan} onSave={savePlan} busy={props.busy} /></>;
 }
 
 function ProjectManagementContent({ project, document, onEdit, onApprove, onFavorite, onDuplicate, onArchive, onActivity, onAddQuestion, activity, busy }) {
@@ -1559,6 +1585,25 @@ function ProjectManagementContent({ project, document, onEdit, onApprove, onFavo
 const MAX_SRS_GENERATIONS = 3;
 const srsLimitKey = (user) =>
   `srs-ai-gen-count:${String(user?.id || user?.email || "account").trim().toLowerCase()}`;
+function PremiumOffer({ limitReached, onTemplates }) {
+  const [adDismissed, setAdDismissed] = useState(() => localStorage.getItem("srs-template-promo-dismissed") === "1");
+  const dismissAd = () => {
+    setAdDismissed(true);
+    localStorage.setItem("srs-template-promo-dismissed", "1");
+  };
+  return <div className="premium-offers">
+    {limitReached && <section className="premium-offer-card" aria-label="Premium plan">
+      <span className="premium-eyebrow">SRS AI PRO</span>
+      <h2>Keep your work moving</h2>
+      <p>You’ve used your 3 free SRS generations. Your saved documents, editing and exports remain available.</p>
+      <details><summary>Explore Pro</summary><p>Additional generations are planned for Pro. Upgrades are coming soon.</p></details>
+    </section>}
+    {!adDismissed && <aside className="template-promo" aria-label="Advertisement">
+      <div><span className="premium-eyebrow">AD · SRS AI</span><p>Start faster with project templates.</p><button type="button" onClick={onTemplates}>Browse templates →</button></div>
+      <button type="button" className="dismiss-promo" onClick={dismissAd} aria-label="Dismiss advertisement">×</button>
+    </aside>}
+  </div>;
+}
 function Project({ user, id, navigate, logout }) {
   const [project, setProject] = useState(null); const [draft, setDraft] = useState(""); const [answers, setAnswers] = useState({}); const [versions, setVersions] = useState([]); const [exports, setExports] = useState([]); const [note, setNote] = useState(""); const [showRemovePhotoModal, setShowRemovePhotoModal] = useState(false); const [busy, setBusy] = useState(false); const [srsProgress, setSrsProgress] = useState(0); const [projectProgress, setProjectProgress] = useState(0); const [deleteProgress, setDeleteProgress] = useState(0); const [showManage, setShowManage] = useState(false); const [activity, setActivity] = useState(null); const [manageForm, setManageForm] = useState({}); const [plan, setPlan] = useState(emptyProjectPlan());
   const srsLimitKey = `srs-ai-gen-count:${String(user?.id || user?.email || "account").toLowerCase()}`;
@@ -1588,14 +1633,24 @@ function Project({ user, id, navigate, logout }) {
     await new Promise((resolve) => window.setTimeout(resolve, 400));
 
     setProject(value);
-    setDraft(value.srs_documents?.[0]?.content?.text || "");
+    const recoveryKey = `srs-draft:${user.id}:${id}`;
+    setDraft(localStorage.getItem(recoveryKey) ?? value.srs_documents?.[0]?.content?.text ?? "");
     setPlan(value.srs_documents?.[0]?.content?.projectPlan || emptyProjectPlan());
     setExports(projectExports);
   } finally {
     window.clearInterval(progressTimer);
   }
-}, [id]);
+}, [id, user.id]);
+  const editDraft = (value) => {
+    setDraft(value);
+    try { localStorage.setItem(`srs-draft:${user.id}:${id}`, value); } catch { setNote("Browser draft recovery is unavailable."); }
+  };
   useEffect(() => { load().catch((err) => setNote(err.message)); }, [load]);
+  useEffect(() => {
+    const refreshProject = () => load().catch((err) => setNote(err.message));
+    window.addEventListener("project-updated", refreshProject);
+    return () => window.removeEventListener("project-updated", refreshProject);
+  }, [load]);
   if (!project) return <Layout user={user} page="project" navigate={navigate} logout={logout}><div className="content"><GenerateLoader
   label={`Opening your project... ${projectProgress}%`}
   detail="Loading your requirements workspace…"
@@ -1683,14 +1738,15 @@ function Project({ user, id, navigate, logout }) {
   const duplicateProject = async () => { setBusy("duplicate"); try { const copy = await api(`/api/projects/${id}/duplicate`, { method: "POST" }); navigate("project", copy.id); } catch (err) { setNote(err.message); } finally { setBusy(false); } };
   const archiveProject = async () => { if (!window.confirm("Archive this project? You can keep its documents without showing it in active work.")) return; setBusy("archive"); try { await api(`/api/projects/${id}/archive`, { method: "POST" }); navigate("dashboard"); } catch (err) { setNote(err.message); } finally { setBusy(false); } };
   const toggleActivity = async () => { if (activity) return setActivity(null); setBusy("activity"); try { setActivity(await api(`/api/projects/${id}/activity`)); } catch (err) { setNote(err.message); } finally { setBusy(false); } };
-  return <Layout user={user} page="project" navigate={navigate} logout={logout}><section className="content"><div className="breadcrumb"><button onClick={() => navigate("dashboard")}>Projects</button> / <b>{project.name}</b></div><div className="welcome"><div><small>ACTIVE PROJECT</small><h1>{project.name}</h1><p>{project.client_idea}</p></div><div className="actions"><button className="outline" onClick={() => generate("questions")} disabled={Boolean(busy)}>✦ Ask AI</button><div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-start", gap: "4px" }}>
-  <button className="primary-btn" onClick={() => generate("srs")} disabled={Boolean(busy)}>
+  return <Layout user={user} page="project" navigate={navigate} logout={logout}><section className="content project-detail-page"><div className="breadcrumb"><button onClick={() => navigate("dashboard")}>Projects</button> / <b>{project.name}</b></div><div className="welcome"><div><small>ACTIVE PROJECT</small><h1>{project.name}</h1><p>{project.client_idea}</p></div><div className="actions"><button className="outline" onClick={() => generate("questions")} disabled={Boolean(busy)}>✦ Ask AI</button><div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-start", gap: "4px" }}>
+  <button className="primary-btn" onClick={() => generate("srs")} disabled={Boolean(busy) || srsLimitReached}>
     {busy === "srs" ? `Generating SRS... ${srsProgress}%` : "✦ Generate SRS"}
   </button>
   <small style={{ fontSize: "12px", opacity: 0.85 }}>
     {srsLimitReached ? "3 / 3 generations used · Limit reached" : `${srsCount} / 3 generations used`}
   </small>
-</div><button className="outline" onClick={() => navigate("dashboard")} disabled={Boolean(busy)}>← Back</button><button className="delete-btn" onClick={removeProject} disabled={Boolean(busy)}>{busy === "delete" ? <InlineLoader>Deleting…</InlineLoader> : "Delete project"}</button></div></div>{note && <div className="message notice">{note}</div>}{busy === "questions" && <GenerateLoader label="Creating clarification questions" detail="Finding the details that matter most…" />}{busy === "delete" && <GenerateLoader label="Deleting your project" detail="Removing the project, SRS versions, and exports safely…" progress={deleteProgress} />}<ProjectManagementPanel project={project} onEdit={openManage} onApprove={approveProject} onFavorite={favoriteProject} onDuplicate={duplicateProject} onArchive={archiveProject} onActivity={toggleActivity} activity={activity} busy={busy} /><div className="project-grid"><section className="panel padded appearance-settings-card"><div className="section-head"><div><h2>Clarification questions</h2><p>Answer these to improve the SRS.</p></div></div>{project.clarification_questions?.length ? project.clarification_questions.map((q, index) => <article className="question" key={q.id}><i>{index + 1}</i><div><b>{q.question}</b><QuestionAnswer question={q} value={answers[q.id] || ""} onChange={(answer) => setAnswers({ ...answers, [q.id]: answer })} onSave={(answer, selectedChoices) => saveAnswer(q.id, answer, selectedChoices)} busy={busy === `answer-${q.id}`} /></div></article>) : <div className="empty">No clarification questions yet. Use Ask AI to generate them.</div>}</section><section className="panel padded appearance-settings-card"><div className="section-head"><div><h2>Current SRS {latest && <small>v{latest.version}</small>}</h2><p>Simple explanation for users, clear instructions for developers, plus time and cost estimates.</p></div><button className="outline" onClick={showVersions} disabled={!latest || Boolean(busy)}>{busy === "history" ? <InlineLoader>Loading…</InlineLoader> : "History"}</button></div><textarea className="srs-editor" rows="18" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Generate or write your SRS here…" /><div className="actions"><button className="primary-btn" onClick={save} disabled={Boolean(busy)}>{busy === "save" ? <InlineLoader>Saving…</InlineLoader> : "Save version"}</button><button className="outline" onClick={() => download("pdf")} disabled={!latest || Boolean(busy)}>{busy === "export-pdf" ? <InlineLoader>Exporting…</InlineLoader> : "Export PDF"}</button><button className="outline" onClick={() => download("docx")} disabled={!latest || Boolean(busy)}>{busy === "export-docx" ? <InlineLoader>Exporting…</InlineLoader> : "Export DOCX"}</button></div>{versions.length > 0 && <div className="version-list"><b>Version history</b>{versions.map((version) => <div key={version.id}><span>Version {version.version} · {date(version.created_at)}</span><button className="text-btn" onClick={() => restore(version.version)} disabled={Boolean(busy)}>{busy === `restore-${version.version}` ? <InlineLoader>Restoring…</InlineLoader> : "Restore"}</button></div>)}</div>}{exports.length > 0 && <div className="version-list"><b>Export history</b>{exports.map((item) => <div key={item.id}><span>{item.format.toUpperCase()} · {date(item.created_at)}</span><span>Downloaded</span></div>)}</div>}</section></div></section>{showManage && <Modal title="Edit project details" onClose={() => setShowManage(false)}><form onSubmit={updateProject}><label>Project name<input required maxLength="255" value={manageForm.name || ""} onChange={(event) => setManageForm({ ...manageForm, name: event.target.value })} /></label><label>Client name<input maxLength="150" value={manageForm.client_name || ""} onChange={(event) => setManageForm({ ...manageForm, client_name: event.target.value })} /></label><label>Completion date<input type="date" value={manageForm.deadline || ""} onChange={(event) => setManageForm({ ...manageForm, deadline: event.target.value })} /></label><label>Project status<select value={manageForm.status || "draft"} onChange={(event) => setManageForm({ ...manageForm, status: event.target.value })}><option value="draft">Draft</option><option value="in_progress">In progress</option><option value="complete">Approved / complete</option></select></label><label>Project description<textarea required rows="4" value={manageForm.clientIdea || ""} onChange={(event) => setManageForm({ ...manageForm, clientIdea: event.target.value })} /></label><label>Private project notes <small>(optional)</small><textarea rows="3" value={manageForm.notes || ""} onChange={(event) => setManageForm({ ...manageForm, notes: event.target.value })} /></label><button className="primary-btn full" disabled={Boolean(busy)}>{busy === "project-update" ? "Saving project…" : "Save project changes"}</button></form></Modal>}</Layout>;
+
+</div><button className="outline" onClick={() => navigate("dashboard")} disabled={Boolean(busy)}>← Back</button><button className="delete-btn" onClick={removeProject} disabled={Boolean(busy)}>{busy === "delete" ? <InlineLoader>Deleting…</InlineLoader> : "Delete project"}</button></div></div><PremiumOffer limitReached={srsLimitReached} onTemplates={() => navigate("templates")} />{note && <div className="message notice">{note}</div>}{busy === "questions" && <GenerateLoader label="Creating clarification questions" detail="Finding the details that matter most…" />}{busy === "delete" && <GenerateLoader label="Deleting your project" detail="Removing the project, SRS versions, and exports safely…" progress={deleteProgress} />}<ProjectManagementPanel project={project} onEdit={openManage} onApprove={approveProject} onFavorite={favoriteProject} onDuplicate={duplicateProject} onArchive={archiveProject} onActivity={toggleActivity} activity={activity} busy={busy} /><div className="project-grid"><section className="panel padded appearance-settings-card"><div className="section-head"><div><h2>Clarification questions</h2><p>Answer these to improve the SRS.</p></div></div>{project.clarification_questions?.length ? project.clarification_questions.map((q, index) => <article className="question" key={q.id}><i>{index + 1}</i><div><b>{q.question}</b><QuestionAnswer question={q} value={answers[q.id] || ""} onChange={(answer) => setAnswers({ ...answers, [q.id]: answer })} onSave={(answer, selectedChoices) => saveAnswer(q.id, answer, selectedChoices)} busy={busy === `answer-${q.id}`} /></div></article>) : <div className="empty">No clarification questions yet. Use Ask AI to generate them.</div>}</section><section className="panel padded appearance-settings-card"><div className="section-head"><div><h2>Current SRS {latest && <small>v{latest.version}</small>}</h2><p>Simple explanation for users, clear instructions for developers, plus time and cost estimates.</p></div><button className="outline" onClick={showVersions} disabled={!latest || Boolean(busy)}>{busy === "history" ? <InlineLoader>Loading…</InlineLoader> : "History"}</button></div><textarea className="srs-editor" rows="18" value={draft} onChange={(e) => editDraft(e.target.value)} placeholder="Generate or write your SRS here…" /><div className="actions"><button className="primary-btn" onClick={save} disabled={Boolean(busy)}>{busy === "save" ? <InlineLoader>Saving…</InlineLoader> : "Save version"}</button><button className="outline" onClick={() => download("pdf")} disabled={!latest || Boolean(busy)}>{busy === "export-pdf" ? <InlineLoader>Exporting…</InlineLoader> : "Export PDF"}</button><button className="outline" onClick={() => download("docx")} disabled={!latest || Boolean(busy)}>{busy === "export-docx" ? <InlineLoader>Exporting…</InlineLoader> : "Export DOCX"}</button></div>{versions.length > 0 && <div className="version-list"><b>Version history</b>{versions.map((version) => <div key={version.id}><span>Version {version.version} · {date(version.created_at)}</span><button className="text-btn" onClick={() => restore(version.version)} disabled={Boolean(busy)}>{busy === `restore-${version.version}` ? <InlineLoader>Restoring…</InlineLoader> : "Restore"}</button></div>)}</div>}{exports.length > 0 && <div className="version-list"><b>Export history</b>{exports.map((item) => <div key={item.id}><span>{item.format.toUpperCase()} · {date(item.created_at)}</span><span>Downloaded</span></div>)}</div>}</section></div></section>{showManage && <Modal title="Edit project details" onClose={() => setShowManage(false)}><form onSubmit={updateProject}><label>Project name<input required maxLength="255" value={manageForm.name || ""} onChange={(event) => setManageForm({ ...manageForm, name: event.target.value })} /></label><label>Client name<input maxLength="150" value={manageForm.client_name || ""} onChange={(event) => setManageForm({ ...manageForm, client_name: event.target.value })} /></label><label>Completion date<input type="date" value={manageForm.deadline || ""} onChange={(event) => setManageForm({ ...manageForm, deadline: event.target.value })} /></label><label>Project status<select value={manageForm.status || "draft"} onChange={(event) => setManageForm({ ...manageForm, status: event.target.value })}><option value="draft">Draft</option><option value="in_progress">In progress</option><option value="complete">Approved / complete</option></select></label><label>Project description<textarea required rows="4" value={manageForm.clientIdea || ""} onChange={(event) => setManageForm({ ...manageForm, clientIdea: event.target.value })} /></label><label>Private project notes <small>(optional)</small><textarea rows="3" value={manageForm.notes || ""} onChange={(event) => setManageForm({ ...manageForm, notes: event.target.value })} /></label><button className="primary-btn full" disabled={Boolean(busy)}>{busy === "project-update" ? "Saving project…" : "Save project changes"}</button></form></Modal>}</Layout>;
 }
 
 function Templates({ user, navigate, logout }) {
@@ -2464,38 +2520,56 @@ function NotificationHistory({ user, navigate, logout }) {
   }, []);
 
   const markAsRead = async (id) => {
+    const previous = notifications;
+    const previousCount = unreadCount;
+    setNotifications(items => items.map(item => item.id === id ? { ...item, is_read: true } : item));
+    setUnreadCount(count => Math.max(0, count - 1));
+    setError("");
     try {
       await api(`/api/notifications/${id}/read`, {
         method: "PATCH"
       });
       window.dispatchEvent(new Event("notifications-updated"));
 
-      await fetchNotifications();
     } catch (err) {
+      setNotifications(previous);
+      setUnreadCount(previousCount);
       setError(err.message || "Unable to mark notification as read");
     }
   };
 
   const markAllAsRead = async () => {
+    const previous = notifications;
+    const previousCount = unreadCount;
+    setNotifications(items => items.map(item => ({ ...item, is_read: true })));
+    setUnreadCount(0);
+    setError("");
     try {
       await api("/api/notifications/read-all", {
         method: "PATCH"
       });
 window.dispatchEvent(new Event("notifications-updated"));
-      await fetchNotifications();
     } catch (err) {
+      setNotifications(previous);
+      setUnreadCount(previousCount);
       setError(err.message || "Unable to mark all notifications as read");
     }
   };
 
   const deleteNotification = async (id) => {
+    const previous = notifications;
+    const previousCount = unreadCount;
+    setNotifications(items => items.filter(item => item.id !== id));
+    if (notifications.some(item => item.id === id && !item.is_read)) setUnreadCount(count => Math.max(0, count - 1));
+    setError("");
     try {
       await api(`/api/notifications/${id}`, {
         method: "DELETE"
       });
 window.dispatchEvent(new Event("notifications-updated"));
-      await fetchNotifications();
     } catch (err) {
+      setNotifications(previous);
+      setUnreadCount(previousCount);
       setError(err.message || "Unable to delete notification");
     }
   };

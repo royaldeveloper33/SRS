@@ -961,3 +961,111 @@ body {
 .app.dark .dashboard-stats article span {
   color: #fff;
 }
+.app .modal-backdrop { padding: 16px; }
+.app .modal { width: min(100%, 520px); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 26px; border-radius: 18px; font-family: system-ui, sans-serif; }
+.app .modal .section-head { align-items: center; margin-bottom: 22px; }
+.app .modal .section-head h2 { font: 650 21px/1.3 system-ui, sans-serif; letter-spacing: -0.5px; }
+.app .modal form { display: grid; gap: 15px; }
+.app .modal form label { display: grid; gap: 7px; margin: 0; font: 600 13px/1.4 system-ui, sans-serif; }
+.app .modal input, .app .modal select, .app .modal textarea { width: 100%; min-width: 0; box-sizing: border-box; padding: 10px 12px; border: 1px solid #d4cfe1; border-radius: 9px; font: 400 15px/1.5 system-ui, sans-serif; }
+.app .modal textarea { resize: vertical; min-height: 100px; }
+.app .modal :is(input, select, textarea):focus-visible { outline: 2px solid #8264c5; outline-offset: 2px; }
+.app .modal .form-hint { margin: 0; font: 400 13px/1.5 system-ui, sans-serif; }
+.app .modal .primary-btn { margin-top: 4px; }
+.app.dark .modal :is(input, select, textarea) { background: #211c30; color: #f4efff; border-color: #524665; }
+@media (max-width: 540px) { .app .modal { padding: 20px; } }
+/* Readable project workspace */
+.app .content:has(.project-governance) { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.app .content:has(.project-governance) .panel { min-width: 0; padding: clamp(18px, 2vw, 28px); border-radius: 16px; }
+.app .content:has(.project-governance) :is(h1,h2,h3) { font-family: system-ui, sans-serif; letter-spacing: -0.035em; line-height: 1.25; }
+.app .content:has(.project-governance) h2 { font-size: 21px; }
+.app .content:has(.project-governance) :is(p,label,button,input,select,textarea) { font-size: 14px; line-height: 1.55; }
+.app .content:has(.project-governance) :is(small,.health-checks span) { font-size: 12px; line-height: 1.5; }
+.app .content:has(.project-governance) :is(.delivery-grid,.project-intelligence,.governance-grid,.project-grid) { gap: 16px; }
+.app .content:has(.project-governance) :is(.actions,.project-control-actions) { gap: 10px; flex-wrap: wrap; }
+.app .content:has(.project-governance) :is(.outline,.primary-btn,.text-btn,.delete-btn) { min-height: 40px; }
+.app .content:has(.project-governance) .section-head { gap: 16px; align-items: flex-start; }
+.app .content:has(.project-governance) .health-score { flex-shrink: 0; }
+.app.dark .content:has(.project-governance) .panel { background: #211f32; border-color: #3b3652; }
+.app.dark .content:has(.project-governance) :is(h1,h2,h3,b) { color: #f3f0ff; }
+.app.dark .content:has(.project-governance) p { color: #c1bdd4; }
+@media (max-width: 800px) { .app .content:has(.project-governance) :is(.delivery-grid,.project-intelligence,.governance-grid,.project-grid) { grid-template-columns: minmax(0, 1fr); } }
+.app.dark {
+  --ink: #f1edff;
+  --muted: #b9b2ce;
+  --line: #403953;
+  --paper: #151420;
+  --dark: #c6b4ff;
+  --accent: #a68be8;
+  --soft: #302741;
+}
+.app.dark :is(.panel,.settings,.template-card,.dashboard-card,.modal) { background: #211e31 !important; border-color: #403953 !important; color: #f1edff; }
+.app.dark :is(.panel,.modal,.topbar,.sidebar,.settings,.template-card,.content) :is(h1,h2,h3,b,strong,label) { color: #f1edff !important; }
+.app.dark :is(.panel,.modal,.content,.topbar,.settings) :is(p,small,span) { color: #bfb8d3; }
+.app.dark :is(.health-checks .done,.risk-tag,.requirement-code,.overview-status,.answer,.delivery-grid > div) { background: #302741 !important; color: #d6c8ff !important; border-color: #514366 !important; }
+.app.dark :is(input,select,textarea) { background: #191725 !important; color: #f1edff !important; border-color: #514665 !important; }
+.app.dark :is(input,textarea)::placeholder { color: #a39ab9; }
+.app.dark :is(.deadline-card,.approval-card,.health-card,.risk-form,.requirement-form) { background: #29233a !important; border-color: #4d4166 !important; }
+.app.dark :is(.text-btn,.breadcrumb button) { color: #c6b4ff !important; }
+.app.dark .primary-btn { background: linear-gradient(110deg,#7960b5,#674d9e); color: #fff; }
+.app.dark .notification-actions button {
+  background: #373047 !important;
+  color: #f5efff !important;
+  border: 1px solid #706084 !important;
+}
+.app.dark .notification-actions button:hover:not(:disabled) {
+  background: #4b3d63 !important;
+}
+.app.dark .notification-actions button:last-child {
+  color: #ffb9c8 !important;
+  border-color: #805263 !important;
+}
+.app.dark .notification-mark-all-btn { color: #fff !important; background: #7455ad !important; }
+
+.premium-offers {
+  display: grid;
+  gap: 12px;
+  width: min(360px, 100%);
+  margin-top: 12px;
+}
+.premium-offer-card, .template-promo {
+  box-sizing: border-box;
+  border-radius: 16px;
+  padding: 18px;
+  text-align: left;
+  line-height: 1.5;
+}
+.premium-offer-card {
+  background: linear-gradient(135deg, #34254f, #50347b);
+  border: 1px solid #9976db;
+  color: #fff;
+  box-shadow: 0 8px 24px #48336b25;
+}
+.premium-eyebrow { font-size: 11px; font-weight: 750; letter-spacing: .1em; }
+.premium-offer-card h2 { color: #fff; margin: 6px 0; font-size: 21px; }
+.premium-offer-card p { color: #f0e8ff; margin: 6px 0 12px; font-size: 14px; }
+.premium-offer-card summary { cursor: pointer; font-weight: 700; color: #fff; }
+.template-promo { position: relative; display: flex; justify-content: space-between; gap: 12px; background: #eee8fa; border: 1px solid #c9b9e9; color: #39265c; }
+.template-promo p { margin: 4px 0; color: inherit; font-size: 14px; font-weight: 600; }
+.template-promo button { color: #50318a; background: transparent; border: 0; cursor: pointer; font-weight: 700; padding: 3px 0; }
+.template-promo .dismiss-promo { align-self: flex-start; font-size: 22px; line-height: 1; }
+.app.dark .template-promo { background: #302644; border-color: #705995; color: #f0e7ff; }
+.app.dark .template-promo button { color: #e2ceff; }
+@media (max-width: 600px) { .premium-offers { width: 100%; } }
+
+.project-detail-page .premium-offers { width: 100%; margin: 0 0 18px; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+.project-detail-page .premium-offers:empty { display: none; }
+.project-detail-page .premium-offer-card, .project-detail-page .template-promo { min-width: 0; overflow-wrap: anywhere; }
+.project-detail-page .template-promo { align-items: center; }
+.project-detail-page .template-promo .dismiss-promo { min-width: 44px; min-height: 44px; }
+.project-detail-page .premium-offer-card summary, .project-detail-page .template-promo button { min-height: 44px; cursor: pointer; }
+@media (max-width: 700px) {
+  .app .project-detail-page .welcome { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+  .app .project-detail-page .welcome .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .app .project-detail-page .welcome .actions > * { min-width: 0; }
+  .app .project-detail-page .welcome .actions > div { flex: 1 1 100%; }
+  .app .project-detail-page .welcome .actions button { min-height: 44px; }
+  .project-detail-page .premium-offers { grid-template-columns: minmax(0, 1fr); }
+  .project-detail-page .premium-offer-card, .project-detail-page .template-promo { padding: 16px; }
+  .project-detail-page .template-promo button { font-size: 14px; }
+}
