@@ -919,7 +919,7 @@ function Layout({ page, navigate, user, logout, theme, changeTheme, children }) 
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 60000);
+    const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
@@ -1956,7 +1956,6 @@ function ProjectGovernancePanel({ plan, onChange, onSave, busy }) {
     </section>
   );
 }
-
 function ProjectManagementPanel(props) {
   const latest = props.project.srs_documents?.[0];
   const [plan, setPlan] = useState(latest?.content?.projectPlan || emptyProjectPlan());
@@ -1966,10 +1965,10 @@ function ProjectManagementPanel(props) {
       const content = { ...(latest?.content || {}), text: latest?.content?.text || "", projectPlan: nextPlan };
       await (latest ? api(`/api/documents/${latest.id}`, { method: "PATCH", body: JSON.stringify({ content }) }) : api(`/api/projects/${props.project.id}/documents`, { method: "POST", body: JSON.stringify({ title: "Software Requirements Specification", content }) }));
       if (nextPlan.approvalStatus === "approved" && props.project.status !== "complete") await api(`/api/projects/${props.project.id}`, { method: "PATCH", body: JSON.stringify({ name: props.project.name, clientIdea: props.project.client_idea, status: "complete" }) });
-      window.dispatchEvent(new Event("project-updated"));
+      window.location.reload();
     } catch (error) { window.alert(error.message); }
   };
-  return <><DocumentDeliveryTools document={latest} project={props.project} /><ProjectManagementContent {...props} /><RequirementWorkspace project={props.project} plan={plan} onChange={setPlan} onSave={savePlan} busy={props.busy} /><ProjectGovernancePanel plan={plan} onChange={setPlan} onSave={savePlan} busy={props.busy} /></>;
+  return <><DocumentDeliveryTools document={latest} project={props.project} /><ProjectManagementContent {...props} /><ProjectGovernancePanel plan={plan} onChange={setPlan} onSave={savePlan} busy={props.busy} /></>;
 }
 function ProjectManagementContent({ project, document, onEdit, onApprove, onFavorite, onDuplicate, onArchive, onActivity, onAddQuestion, activity, busy }) {
  const [reqForm, setReqForm] = useState({
@@ -2230,25 +2229,6 @@ function ProjectManagementContent({ project, document, onEdit, onApprove, onFavo
 const MAX_SRS_GENERATIONS = 3;
 const srsLimitKey = (user) =>
   `srs-ai-gen-count:${String(user?.id || user?.email || "account").trim().toLowerCase()}`;
-function PremiumOffer({ limitReached, onTemplates }) {
-  const [adDismissed, setAdDismissed] = useState(() => localStorage.getItem("srs-template-promo-dismissed") === "1");
-  const dismissAd = () => {
-    setAdDismissed(true);
-    localStorage.setItem("srs-template-promo-dismissed", "1");
-  };
-  return <div className="premium-offers">
-    {limitReached && <section className="premium-offer-card" aria-label="Premium plan">
-      <span className="premium-eyebrow">SRS AI PRO</span>
-      <h2>Keep your work moving</h2>
-      <p>You’ve used your 3 free SRS generations. Your saved documents, editing and exports remain available.</p>
-      <details><summary>Explore Pro</summary><p>Additional generations are planned for Pro. Upgrades are coming soon.</p></details>
-    </section>}
-    {!adDismissed && <aside className="template-promo" aria-label="Advertisement">
-      <div><span className="premium-eyebrow">AD · SRS AI</span><p>Start faster with project templates.</p><button type="button" onClick={onTemplates}>Browse templates →</button></div>
-      <button type="button" className="dismiss-promo" onClick={dismissAd} aria-label="Dismiss advertisement">×</button>
-    </aside>}
-  </div>;
-}
 function Project({ user, id, navigate, logout }) {
   const [project, setProject] = useState(null); const [draft, setDraft] = useState(""); const [answers, setAnswers] = useState({}); const [versions, setVersions] = useState([]); const [exports, setExports] = useState([]); const [note, setNote] = useState(""); const [showRemovePhotoModal, setShowRemovePhotoModal] = useState(false); const [busy, setBusy] = useState(false); const [srsProgress, setSrsProgress] = useState(0); const [projectProgress, setProjectProgress] = useState(0); const [deleteProgress, setDeleteProgress] = useState(0); const [showManage, setShowManage] = useState(false); const [activity, setActivity] = useState(null); const [manageForm, setManageForm] = useState({}); const [plan, setPlan] = useState(emptyProjectPlan());
   const srsLimitKey = `srs-ai-gen-count:${String(user?.id || user?.email || "account").toLowerCase()}`;
@@ -2278,24 +2258,14 @@ function Project({ user, id, navigate, logout }) {
     await new Promise((resolve) => window.setTimeout(resolve, 400));
 
     setProject(value);
-    const recoveryKey = `srs-draft:${user.id}:${id}`;
-    setDraft(localStorage.getItem(recoveryKey) ?? value.srs_documents?.[0]?.content?.text ?? "");
+    setDraft(value.srs_documents?.[0]?.content?.text || "");
     setPlan(value.srs_documents?.[0]?.content?.projectPlan || emptyProjectPlan());
     setExports(projectExports);
   } finally {
     window.clearInterval(progressTimer);
   }
-}, [id, user.id]);
-  const editDraft = (value) => {
-    setDraft(value);
-    try { localStorage.setItem(`srs-draft:${user.id}:${id}`, value); } catch { setNote("Browser draft recovery is unavailable."); }
-  };
+}, [id]);
   useEffect(() => { load().catch((err) => setNote(err.message)); }, [load]);
-  useEffect(() => {
-    const refreshProject = () => load().catch((err) => setNote(err.message));
-    window.addEventListener("project-updated", refreshProject);
-    return () => window.removeEventListener("project-updated", refreshProject);
-  }, [load]);
   if (!project) return <Layout user={user} page="project" navigate={navigate} logout={logout}><div className="content"><GenerateLoader
   label={`Opening your project...`}
   detail="Loading your requirements workspace…"
@@ -2383,14 +2353,385 @@ function Project({ user, id, navigate, logout }) {
   const duplicateProject = async () => { setBusy("duplicate"); try { const copy = await api(`/api/projects/${id}/duplicate`, { method: "POST" }); navigate("project", copy.id); } catch (err) { setNote(err.message); } finally { setBusy(false); } };
   const archiveProject = async () => { if (!window.confirm("Archive this project? You can keep its documents without showing it in active work.")) return; setBusy("archive"); try { await api(`/api/projects/${id}/archive`, { method: "POST" }); navigate("dashboard"); } catch (err) { setNote(err.message); } finally { setBusy(false); } };
   const toggleActivity = async () => { if (activity) return setActivity(null); setBusy("activity"); try { setActivity(await api(`/api/projects/${id}/activity`)); } catch (err) { setNote(err.message); } finally { setBusy(false); } };
-  return <Layout user={user} page="project" navigate={navigate} logout={logout}><section className="content"><div className="breadcrumb"><button onClick={() => navigate("dashboard")}>Projects</button> / <b>{project.name}</b></div><div className="welcome"><div><small>ACTIVE PROJECT</small><h1>{project.name}</h1><p>{project.client_idea}</p></div><div className="actions"><button className="outline" onClick={() => generate("questions")} disabled={Boolean(busy)}>✦ Ask AI</button><div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-start", gap: "4px" }}>
-  <button className="primary-btn" onClick={() => generate("srs")} disabled={Boolean(busy)}>
-    {busy === "srs" ? `Generating SRS... ${srsProgress}%` : "✦ Generate SRS"}
-  </button>
-  <small style={{ fontSize: "12px", opacity: 0.85 }}>
-    {srsLimitReached ? "3 / 3 generations used · Limit reached" : `${srsCount} / 3 generations used`}
-  </small>
-</div><button className="outline" onClick={() => navigate("dashboard")} disabled={Boolean(busy)}>← Back</button><button className="delete-btn" onClick={removeProject} disabled={Boolean(busy)}>{busy === "delete" ? <InlineLoader>Deleting…</InlineLoader> : "Delete project"}</button></div></div>{note && <div className="message notice">{note}</div>}{busy === "questions" && <GenerateLoader label="Creating clarification questions" detail="Finding the details that matter most…" />}{busy === "delete" && <GenerateLoader label="Deleting your project" detail="Removing the project, SRS versions, and exports safely…" progress={deleteProgress} />}<ProjectManagementPanel project={project} onEdit={openManage} onApprove={approveProject} onFavorite={favoriteProject} onDuplicate={duplicateProject} onArchive={archiveProject} onActivity={toggleActivity} activity={activity} busy={busy} /><div className="project-grid"><section className="panel padded appearance-settings-card"><div className="section-head"><div><h2>Clarification questions</h2><p>Answer these to improve the SRS.</p></div></div>{project.clarification_questions?.length ? project.clarification_questions.map((q, index) => <article className="question" key={q.id}><i>{index + 1}</i><div><b>{q.question}</b><QuestionAnswer question={q} value={answers[q.id] || ""} onChange={(answer) => setAnswers({ ...answers, [q.id]: answer })} onSave={(answer, selectedChoices) => saveAnswer(q.id, answer, selectedChoices)} busy={busy === `answer-${q.id}`} /></div></article>) : <div className="empty">No clarification questions yet. Use Ask AI to generate them.</div>}</section><section className="panel padded appearance-settings-card"><div className="section-head"><div><h2>Current SRS {latest && <small>v{latest.version}</small>}</h2><p>Simple explanation for users, clear instructions for developers, plus time and cost estimates.</p></div><button className="outline" onClick={showVersions} disabled={!latest || Boolean(busy)}>{busy === "history" ? <InlineLoader>Loading…</InlineLoader> : "History"}</button></div><textarea className="srs-editor" rows="18" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Generate or write your SRS here…" /><div className="actions"><button className="primary-btn" onClick={save} disabled={Boolean(busy)}>{busy === "save" ? <InlineLoader>Saving…</InlineLoader> : "Save version"}</button><button className="outline" onClick={() => download("pdf")} disabled={!latest || Boolean(busy)}>{busy === "export-pdf" ? <InlineLoader>Exporting…</InlineLoader> : "Export PDF"}</button><button className="outline" onClick={() => download("docx")} disabled={!latest || Boolean(busy)}>{busy === "export-docx" ? <InlineLoader>Exporting…</InlineLoader> : "Export DOCX"}</button></div>{versions.length > 0 && <div className="version-list"><b>Version history</b>{versions.map((version) => <div key={version.id}><span>Version {version.version} · {date(version.created_at)}</span><button className="text-btn" onClick={() => restore(version.version)} disabled={Boolean(busy)}>{busy === `restore-${version.version}` ? <InlineLoader>Restoring…</InlineLoader> : "Restore"}</button></div>)}</div>}{exports.length > 0 && <div className="version-list"><b>Export history</b>{exports.map((item) => <div key={item.id}><span>{item.format.toUpperCase()} · {date(item.created_at)}</span><span>Downloaded</span></div>)}</div>}</section></div></section>{showManage && <Modal title="Edit project details" onClose={() => setShowManage(false)}><form onSubmit={updateProject}><label>Project name<input required maxLength="255" value={manageForm.name || ""} onChange={(event) => setManageForm({ ...manageForm, name: event.target.value })} /></label><label>Client name<input maxLength="150" value={manageForm.client_name || ""} onChange={(event) => setManageForm({ ...manageForm, client_name: event.target.value })} /></label><label>Completion date<input type="date" value={manageForm.deadline || ""} onChange={(event) => setManageForm({ ...manageForm, deadline: event.target.value })} /></label><label>Project status<select value={manageForm.status || "draft"} onChange={(event) => setManageForm({ ...manageForm, status: event.target.value })}><option value="draft">Draft</option><option value="in_progress">In progress</option><option value="complete">Approved / complete</option></select></label><label>Project description<textarea required rows="4" value={manageForm.clientIdea || ""} onChange={(event) => setManageForm({ ...manageForm, clientIdea: event.target.value })} /></label><label>Private project notes <small>(optional)</small><textarea rows="3" value={manageForm.notes || ""} onChange={(event) => setManageForm({ ...manageForm, notes: event.target.value })} /></label><button className="primary-btn full" disabled={Boolean(busy)}>{busy === "project-update" ? "Saving project…" : "Save project changes"}</button></form></Modal>}</Layout>;
+return (
+    <Layout user={user} page="project" navigate={navigate} logout={logout}>
+      <section className="content">
+        <div className="breadcrumb">
+          <button onClick={() => navigate("dashboard")}>Projects</button> / <b>{project.name}</b>
+        </div>
+        <div className="welcome">
+          <div>
+            <small>ACTIVE PROJECT</small>
+            <h1>{project.name}</h1>
+            <p>{project.client_idea}</p>
+          </div>
+    <div className="proj-actions-v2">
+            <button
+              className="proj-btn-ask"
+              type="button"
+              onClick={() => generate("questions")}
+              disabled={Boolean(busy)}
+            >
+              <span aria-hidden="true">✦</span> Ask AI
+            </button>
+
+            <div className="proj-gen-wrap">
+              <button
+                className="proj-btn-gen"
+                type="button"
+                onClick={() => generate("srs")}
+                disabled={Boolean(busy)}
+              >
+                {busy === "srs" ? `Generating SRS... ${srsProgress}%` : "✦ Generate SRS"}
+              </button>
+              <span className={`proj-limit-pill ${srsLimitReached ? "reached" : ""}`}>
+                {srsLimitReached ? "3 / 3 used · Limit reached" : `${srsCount} / 3 used`}
+              </span>
+            </div>
+
+            <button
+              className="proj-btn-back"
+              type="button"
+              onClick={() => navigate("dashboard")}
+              disabled={Boolean(busy)}
+            >
+              ← Back
+            </button>
+
+            <button
+              className="proj-btn-delete"
+              type="button"
+              onClick={removeProject}
+              disabled={Boolean(busy)}
+            >
+              {busy === "delete" ? (
+                <InlineLoader>Deleting…</InlineLoader>
+              ) : (
+                <>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                    <path d="M10 11v6M14 11v6" />
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                  </svg>
+                  Delete project
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+        {note && <div className="message notice">{note}</div>}
+        {busy === "questions" && (
+          <GenerateLoader
+            label="Creating clarification questions"
+            detail="Finding the details that matter most…"
+          />
+        )}
+        {busy === "delete" && (
+          <GenerateLoader
+            label="Deleting your project"
+            detail="Removing the project, SRS versions, and exports safely…"
+            progress={deleteProgress}
+          />
+        )}
+          <div className="project-grid srs-workspace-v2">
+          {/* LEFT CARD: Clarification questions */}
+          <section className="panel padded appearance-settings-card sw-card">
+            <div className="sw-card-head">
+              <div className="sw-head-left">
+                <span className="sw-head-icon" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                </span>
+                <div>
+                  <small className="sw-eyebrow">AI DISCOVERY</small>
+                  <h2 className="sw-title">Clarification questions</h2>
+                </div>
+              </div>
+              <span className="sw-count-pill">
+                {project.clarification_questions?.length || 0} Questions
+              </span>
+            </div>
+            <p className="sw-subtitle">
+              Answer these questions to help AI generate tailored requirements.
+            </p>
+
+            {project.clarification_questions?.length ? (
+              <div className="sw-q-list">
+                {project.clarification_questions.map((q, index) => (
+                  <article className="sw-q-card" key={q.id}>
+                    <i className="sw-q-num">{index + 1}</i>
+                    <div className="sw-q-body">
+                      <b className="sw-q-text">{q.question}</b>
+                      <QuestionAnswer
+                        question={q}
+                        value={answers[q.id] || ""}
+                        onChange={(answer) => setAnswers({ ...answers, [q.id]: answer })}
+                        onSave={(answer, selectedChoices) => saveAnswer(q.id, answer, selectedChoices)}
+                        busy={busy === `answer-${q.id}`}
+                      />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="empty">No clarification questions yet. Use Ask AI to generate them.</div>
+            )}
+          </section>
+
+          {/* RIGHT CARD: Current SRS */}
+          <section className="panel padded appearance-settings-card sw-card">
+            <div className="sw-card-head">
+              <div className="sw-head-left">
+                <span className="sw-head-icon" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="8" y1="13" x2="16" y2="13" />
+                    <line x1="8" y1="17" x2="13" y2="17" />
+                  </svg>
+                </span>
+                <div>
+                  <small className="sw-eyebrow">DOCUMENT WORKSPACE</small>
+                  <h2 className="sw-title">
+                    Current SRS {latest && <span className="sw-version-pill">v{latest.version}</span>}
+                  </h2>
+                </div>
+              </div>
+              <button
+                className="sw-history-btn"
+                type="button"
+                onClick={showVersions}
+                disabled={!latest || Boolean(busy)}
+              >
+                {busy === "history" ? <InlineLoader>Loading…</InlineLoader> : "History"}
+              </button>
+            </div>
+            <p className="sw-subtitle">
+              Simple explanation for users, clear instructions for developers, plus time and cost estimates.
+            </p>
+
+            <div className="sw-editor-shell">
+              <div className="sw-editor-toolbar">
+                <span className="sw-editor-label">{"</>"} Markdown Editor</span>
+                <div className="sw-editor-hint">
+                  <span>B</span>
+                  <i>I</i>
+                  <span>H1</span>
+                  <span>H2</span>
+                </div>
+              </div>
+              <textarea
+                className="srs-editor sw-editor-textarea"
+                rows="16"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder="Generate or write your SRS here…"
+              />
+            </div>
+
+            <div className="sw-actions">
+              <button className="sw-save-btn" onClick={save} disabled={Boolean(busy)}>
+                {busy === "save" ? <InlineLoader>Saving…</InlineLoader> : "Save version"}
+              </button>
+              <button
+                className="sw-export-btn"
+                onClick={() => download("pdf")}
+                disabled={!latest || Boolean(busy)}
+              >
+                {busy === "export-pdf" ? <InlineLoader>Exporting…</InlineLoader> : "Export PDF"}
+              </button>
+              <button
+                className="sw-export-btn"
+                onClick={() => download("docx")}
+                disabled={!latest || Boolean(busy)}
+              >
+                {busy === "export-docx" ? <InlineLoader>Exporting…</InlineLoader> : "Export DOCX"}
+              </button>
+            </div>
+
+            {versions.length > 0 && (
+              <div className="version-list">
+                <b>Version history</b>
+                {versions.map((version) => (
+                  <div key={version.id}>
+                    <span>
+                      Version {version.version} · {date(version.created_at)}
+                    </span>
+                    <button
+                      className="text-btn"
+                      onClick={() => restore(version.version)}
+                      disabled={Boolean(busy)}
+                    >
+                      {busy === `restore-${version.version}` ? <InlineLoader>Restoring…</InlineLoader> : "Restore"}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {exports.length > 0 && (
+              <div className="version-list">
+                <b>Export history</b>
+                {exports.map((item) => (
+                  <div key={item.id}>
+                    <span>
+                      {item.format.toUpperCase()} · {date(item.created_at)}
+                    </span>
+                    <span>Downloaded</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+
+        <ProjectManagementPanel
+          project={project}
+          onEdit={openManage}
+          onApprove={approveProject}
+          onFavorite={favoriteProject}
+          onDuplicate={duplicateProject}
+          onArchive={archiveProject}
+          onActivity={toggleActivity}
+          activity={activity}
+          busy={busy}
+        />
+
+            </section>
+     {showManage && (
+        <Modal
+          title=""
+          onClose={() => {
+            if (busy !== "project-update") setShowManage(false);
+          }}
+        >
+          <div className="cp-modal-header">
+            <div className="cp-modal-header-left">
+              <div className="cp-modal-icon" aria-hidden="true">
+                ✦
+              </div>
+              <div>
+                <h2 className="cp-modal-title">Edit project details</h2>
+                <p className="cp-modal-subtitle">
+                  Update your project information, timeline, and status.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <form className="cp-form" onSubmit={updateProject}>
+            <label className="cp-field">
+              <span className="cp-label">Project name</span>
+              <div className="cp-input-wrap">
+                <span className="cp-input-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+                  </svg>
+                </span>
+                <input
+                  required
+                  maxLength="255"
+                  value={manageForm.name || ""}
+                  onChange={(event) =>
+                    setManageForm({ ...manageForm, name: event.target.value })
+                  }
+                />
+              </div>
+            </label>
+
+            <label className="cp-field">
+              <span className="cp-label">
+                Client name <small>(Optional)</small>
+              </span>
+              <div className="cp-input-wrap">
+                <span className="cp-input-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="2" y="7" width="20" height="14" rx="2" />
+                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+                  </svg>
+                </span>
+                <input
+                  maxLength="150"
+                  placeholder="e.g., Acme Corp or internal team"
+                  value={manageForm.client_name || ""}
+                  onChange={(event) =>
+                    setManageForm({ ...manageForm, client_name: event.target.value })
+                  }
+                />
+              </div>
+            </label>
+
+            <div className="cp-row-2">
+              <label className="cp-field">
+                <span className="cp-label">Completion date</span>
+                <div className="cp-input-wrap">
+                  <input
+                    type="date"
+                    value={manageForm.deadline || ""}
+                    onChange={(event) =>
+                      setManageForm({ ...manageForm, deadline: event.target.value })
+                    }
+                  />
+                </div>
+              </label>
+
+              <label className="cp-field">
+                <span className="cp-label">Project status</span>
+                <div className="cp-input-wrap">
+                  <select
+                    value={manageForm.status || "draft"}
+                    onChange={(event) =>
+                      setManageForm({ ...manageForm, status: event.target.value })
+                    }
+                  >
+                    <option value="draft">Draft</option>
+                    <option value="in_progress">In progress</option>
+                    <option value="complete">Approved / complete</option>
+                  </select>
+                </div>
+              </label>
+            </div>
+
+            <label className="cp-field">
+              <span className="cp-label">Project description</span>
+              <textarea
+                required
+                rows="3"
+                value={manageForm.clientIdea || ""}
+                onChange={(event) =>
+                  setManageForm({ ...manageForm, clientIdea: event.target.value })
+                }
+              />
+            </label>
+
+            <label className="cp-field">
+              <span className="cp-label">
+                Private project notes <small>(Optional)</small>
+              </span>
+              <textarea
+                rows="2"
+                placeholder="Internal notes visible only to you..."
+                value={manageForm.notes || ""}
+                onChange={(event) =>
+                  setManageForm({ ...manageForm, notes: event.target.value })
+                }
+              />
+            </label>
+
+            <button
+              className="cp-submit-btn"
+              type="submit"
+              disabled={Boolean(busy)}
+            >
+              {busy === "project-update" ? "Saving project…" : "Save project changes"}
+            </button>
+          </form>
+        </Modal>
+      )}    
+      </Layout>
+  );
 }
 
 function Templates({ user, navigate, logout }) {
@@ -3164,56 +3505,38 @@ function NotificationHistory({ user, navigate, logout }) {
   }, []);
 
   const markAsRead = async (id) => {
-    const previous = notifications;
-    const previousCount = unreadCount;
-    setNotifications(items => items.map(item => item.id === id ? { ...item, is_read: true } : item));
-    setUnreadCount(count => Math.max(0, count - 1));
-    setError("");
     try {
       await api(`/api/notifications/${id}/read`, {
         method: "PATCH"
       });
       window.dispatchEvent(new Event("notifications-updated"));
 
+      await fetchNotifications();
     } catch (err) {
-      setNotifications(previous);
-      setUnreadCount(previousCount);
       setError(err.message || "Unable to mark notification as read");
     }
   };
 
   const markAllAsRead = async () => {
-    const previous = notifications;
-    const previousCount = unreadCount;
-    setNotifications(items => items.map(item => ({ ...item, is_read: true })));
-    setUnreadCount(0);
-    setError("");
     try {
       await api("/api/notifications/read-all", {
         method: "PATCH"
       });
 window.dispatchEvent(new Event("notifications-updated"));
+      await fetchNotifications();
     } catch (err) {
-      setNotifications(previous);
-      setUnreadCount(previousCount);
       setError(err.message || "Unable to mark all notifications as read");
     }
   };
 
   const deleteNotification = async (id) => {
-    const previous = notifications;
-    const previousCount = unreadCount;
-    setNotifications(items => items.filter(item => item.id !== id));
-    if (notifications.some(item => item.id === id && !item.is_read)) setUnreadCount(count => Math.max(0, count - 1));
-    setError("");
     try {
       await api(`/api/notifications/${id}`, {
         method: "DELETE"
       });
 window.dispatchEvent(new Event("notifications-updated"));
+      await fetchNotifications();
     } catch (err) {
-      setNotifications(previous);
-      setUnreadCount(previousCount);
       setError(err.message || "Unable to delete notification");
     }
   };
