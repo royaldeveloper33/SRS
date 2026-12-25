@@ -34,7 +34,21 @@ const profileGradient = (value) => {
   return `linear-gradient(135deg, ${projectIconColors[colorIndex]}, ${projectIconColors[nextColor]})`;
 };
 const Brand = () => <div className="brand" aria-label="SRS AI"><span className="brand-mark" title="SRS AI">S</span><span>SRS <i>AI</i></span></div>;
-const GenerateLoader = ({ label = "Preparing your workspace", detail = "Putting everything together for you…", progress }) => <div className="generate-loader" role="status" aria-live="polite"><div className="loader-orbit"><i /><i /><i /></div><div className="loader-copy"><b>{label}</b><span>{detail}</span>{typeof progress === "number" && <div className="progress-track"><i style={{ width: `${progress}%` }} /></div>}</div>{typeof progress === "number" ? <strong className="progress-value">{progress}%</strong> : <em className="loader-dots">•••</em>}</div>;
+const GenerateLoader = ({ label = "Opening your project...", detail = "Loading requirements workspace...", progress }) => (
+  <div className="op-loader-container" role="status" aria-live="polite">
+    <div className="op-loader-badge">S</div>
+    <h2 className="op-loader-title">{label}</h2>
+    <p className="op-loader-detail">
+      {detail}
+      {typeof progress === "number" && ` ${progress}%`}
+    </p>
+    {typeof progress === "number" && (
+      <div className="op-progress-bar">
+        <div className="op-progress-fill" style={{ width: `${progress}%` }} />
+      </div>
+    )}
+  </div>
+);
 const InlineLoader = ({ children = "Working…" }) => <span className="inline-loader" role="status"><i />{children}</span>;
 const questionChoices = (question) => { const match = question.match(/\[([^\]]+)\]/); if (match) return match[1].split("|").map((item) => item.trim()).filter(Boolean); return /^(do |is |are |will |can |should |does |has |have )/i.test(question.trim()) ? ["Yes", "No"] : []; };
 function QuestionAnswer({ question, value, onChange, onSave, busy }) {
@@ -1090,6 +1104,8 @@ function DashboardV2({ page, user, navigate, logout, openProject }) {
   const [error, setError] = useState("");
   const [showWelcome, setShowWelcome] = useState(true);
   const [form, setForm] = useState({ name: "", clientIdea: "", client_name: "", deadline: "", projectType: "Web application" });
+  const [creating, setCreating] = useState(false);
+  const [createStep, setCreateStep] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -1107,21 +1123,36 @@ function DashboardV2({ page, user, navigate, logout, openProject }) {
     localStorage.setItem(welcomeKey, "true");
     setShowWelcome(false);
   };
-
-  const create = async (event) => {
+const create = async (event) => {
     event.preventDefault();
+    if (creating) return;
+
+    setCreating(true);
+    setCreateStep(1);
+    setError("");
+
+    const t1 = setTimeout(() => setCreateStep(2), 700);
+    const t2 = setTimeout(() => setCreateStep(3), 1500);
+
     try {
       const project = await api("/api/projects", {
         method: "POST",
         body: JSON.stringify({ ...form, notes: `Project type: ${form.projectType}` })
       });
+
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      clearTimeout(t1);
+      clearTimeout(t2);
       finishWelcome();
       openProject(project.id);
     } catch (err) {
+      clearTimeout(t1);
+      clearTimeout(t2);
       setError(err.message);
+      setCreating(false);
+      setCreateStep(0);
     }
   };
-
   const dueText = (deadline) => {
     if (!deadline) return "No target date";
     const days = Math.ceil((new Date(deadline) - new Date()) / 86400000);
@@ -1334,20 +1365,195 @@ const changeTheme = (nextTheme) => {
         </section>
         </>}
       </section>
-      {showCreate && (
-        <Modal title="Plan a new project" onClose={() => setShowCreate(false)}>
-          <form onSubmit={create}>
-            <label>Project name<input required maxLength="255" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></label>
-            <label>Client name <small>(optional)</small><input maxLength="150" placeholder="Client or company" value={form.client_name} onChange={(event) => setForm({ ...form, client_name: event.target.value })} /></label>
-            <label>Target completion date <small>(optional)</small><input type="date" min={new Date().toISOString().slice(0, 10)} value={form.deadline} onChange={(event) => setForm({ ...form, deadline: event.target.value })} /></label>
-            <label>Project type<select value={form.projectType} onChange={(event) => setForm({ ...form, projectType: event.target.value })}><option>Web application</option><option>Mobile application</option><option>Business portal</option><option>E-commerce store</option><option>Internal tool</option></select></label>
-            <label>What are you building?<textarea required rows="5" value={form.clientIdea} onChange={(event) => setForm({ ...form, clientIdea: event.target.value })} /></label>
-            <p className="form-hint">After creation, we add starter questions about users, access, goals, and sensitive data.</p>
-            <button className="primary-btn full">Create project →</button>
-          </form>
+ {showCreate && (
+        <Modal
+          title=""
+          onClose={() => {
+            if (!creating) setShowCreate(false);
+          }}
+        >
+          <div className="cp-modal-header">
+            <div className="cp-modal-header-left">
+              <div className="cp-modal-icon" aria-hidden="true">
+                ✦
+              </div>
+              <div>
+                <h2 className="cp-modal-title">Plan a new project</h2>
+                <p className="cp-modal-subtitle">
+                  Define your project scope to kickstart your software requirements.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {creating ? (
+            <div className="cp-loading-wrap">
+              <div className="cp-spinner-lg" aria-hidden="true" />
+              <h3 className="cp-loading-title">Creating your project...</h3>
+              <p className="cp-loading-subtitle">
+                Setting up your workspace and starter questions...
+              </p>
+
+              <div className="cp-progress-track">
+                <div
+                  className="cp-progress-fill"
+                  style={{
+                    width:
+                      createStep === 1
+                        ? "33%"
+                        : createStep === 2
+                        ? "66%"
+                        : "100%",
+                  }}
+                />
+              </div>
+
+              <ul className="cp-step-list">
+                <li
+                  className={`cp-step-item ${
+                    createStep > 1 ? "done" : createStep === 1 ? "active" : ""
+                  }`}
+                >
+                  <span className="cp-step-indicator">
+                    {createStep > 1 ? "✓" : ""}
+                  </span>
+                  <span>Saving project details</span>
+                </li>
+
+                <li
+                  className={`cp-step-item ${
+                    createStep > 2 ? "done" : createStep === 2 ? "active" : ""
+                  }`}
+                >
+                  <span className="cp-step-indicator">
+                    {createStep > 2 ? "✓" : ""}
+                  </span>
+                  <span>Generating starter questions</span>
+                </li>
+
+                <li
+                  className={`cp-step-item ${createStep === 3 ? "active" : ""}`}
+                >
+                  <span className="cp-step-indicator" />
+                  <span>Preparing SRS workspace</span>
+                </li>
+              </ul>
+
+              <button className="cp-btn-loading" type="button" disabled>
+                <span className="cp-spinner-sm" aria-hidden="true" />
+                <span>Creating project...</span>
+              </button>
+            </div>
+          ) : (
+            <form className="cp-form" onSubmit={create}>
+              <label className="cp-field">
+                <span className="cp-label">Project name</span>
+                <div className="cp-input-wrap">
+                  <span className="cp-input-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+                    </svg>
+                  </span>
+                  <input
+                    required
+                    maxLength="255"
+                    placeholder="e.g., E-Commerce Delivery Platform"
+                    value={form.name}
+                    onChange={(event) =>
+                      setForm({ ...form, name: event.target.value })
+                    }
+                  />
+                </div>
+              </label>
+
+              <label className="cp-field">
+                <span className="cp-label">
+                  Client / Company <small>(Optional)</small>
+                </span>
+                <div className="cp-input-wrap">
+                  <span className="cp-input-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <rect x="2" y="7" width="20" height="14" rx="2" />
+                      <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+                    </svg>
+                  </span>
+                  <input
+                    maxLength="150"
+                    placeholder="e.g., Acme Corp or internal team"
+                    value={form.client_name}
+                    onChange={(event) =>
+                      setForm({ ...form, client_name: event.target.value })
+                    }
+                  />
+                </div>
+              </label>
+
+              <div className="cp-row-2">
+                <label className="cp-field">
+                  <span className="cp-label">
+                    Target completion date <small>(Optional)</small>
+                  </span>
+                  <div className="cp-input-wrap">
+                    <input
+                      type="date"
+                      min={new Date().toISOString().slice(0, 10)}
+                      value={form.deadline}
+                      onChange={(event) =>
+                        setForm({ ...form, deadline: event.target.value })
+                      }
+                    />
+                  </div>
+                </label>
+
+                <label className="cp-field">
+                  <span className="cp-label">Project type</span>
+                  <div className="cp-input-wrap">
+                    <select
+                      value={form.projectType}
+                      onChange={(event) =>
+                        setForm({ ...form, projectType: event.target.value })
+                      }
+                    >
+                      <option>Web application</option>
+                      <option>Mobile application</option>
+                      <option>Business portal</option>
+                      <option>E-commerce store</option>
+                      <option>Internal tool</option>
+                    </select>
+                  </div>
+                </label>
+              </div>
+
+              <label className="cp-field">
+                <span className="cp-label">What are you building?</span>
+                <textarea
+                  required
+                  rows="4"
+                  placeholder="Describe the core purpose, target users, key features, and what this software needs to do..."
+                  value={form.clientIdea}
+                  onChange={(event) =>
+                    setForm({ ...form, clientIdea: event.target.value })
+                  }
+                />
+                <span className="cp-char-hint">Be as detailed as you like</span>
+              </label>
+
+              <div className="cp-info-banner">
+                <span className="cp-info-icon" aria-hidden="true">✦</span>
+                <span>
+                  After creation, AI will generate guided starter questions about
+                  users, access, goals, and sensitive data.
+                </span>
+              </div>
+
+              <button className="cp-submit-btn" type="submit">
+                Create project →
+              </button>
+            </form>
+          )}
         </Modal>
       )}
-    </Layout>
+          </Layout>
   );
 }
 function DocumentDeliveryTools({ document, project }) {
@@ -1490,13 +1696,266 @@ const emptyProjectPlan = () => ({ risks: [], assumptions: "", exclusions: "", ap
 function ProjectGovernancePanel({ plan, onChange, onSave, busy }) {
   const [risk, setRisk] = useState({ title: "", impact: "Medium", probability: "Medium", mitigation: "" });
   const [showRiskForm, setShowRiskForm] = useState(false);
-  const addRisk = (event) => { event.preventDefault(); if (!risk.title.trim()) return; onChange({ ...plan, risks: [...(plan.risks || []), { ...risk, id: `${Date.now()}` }] }); setRisk({ title: "", impact: "Medium", probability: "Medium", mitigation: "" }); setShowRiskForm(false); };
-  const removeRisk = (riskId) => onChange({ ...plan, risks: (plan.risks || []).filter((item) => item.id !== riskId) });
-  const setApproval = (approvalStatus) => onChange({ ...plan, approvalStatus, approvedAt: approvalStatus === "approved" ? new Date().toISOString() : "" });
-  const approvalLabel = { draft: "Draft", waiting: "Waiting for client", changes_requested: "Changes requested", approved: "Approved" }[plan.approvalStatus] || "Draft";
-  return <section className="project-governance"><div className="governance-grid"><section className="panel padded risk-register"><div className="section-head"><div><small>PROJECT SAFEGUARDS</small><h2>Risks, assumptions & exclusions</h2><p>Capture decisions that protect the scope before development begins.</p></div><button className="outline" onClick={() => setShowRiskForm(!showRiskForm)}>{showRiskForm ? "Close" : "＋ Add risk"}</button></div>{showRiskForm && <form className="risk-form" onSubmit={addRisk}><label>Risk title<input required value={risk.title} placeholder="For example: Payment gateway approval delay" onChange={(event) => setRisk({ ...risk, title: event.target.value })} /></label><label>Impact<select value={risk.impact} onChange={(event) => setRisk({ ...risk, impact: event.target.value })}><option>Low</option><option>Medium</option><option>High</option></select></label><label>Probability<select value={risk.probability} onChange={(event) => setRisk({ ...risk, probability: event.target.value })}><option>Low</option><option>Medium</option><option>High</option></select></label><label className="wide">Mitigation plan<textarea rows="2" value={risk.mitigation} placeholder="How will the team reduce this risk?" onChange={(event) => setRisk({ ...risk, mitigation: event.target.value })} /></label><button className="primary-btn">Add risk</button></form>}{plan.risks?.length ? <div className="risk-list">{plan.risks.map((item) => <article key={item.id}><div><b>{item.title}</b><small><span className={`risk-tag ${item.impact.toLowerCase()}`}>{item.impact} impact</span> · {item.probability} probability</small>{item.mitigation && <p>Mitigation: {item.mitigation}</p>}</div><button className="text-btn" onClick={() => removeRisk(item.id)}>Remove</button></article>)}</div> : <div className="empty compact-empty">No risks recorded yet. Add risks early to prevent scope surprises.</div>}<label className="governance-field">Assumptions<textarea rows="3" value={plan.assumptions} placeholder="What must be true for this project to succeed?" onChange={(event) => onChange({ ...plan, assumptions: event.target.value })} /></label><label className="governance-field">Exclusions / out of scope<textarea rows="3" value={plan.exclusions} placeholder="What is intentionally not included in this project?" onChange={(event) => onChange({ ...plan, exclusions: event.target.value })} /></label></section><section className="panel padded approval-card"><small>CLIENT APPROVAL</small><h2>{approvalLabel}</h2><p>Record the client’s review outcome and keep a clear decision trail.</p><label>Client / reviewer name<input value={plan.reviewerName} placeholder="Name of reviewer" onChange={(event) => onChange({ ...plan, reviewerName: event.target.value })} /></label><label>Review note<textarea rows="4" value={plan.approvalNote} placeholder="Optional note, feedback, or approval reference" onChange={(event) => onChange({ ...plan, approvalNote: event.target.value })} /></label><div className="approval-actions"><button className="outline" onClick={() => setApproval("waiting")}>Request review</button><button className="outline" onClick={() => setApproval("changes_requested")}>Changes requested</button><button className="primary-btn" onClick={() => setApproval("approved")}>✓ Mark approved</button></div>{plan.approvedAt && <small className="approval-date">Approved {date(plan.approvedAt)}</small>}<button className="primary-btn full governance-save" onClick={() => onSave(plan)} disabled={Boolean(busy)}>{busy === "plan" ? "Saving…" : "Save governance details"}</button></section></div></section>;
-}
 
+  const addRisk = (event) => {
+    event.preventDefault();
+    if (!risk.title.trim()) return;
+    onChange({ ...plan, risks: [...(plan.risks || []), { ...risk, id: `${Date.now()}` }] });
+    setRisk({ title: "", impact: "Medium", probability: "Medium", mitigation: "" });
+    setShowRiskForm(false);
+  };
+
+  const removeRisk = (riskId) =>
+    onChange({ ...plan, risks: (plan.risks || []).filter((item) => item.id !== riskId) });
+
+  const setApproval = (approvalStatus) =>
+    onChange({
+      ...plan,
+      approvalStatus,
+      approvedAt: approvalStatus === "approved" ? new Date().toISOString() : "",
+    });
+
+  const approvalLabel =
+    {
+      draft: "Draft",
+      waiting: "Waiting for client",
+      changes_requested: "Changes requested",
+      approved: "Approved",
+    }[plan.approvalStatus] || "Draft";
+
+  const approvalStatusClass = plan.approvalStatus || "draft";
+
+  return (
+    <section className="project-governance gov-v2">
+      <div className="governance-grid gov-v2-grid">
+        {/* LEFT CARD: Risks, assumptions & exclusions */}
+        <section className="panel padded risk-register gov-card">
+          <div className="gov-card-head">
+            <div>
+              <small className="gov-eyebrow">PROJECT SAFEGUARDS</small>
+              <h2 className="gov-title">
+                <span className="gov-title-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                </span>
+                Risks, assumptions & exclusions
+              </h2>
+              <p className="gov-subtitle">
+                Capture decisions that protect the scope before development begins.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="gov-add-risk-btn"
+              onClick={() => setShowRiskForm(!showRiskForm)}
+            >
+              {showRiskForm ? "Close" : "＋ Add risk"}
+            </button>
+          </div>
+
+          {showRiskForm && (
+            <form className="risk-form" onSubmit={addRisk}>
+              <label>
+                Risk title
+                <input
+                  required
+                  value={risk.title}
+                  placeholder="For example: Payment gateway approval delay"
+                  onChange={(event) => setRisk({ ...risk, title: event.target.value })}
+                />
+              </label>
+              <label>
+                Impact
+                <select
+                  value={risk.impact}
+                  onChange={(event) => setRisk({ ...risk, impact: event.target.value })}
+                >
+                  <option>Low</option>
+                  <option>Medium</option>
+                  <option>High</option>
+                </select>
+              </label>
+              <label>
+                Probability
+                <select
+                  value={risk.probability}
+                  onChange={(event) => setRisk({ ...risk, probability: event.target.value })}
+                >
+                  <option>Low</option>
+                  <option>Medium</option>
+                  <option>High</option>
+                </select>
+              </label>
+              <label className="wide">
+                Mitigation plan
+                <textarea
+                  rows="2"
+                  value={risk.mitigation}
+                  placeholder="How will the team reduce this risk?"
+                  onChange={(event) => setRisk({ ...risk, mitigation: event.target.value })}
+                />
+              </label>
+              <button className="primary-btn">Add risk</button>
+            </form>
+          )}
+
+          {plan.risks?.length ? (
+            <div className="risk-list">
+              {plan.risks.map((item) => (
+                <article key={item.id}>
+                  <div>
+                    <b>{item.title}</b>
+                    <small>
+                      <span className={`risk-tag ${item.impact.toLowerCase()}`}>
+                        {item.impact} impact
+                      </span>{" "}
+                      · {item.probability} probability
+                    </small>
+                    {item.mitigation && <p>Mitigation: {item.mitigation}</p>}
+                  </div>
+                  <button className="text-btn" onClick={() => removeRisk(item.id)}>
+                    Remove
+                  </button>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="gov-empty-box">
+              <span className="gov-empty-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                  <line x1="12" y1="9" x2="12" y2="13" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+              </span>
+              <strong>No risks recorded yet</strong>
+              <span>Add risks early to prevent scope surprises</span>
+            </div>
+          )}
+
+          <label className="gov-field">
+            <span className="gov-field-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2z" />
+              </svg>
+              Assumptions
+            </span>
+            <textarea
+              rows="3"
+              value={plan.assumptions}
+              placeholder="What must be true for this project to succeed?"
+              onChange={(event) => onChange({ ...plan, assumptions: event.target.value })}
+            />
+          </label>
+
+          <label className="gov-field">
+            <span className="gov-field-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+              </svg>
+              Exclusions / out of scope
+            </span>
+            <textarea
+              rows="3"
+              value={plan.exclusions}
+              placeholder="What is intentionally not included in this project?"
+              onChange={(event) => onChange({ ...plan, exclusions: event.target.value })}
+            />
+          </label>
+        </section>
+
+        {/* RIGHT CARD: Client approval */}
+        <section className="panel padded approval-card gov-card">
+          <div className="gov-approval-head">
+            <div>
+              <small className="gov-eyebrow">CLIENT APPROVAL</small>
+              <h2 className="gov-title">Client approval</h2>
+            </div>
+            <span className={`gov-status-pill ${approvalStatusClass}`}>
+              <i />
+              {approvalLabel}
+            </span>
+          </div>
+          <p className="gov-subtitle">
+            Record the client’s review outcome and keep a clear decision trail.
+          </p>
+
+          <label className="gov-field">
+            <span className="gov-field-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              Client / reviewer name
+            </span>
+            <input
+              value={plan.reviewerName}
+              placeholder="Name of reviewer"
+              onChange={(event) => onChange({ ...plan, reviewerName: event.target.value })}
+            />
+          </label>
+
+          <label className="gov-field">
+            <span className="gov-field-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+              Review note
+            </span>
+            <textarea
+              rows="4"
+              value={plan.approvalNote}
+              placeholder="Optional note, feedback, or approval reference"
+              onChange={(event) => onChange({ ...plan, approvalNote: event.target.value })}
+            />
+          </label>
+
+          <div className="gov-approval-row">
+            <button
+              type="button"
+              className="gov-outline-btn"
+              onClick={() => setApproval("waiting")}
+            >
+              Request review
+            </button>
+            <button
+              type="button"
+              className="gov-outline-btn"
+              onClick={() => setApproval("changes_requested")}
+            >
+              Changes requested
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className="gov-approve-btn"
+            onClick={() => setApproval("approved")}
+          >
+            ✓ Mark approved
+          </button>
+
+          {plan.approvedAt && (
+            <small className="approval-date">Approved {date(plan.approvedAt)}</small>
+          )}
+
+          <div className="gov-divider" />
+
+          <button
+            type="button"
+            className="gov-save-btn"
+            onClick={() => onSave(plan)}
+            disabled={Boolean(busy)}
+          >
+            {busy === "plan" ? "Saving…" : "Save governance details"}
+          </button>
+        </section>
+      </div>
+    </section>
+  );
+}
 function ProjectManagementPanel(props) {
   const latest = props.project.srs_documents?.[0];
   const [plan, setPlan] = useState(latest?.content?.projectPlan || emptyProjectPlan());
@@ -1511,9 +1970,18 @@ function ProjectManagementPanel(props) {
   };
   return <><DocumentDeliveryTools document={latest} project={props.project} /><ProjectManagementContent {...props} /><ProjectGovernancePanel plan={plan} onChange={setPlan} onSave={savePlan} busy={props.busy} /></>;
 }
-
 function ProjectManagementContent({ project, document, onEdit, onApprove, onFavorite, onDuplicate, onArchive, onActivity, onAddQuestion, activity, busy }) {
-    const [calendarBusy, setCalendarBusy] = useState(false);
+ const [reqForm, setReqForm] = useState({
+    title: "",
+    type: "Functional",
+    priority: "Medium",
+    status: "Planned",
+    description: "",
+    acceptanceCriteria: "",
+  });
+  const [showReqForm, setShowReqForm] = useState(false);
+  const [calendarBusy, setCalendarBusy] = useState(false);
+  
 
   const syncCalendar = async () => {
     setCalendarBusy(true);
@@ -1554,7 +2022,209 @@ function ProjectManagementContent({ project, document, onEdit, onApprove, onFavo
   disabled={calendarBusy || !project.deadline}
 >
   {calendarBusy ? "Syncing…" : "Add to Google Calendar"}
-</button></article><article className="panel document-tools"><small>DOCUMENT TOOLS</small><h2>{wordCount.toLocaleString()} words</h2><p>{wordCount ? `${Math.max(1, Math.ceil(wordCount / 200))} min read` : "Start your SRS draft"}</p><div><button className="text-btn" onClick={copySrs}>Copy SRS</button><button className="text-btn" onClick={() => window.print()}>Print</button></div></article></section>{feedback && <div className="message notice">{feedback}</div>}<section className="panel project-management"><div className="project-management-main"><div><small>PROJECT CONTROL CENTER</small><h2>Manage project details</h2><p>Client: <b>{project.client_name || "Not added"}</b> · Deadline: <b>{deadline}</b></p></div><div className="project-meta"><span><b>Created</b>{date(project.created_at)}</span><span><b>Last updated</b>{date(project.updated_at)}</span><span><b>Status</b>{project.status === "complete" ? "Approved" : project.status.replace("_", " ")}</span></div></div><div className="project-control-actions"><button className="outline" onClick={onEdit} disabled={Boolean(busy)}>Edit details</button><button className="outline" onClick={onFavorite} disabled={Boolean(busy)}>{project.is_favorite ? "★ Favorited" : "☆ Favorite"}</button><button className="outline" onClick={onDuplicate} disabled={Boolean(busy)}>Duplicate</button><button className="outline" onClick={onActivity} disabled={Boolean(busy)}>Activity</button>{project.status !== "complete" && <button className="primary-btn" onClick={onApprove} disabled={Boolean(busy)}>✓ Mark approved</button>}<button className="text-btn archive-btn" onClick={onArchive} disabled={Boolean(busy)}>Archive project</button></div></section><section className="panel padded requirements-panel"><div className="section-head"><div><small>REQUIREMENTS REGISTER</small><h2>Manual requirements</h2><p>Add feature requirements without using AI.</p></div><button className="outline" onClick={() => setShowRequirements(!showRequirements)}>{showRequirements ? "Close" : "＋ Add requirement"}</button></div>{showRequirements && <form className="requirement-form" onSubmit={addRequirement}><label>Requirement title<input required value={requirement.title} placeholder="For example: Users can reset their password" onChange={(event) => setRequirement({ ...requirement, title: event.target.value })} /></label><label>Type<select value={requirement.type} onChange={(event) => setRequirement({ ...requirement, type: event.target.value })}><option>Functional</option><option>Non-functional</option></select></label><label>Priority<select value={requirement.priority} onChange={(event) => setRequirement({ ...requirement, priority: event.target.value })}><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></label><label>Status<select value={requirement.status} onChange={(event) => setRequirement({ ...requirement, status: event.target.value })}><option>Planned</option><option>In progress</option><option>Completed</option></select></label><label className="wide">Description<textarea rows="2" value={requirement.description} onChange={(event) => setRequirement({ ...requirement, description: event.target.value })} /></label><label className="wide">Acceptance criteria<textarea rows="2" placeholder="How do we know this feature works?" value={requirement.acceptance_criteria} onChange={(event) => setRequirement({ ...requirement, acceptance_criteria: event.target.value })} /></label><button className="primary-btn" disabled={addingRequirement}>{addingRequirement ? "Adding…" : "Add requirement"}</button></form>}{localRequirements.length ? <div className="requirements-list">{localRequirements.map((item) => <article key={item.id}><span className="requirement-code">{item.code}</span><div><b>{item.title}</b><small>{item.type} · {item.priority} priority · {item.status}</small>{item.acceptance_criteria && <p>Acceptance: {item.acceptance_criteria}</p>}</div></article>)}</div> : <div className="empty">No manual requirements yet. Add one to build a clear feature list.</div>}</section>{activity && <section className="panel padded activity-panel"><div className="section-head"><div><small>RECENT ACTIVITY</small><h2>Project timeline</h2></div><button className="text-btn" onClick={onActivity}>Hide</button></div>{activity.length ? <div className="activity-list">{activity.map((item) => <div key={item.id}><i>•</i><span><b>{item.detail || item.action}</b><small>{date(item.created_at)}</small></span></div>)}</div> : <div className="empty">No project activity recorded yet.</div>}</section>}</>;
+</button></article><article className="panel document-tools"><small>DOCUMENT TOOLS</small><h2>{wordCount.toLocaleString()} words</h2><p>{wordCount ? `${Math.max(1, Math.ceil(wordCount / 200))} min read` : "Start your SRS draft"}</p><div><button className="text-btn" onClick={copySrs}>Copy SRS</button><button className="text-btn" onClick={() => window.print()}>Print</button></div></article></section>{feedback && <div className="message notice">{feedback}</div>}<section className="panel project-management"><div className="project-management-main"><div><small>PROJECT CONTROL CENTER</small><h2>Manage project details</h2><p>Client: <b>{project.client_name || "Not added"}</b> · Deadline: <b>{deadline}</b></p></div><div className="project-meta"><span><b>Created</b>{date(project.created_at)}</span><span><b>Last updated</b>{date(project.updated_at)}</span><span><b>Status</b>{project.status === "complete" ? "Approved" : project.status.replace("_", " ")}</span></div></div><div className="project-control-actions"><button className="outline" onClick={onEdit} disabled={Boolean(busy)}>Edit details</button><button className="outline" onClick={onFavorite} disabled={Boolean(busy)}>{project.is_favorite ? "★ Favorited" : "☆ Favorite"}</button><button className="outline" onClick={onDuplicate} disabled={Boolean(busy)}>Duplicate</button><button className="outline" onClick={onActivity} disabled={Boolean(busy)}>Activity</button>{project.status !== "complete" && <button className="primary-btn" onClick={onApprove} disabled={Boolean(busy)}>✓ Mark approved</button>}<button className="text-btn archive-btn" onClick={onArchive} disabled={Boolean(busy)}>Archive project</button></div></section><section className="panel padded req-card">
+  <div className="req-head">
+    <div className="req-head-left">
+      <span className="req-head-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M9 11l3 3L22 4" />
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
+      </span>
+      <div>
+        <small className="req-eyebrow">REQUIREMENTS REGISTER</small>
+        <h2 className="req-title">Manual requirements</h2>
+        <p className="req-subtitle">Add feature requirements without using AI.</p>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      className="req-toggle-btn"
+      onClick={() => setShowReqForm(!showReqForm)}
+    >
+      {showReqForm ? "✕ Close" : "＋ Add requirement"}
+    </button>
+  </div>
+
+  {showReqForm && (
+    <form className="req-form" onSubmit={addRequirement}>
+      <div className="req-row-top">
+        <label className="req-field req-title-field">
+          <span className="req-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+            Requirement title
+          </span>
+          <input
+            required
+            placeholder="For example: Users can reset their password"
+            value={reqForm.title}
+            onChange={(event) =>
+              setReqForm({ ...reqForm, title: event.target.value })
+            }
+          />
+        </label>
+
+        <label className="req-field">
+          <span className="req-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+              <line x1="7" y1="7" x2="7.01" y2="7" />
+            </svg>
+            Type
+          </span>
+          <select
+            value={reqForm.type}
+            onChange={(event) =>
+              setReqForm({ ...reqForm, type: event.target.value })
+            }
+          >
+            <option>Functional</option>
+            <option>Non-functional</option>
+            <option>Security</option>
+            <option>Performance</option>
+          </select>
+        </label>
+
+        <label className="req-field">
+          <span className="req-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+              <line x1="4" y1="22" x2="4" y2="15" />
+            </svg>
+            Priority
+          </span>
+          <select
+            value={reqForm.priority}
+            onChange={(event) =>
+              setReqForm({ ...reqForm, priority: event.target.value })
+            }
+          >
+            <option>Low</option>
+            <option>Medium</option>
+            <option>High</option>
+          </select>
+        </label>
+
+        <label className="req-field">
+          <span className="req-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            Status
+          </span>
+          <select
+            value={reqForm.status}
+            onChange={(event) =>
+              setReqForm({ ...reqForm, status: event.target.value })
+            }
+          >
+            <option>Planned</option>
+            <option>In progress</option>
+            <option>Done</option>
+          </select>
+        </label>
+      </div>
+
+      <div className="req-row-2">
+        <label className="req-field">
+          <span className="req-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="13" y2="17" />
+            </svg>
+            Description
+          </span>
+          <textarea
+            rows="3"
+            placeholder="Describe the feature functionality, target user, and core behavior..."
+            value={reqForm.description}
+            onChange={(event) =>
+              setReqForm({ ...reqForm, description: event.target.value })
+            }
+          />
+        </label>
+
+        <label className="req-field">
+          <span className="req-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            Acceptance criteria
+          </span>
+          <textarea
+            rows="3"
+            placeholder="How do we know this feature works? (e.g., given user enters email, they receive reset link)"
+            value={reqForm.acceptanceCriteria}
+            onChange={(event) =>
+              setReqForm({ ...reqForm, acceptanceCriteria: event.target.value })
+            }
+          />
+        </label>
+      </div>
+
+      <div className="req-form-actions">
+        <button
+          type="button"
+          className="req-cancel-btn"
+          onClick={() => setShowReqForm(false)}
+        >
+          Cancel
+        </button>
+        <button type="submit" className="req-submit-btn">
+          ＋ Add requirement
+        </button>
+      </div>
+    </form>
+  )}
+
+  {requirements?.length ? (
+    <div className="req-list">
+      {requirements.map((item) => (
+        <article className="req-item" key={item.id}>
+          <div>
+            <b>{item.title}</b>
+            <small>
+              {item.type} · {item.priority} · {item.status}
+            </small>
+            {item.description && <p>{item.description}</p>}
+          </div>
+          <button
+            type="button"
+            className="text-btn"
+            onClick={() => removeRequirement(item.id)}
+          >
+            Remove
+          </button>
+        </article>
+      ))}
+    </div>
+  ) : (
+    <div className="req-empty-box">
+      <span className="req-empty-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M9 11l3 3L22 4" />
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
+      </span>
+      <div>
+        <strong>No manual requirements yet</strong>
+        <span>Add your first manual requirement to build out the feature register.</span>
+      </div>
+    </div>
+  )}
+</section>
+{activity && <section className="panel padded activity-panel"><div className="section-head"><div><small>RECENT ACTIVITY</small><h2>Project timeline</h2></div><button className="text-btn" onClick={onActivity}>Hide</button></div>{activity.length ? <div className="activity-list">{activity.map((item) => <div key={item.id}><i>•</i><span><b>{item.detail || item.action}</b><small>{date(item.created_at)}</small></span></div>)}</div> : <div className="empty">No project activity recorded yet.</div>}</section>}</>;
 }
 const MAX_SRS_GENERATIONS = 3;
 const srsLimitKey = (user) =>
@@ -1597,7 +2267,7 @@ function Project({ user, id, navigate, logout }) {
 }, [id]);
   useEffect(() => { load().catch((err) => setNote(err.message)); }, [load]);
   if (!project) return <Layout user={user} page="project" navigate={navigate} logout={logout}><div className="content"><GenerateLoader
-  label={`Opening your project... ${projectProgress}%`}
+  label={`Opening your project...`}
   detail="Loading your requirements workspace…"
   progress={projectProgress}
 /></div></Layout>;
@@ -1683,14 +2353,385 @@ function Project({ user, id, navigate, logout }) {
   const duplicateProject = async () => { setBusy("duplicate"); try { const copy = await api(`/api/projects/${id}/duplicate`, { method: "POST" }); navigate("project", copy.id); } catch (err) { setNote(err.message); } finally { setBusy(false); } };
   const archiveProject = async () => { if (!window.confirm("Archive this project? You can keep its documents without showing it in active work.")) return; setBusy("archive"); try { await api(`/api/projects/${id}/archive`, { method: "POST" }); navigate("dashboard"); } catch (err) { setNote(err.message); } finally { setBusy(false); } };
   const toggleActivity = async () => { if (activity) return setActivity(null); setBusy("activity"); try { setActivity(await api(`/api/projects/${id}/activity`)); } catch (err) { setNote(err.message); } finally { setBusy(false); } };
-  return <Layout user={user} page="project" navigate={navigate} logout={logout}><section className="content"><div className="breadcrumb"><button onClick={() => navigate("dashboard")}>Projects</button> / <b>{project.name}</b></div><div className="welcome"><div><small>ACTIVE PROJECT</small><h1>{project.name}</h1><p>{project.client_idea}</p></div><div className="actions"><button className="outline" onClick={() => generate("questions")} disabled={Boolean(busy)}>✦ Ask AI</button><div style={{ display: "inline-flex", flexDirection: "column", alignItems: "flex-start", gap: "4px" }}>
-  <button className="primary-btn" onClick={() => generate("srs")} disabled={Boolean(busy)}>
-    {busy === "srs" ? `Generating SRS... ${srsProgress}%` : "✦ Generate SRS"}
-  </button>
-  <small style={{ fontSize: "12px", opacity: 0.85 }}>
-    {srsLimitReached ? "3 / 3 generations used · Limit reached" : `${srsCount} / 3 generations used`}
-  </small>
-</div><button className="outline" onClick={() => navigate("dashboard")} disabled={Boolean(busy)}>← Back</button><button className="delete-btn" onClick={removeProject} disabled={Boolean(busy)}>{busy === "delete" ? <InlineLoader>Deleting…</InlineLoader> : "Delete project"}</button></div></div>{note && <div className="message notice">{note}</div>}{busy === "questions" && <GenerateLoader label="Creating clarification questions" detail="Finding the details that matter most…" />}{busy === "delete" && <GenerateLoader label="Deleting your project" detail="Removing the project, SRS versions, and exports safely…" progress={deleteProgress} />}<ProjectManagementPanel project={project} onEdit={openManage} onApprove={approveProject} onFavorite={favoriteProject} onDuplicate={duplicateProject} onArchive={archiveProject} onActivity={toggleActivity} activity={activity} busy={busy} /><div className="project-grid"><section className="panel padded appearance-settings-card"><div className="section-head"><div><h2>Clarification questions</h2><p>Answer these to improve the SRS.</p></div></div>{project.clarification_questions?.length ? project.clarification_questions.map((q, index) => <article className="question" key={q.id}><i>{index + 1}</i><div><b>{q.question}</b><QuestionAnswer question={q} value={answers[q.id] || ""} onChange={(answer) => setAnswers({ ...answers, [q.id]: answer })} onSave={(answer, selectedChoices) => saveAnswer(q.id, answer, selectedChoices)} busy={busy === `answer-${q.id}`} /></div></article>) : <div className="empty">No clarification questions yet. Use Ask AI to generate them.</div>}</section><section className="panel padded appearance-settings-card"><div className="section-head"><div><h2>Current SRS {latest && <small>v{latest.version}</small>}</h2><p>Simple explanation for users, clear instructions for developers, plus time and cost estimates.</p></div><button className="outline" onClick={showVersions} disabled={!latest || Boolean(busy)}>{busy === "history" ? <InlineLoader>Loading…</InlineLoader> : "History"}</button></div><textarea className="srs-editor" rows="18" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Generate or write your SRS here…" /><div className="actions"><button className="primary-btn" onClick={save} disabled={Boolean(busy)}>{busy === "save" ? <InlineLoader>Saving…</InlineLoader> : "Save version"}</button><button className="outline" onClick={() => download("pdf")} disabled={!latest || Boolean(busy)}>{busy === "export-pdf" ? <InlineLoader>Exporting…</InlineLoader> : "Export PDF"}</button><button className="outline" onClick={() => download("docx")} disabled={!latest || Boolean(busy)}>{busy === "export-docx" ? <InlineLoader>Exporting…</InlineLoader> : "Export DOCX"}</button></div>{versions.length > 0 && <div className="version-list"><b>Version history</b>{versions.map((version) => <div key={version.id}><span>Version {version.version} · {date(version.created_at)}</span><button className="text-btn" onClick={() => restore(version.version)} disabled={Boolean(busy)}>{busy === `restore-${version.version}` ? <InlineLoader>Restoring…</InlineLoader> : "Restore"}</button></div>)}</div>}{exports.length > 0 && <div className="version-list"><b>Export history</b>{exports.map((item) => <div key={item.id}><span>{item.format.toUpperCase()} · {date(item.created_at)}</span><span>Downloaded</span></div>)}</div>}</section></div></section>{showManage && <Modal title="Edit project details" onClose={() => setShowManage(false)}><form onSubmit={updateProject}><label>Project name<input required maxLength="255" value={manageForm.name || ""} onChange={(event) => setManageForm({ ...manageForm, name: event.target.value })} /></label><label>Client name<input maxLength="150" value={manageForm.client_name || ""} onChange={(event) => setManageForm({ ...manageForm, client_name: event.target.value })} /></label><label>Completion date<input type="date" value={manageForm.deadline || ""} onChange={(event) => setManageForm({ ...manageForm, deadline: event.target.value })} /></label><label>Project status<select value={manageForm.status || "draft"} onChange={(event) => setManageForm({ ...manageForm, status: event.target.value })}><option value="draft">Draft</option><option value="in_progress">In progress</option><option value="complete">Approved / complete</option></select></label><label>Project description<textarea required rows="4" value={manageForm.clientIdea || ""} onChange={(event) => setManageForm({ ...manageForm, clientIdea: event.target.value })} /></label><label>Private project notes <small>(optional)</small><textarea rows="3" value={manageForm.notes || ""} onChange={(event) => setManageForm({ ...manageForm, notes: event.target.value })} /></label><button className="primary-btn full" disabled={Boolean(busy)}>{busy === "project-update" ? "Saving project…" : "Save project changes"}</button></form></Modal>}</Layout>;
+return (
+    <Layout user={user} page="project" navigate={navigate} logout={logout}>
+      <section className="content">
+        <div className="breadcrumb">
+          <button onClick={() => navigate("dashboard")}>Projects</button> / <b>{project.name}</b>
+        </div>
+        <div className="welcome">
+          <div>
+            <small>ACTIVE PROJECT</small>
+            <h1>{project.name}</h1>
+            <p>{project.client_idea}</p>
+          </div>
+    <div className="proj-actions-v2">
+            <button
+              className="proj-btn-ask"
+              type="button"
+              onClick={() => generate("questions")}
+              disabled={Boolean(busy)}
+            >
+              <span aria-hidden="true">✦</span> Ask AI
+            </button>
+
+            <div className="proj-gen-wrap">
+              <button
+                className="proj-btn-gen"
+                type="button"
+                onClick={() => generate("srs")}
+                disabled={Boolean(busy)}
+              >
+                {busy === "srs" ? `Generating SRS... ${srsProgress}%` : "✦ Generate SRS"}
+              </button>
+              <span className={`proj-limit-pill ${srsLimitReached ? "reached" : ""}`}>
+                {srsLimitReached ? "3 / 3 used · Limit reached" : `${srsCount} / 3 used`}
+              </span>
+            </div>
+
+            <button
+              className="proj-btn-back"
+              type="button"
+              onClick={() => navigate("dashboard")}
+              disabled={Boolean(busy)}
+            >
+              ← Back
+            </button>
+
+            <button
+              className="proj-btn-delete"
+              type="button"
+              onClick={removeProject}
+              disabled={Boolean(busy)}
+            >
+              {busy === "delete" ? (
+                <InlineLoader>Deleting…</InlineLoader>
+              ) : (
+                <>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                    <path d="M10 11v6M14 11v6" />
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                  </svg>
+                  Delete project
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+        {note && <div className="message notice">{note}</div>}
+        {busy === "questions" && (
+          <GenerateLoader
+            label="Creating clarification questions"
+            detail="Finding the details that matter most…"
+          />
+        )}
+        {busy === "delete" && (
+          <GenerateLoader
+            label="Deleting your project"
+            detail="Removing the project, SRS versions, and exports safely…"
+            progress={deleteProgress}
+          />
+        )}
+          <div className="project-grid srs-workspace-v2">
+          {/* LEFT CARD: Clarification questions */}
+          <section className="panel padded appearance-settings-card sw-card">
+            <div className="sw-card-head">
+              <div className="sw-head-left">
+                <span className="sw-head-icon" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                </span>
+                <div>
+                  <small className="sw-eyebrow">AI DISCOVERY</small>
+                  <h2 className="sw-title">Clarification questions</h2>
+                </div>
+              </div>
+              <span className="sw-count-pill">
+                {project.clarification_questions?.length || 0} Questions
+              </span>
+            </div>
+            <p className="sw-subtitle">
+              Answer these questions to help AI generate tailored requirements.
+            </p>
+
+            {project.clarification_questions?.length ? (
+              <div className="sw-q-list">
+                {project.clarification_questions.map((q, index) => (
+                  <article className="sw-q-card" key={q.id}>
+                    <i className="sw-q-num">{index + 1}</i>
+                    <div className="sw-q-body">
+                      <b className="sw-q-text">{q.question}</b>
+                      <QuestionAnswer
+                        question={q}
+                        value={answers[q.id] || ""}
+                        onChange={(answer) => setAnswers({ ...answers, [q.id]: answer })}
+                        onSave={(answer, selectedChoices) => saveAnswer(q.id, answer, selectedChoices)}
+                        busy={busy === `answer-${q.id}`}
+                      />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <div className="empty">No clarification questions yet. Use Ask AI to generate them.</div>
+            )}
+          </section>
+
+          {/* RIGHT CARD: Current SRS */}
+          <section className="panel padded appearance-settings-card sw-card">
+            <div className="sw-card-head">
+              <div className="sw-head-left">
+                <span className="sw-head-icon" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="8" y1="13" x2="16" y2="13" />
+                    <line x1="8" y1="17" x2="13" y2="17" />
+                  </svg>
+                </span>
+                <div>
+                  <small className="sw-eyebrow">DOCUMENT WORKSPACE</small>
+                  <h2 className="sw-title">
+                    Current SRS {latest && <span className="sw-version-pill">v{latest.version}</span>}
+                  </h2>
+                </div>
+              </div>
+              <button
+                className="sw-history-btn"
+                type="button"
+                onClick={showVersions}
+                disabled={!latest || Boolean(busy)}
+              >
+                {busy === "history" ? <InlineLoader>Loading…</InlineLoader> : "History"}
+              </button>
+            </div>
+            <p className="sw-subtitle">
+              Simple explanation for users, clear instructions for developers, plus time and cost estimates.
+            </p>
+
+            <div className="sw-editor-shell">
+              <div className="sw-editor-toolbar">
+                <span className="sw-editor-label">{"</>"} Markdown Editor</span>
+                <div className="sw-editor-hint">
+                  <span>B</span>
+                  <i>I</i>
+                  <span>H1</span>
+                  <span>H2</span>
+                </div>
+              </div>
+              <textarea
+                className="srs-editor sw-editor-textarea"
+                rows="16"
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder="Generate or write your SRS here…"
+              />
+            </div>
+
+            <div className="sw-actions">
+              <button className="sw-save-btn" onClick={save} disabled={Boolean(busy)}>
+                {busy === "save" ? <InlineLoader>Saving…</InlineLoader> : "Save version"}
+              </button>
+              <button
+                className="sw-export-btn"
+                onClick={() => download("pdf")}
+                disabled={!latest || Boolean(busy)}
+              >
+                {busy === "export-pdf" ? <InlineLoader>Exporting…</InlineLoader> : "Export PDF"}
+              </button>
+              <button
+                className="sw-export-btn"
+                onClick={() => download("docx")}
+                disabled={!latest || Boolean(busy)}
+              >
+                {busy === "export-docx" ? <InlineLoader>Exporting…</InlineLoader> : "Export DOCX"}
+              </button>
+            </div>
+
+            {versions.length > 0 && (
+              <div className="version-list">
+                <b>Version history</b>
+                {versions.map((version) => (
+                  <div key={version.id}>
+                    <span>
+                      Version {version.version} · {date(version.created_at)}
+                    </span>
+                    <button
+                      className="text-btn"
+                      onClick={() => restore(version.version)}
+                      disabled={Boolean(busy)}
+                    >
+                      {busy === `restore-${version.version}` ? <InlineLoader>Restoring…</InlineLoader> : "Restore"}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {exports.length > 0 && (
+              <div className="version-list">
+                <b>Export history</b>
+                {exports.map((item) => (
+                  <div key={item.id}>
+                    <span>
+                      {item.format.toUpperCase()} · {date(item.created_at)}
+                    </span>
+                    <span>Downloaded</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+
+        <ProjectManagementPanel
+          project={project}
+          onEdit={openManage}
+          onApprove={approveProject}
+          onFavorite={favoriteProject}
+          onDuplicate={duplicateProject}
+          onArchive={archiveProject}
+          onActivity={toggleActivity}
+          activity={activity}
+          busy={busy}
+        />
+
+            </section>
+     {showManage && (
+        <Modal
+          title=""
+          onClose={() => {
+            if (busy !== "project-update") setShowManage(false);
+          }}
+        >
+          <div className="cp-modal-header">
+            <div className="cp-modal-header-left">
+              <div className="cp-modal-icon" aria-hidden="true">
+                ✦
+              </div>
+              <div>
+                <h2 className="cp-modal-title">Edit project details</h2>
+                <p className="cp-modal-subtitle">
+                  Update your project information, timeline, and status.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <form className="cp-form" onSubmit={updateProject}>
+            <label className="cp-field">
+              <span className="cp-label">Project name</span>
+              <div className="cp-input-wrap">
+                <span className="cp-input-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+                  </svg>
+                </span>
+                <input
+                  required
+                  maxLength="255"
+                  value={manageForm.name || ""}
+                  onChange={(event) =>
+                    setManageForm({ ...manageForm, name: event.target.value })
+                  }
+                />
+              </div>
+            </label>
+
+            <label className="cp-field">
+              <span className="cp-label">
+                Client name <small>(Optional)</small>
+              </span>
+              <div className="cp-input-wrap">
+                <span className="cp-input-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="2" y="7" width="20" height="14" rx="2" />
+                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+                  </svg>
+                </span>
+                <input
+                  maxLength="150"
+                  placeholder="e.g., Acme Corp or internal team"
+                  value={manageForm.client_name || ""}
+                  onChange={(event) =>
+                    setManageForm({ ...manageForm, client_name: event.target.value })
+                  }
+                />
+              </div>
+            </label>
+
+            <div className="cp-row-2">
+              <label className="cp-field">
+                <span className="cp-label">Completion date</span>
+                <div className="cp-input-wrap">
+                  <input
+                    type="date"
+                    value={manageForm.deadline || ""}
+                    onChange={(event) =>
+                      setManageForm({ ...manageForm, deadline: event.target.value })
+                    }
+                  />
+                </div>
+              </label>
+
+              <label className="cp-field">
+                <span className="cp-label">Project status</span>
+                <div className="cp-input-wrap">
+                  <select
+                    value={manageForm.status || "draft"}
+                    onChange={(event) =>
+                      setManageForm({ ...manageForm, status: event.target.value })
+                    }
+                  >
+                    <option value="draft">Draft</option>
+                    <option value="in_progress">In progress</option>
+                    <option value="complete">Approved / complete</option>
+                  </select>
+                </div>
+              </label>
+            </div>
+
+            <label className="cp-field">
+              <span className="cp-label">Project description</span>
+              <textarea
+                required
+                rows="3"
+                value={manageForm.clientIdea || ""}
+                onChange={(event) =>
+                  setManageForm({ ...manageForm, clientIdea: event.target.value })
+                }
+              />
+            </label>
+
+            <label className="cp-field">
+              <span className="cp-label">
+                Private project notes <small>(Optional)</small>
+              </span>
+              <textarea
+                rows="2"
+                placeholder="Internal notes visible only to you..."
+                value={manageForm.notes || ""}
+                onChange={(event) =>
+                  setManageForm({ ...manageForm, notes: event.target.value })
+                }
+              />
+            </label>
+
+            <button
+              className="cp-submit-btn"
+              type="submit"
+              disabled={Boolean(busy)}
+            >
+              {busy === "project-update" ? "Saving project…" : "Save project changes"}
+            </button>
+          </form>
+        </Modal>
+      )}    
+      </Layout>
+  );
 }
 
 function Templates({ user, navigate, logout }) {
