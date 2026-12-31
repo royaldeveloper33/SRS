@@ -1347,6 +1347,32 @@ app.delete("/api/notifications/:id", handle(async (request, response) => {
   });
 }));
 app.get("/api/me", handle(async (request, response) => response.json(publicUser(await prisma.users.findUniqueOrThrow({ where: { id: request.user.id } })))));
+app.post("/api/auth/switch-account", handle(async (request, response) => {
+  const targetToken = typeof request.body.token === "string" ? request.body.token : "";
+  let payload;
+
+  try {
+    payload = verifyToken(targetToken);
+  } catch {
+    return response.status(401).json({ error: "Invalid account session" });
+  }
+
+  const targetUserId = Number(payload.sub);
+  const targetUser = targetUserId
+    ? await prisma.users.findUnique({ where: { id: targetUserId } })
+    : null;
+
+  if (
+    !targetUser ||
+    targetUser.email !== payload.email ||
+    !targetUser.is_active ||
+    !targetUser.email_verified
+  ) {
+    return response.status(401).json({ error: "Account is unavailable" });
+  }
+
+  return response.json(authResponse(targetUser));
+}));
 app.get("/api/dashboard/stats", handle(async (request, response) => {
   const [statuses, exported] = await Promise.all([
     prisma.projects.groupBy({ by: ["status"], where: { user_id: request.user.id }, _count: { _all: true } }),
@@ -1586,6 +1612,24 @@ return response.json({
 });
 }));
 app.post("/api/projects/:projectId/archive", handle(async (request, response) => { const projectId = parseId(request.params.projectId); if (!projectId || !(await ownedProject(request.user.id, projectId))) return response.status(404).json({ error: "Project not found" }); const project = await prisma.projects.update({ where: { id: projectId }, data: { status: "archived", updated_at: new Date() }, select: projectSelect }); await projectActivity(projectId, "archived", "Project archived"); response.json(project); }));
+app.post("/api/projects/:projectId/restore", handle(async (request, response) => {
+  const projectId = parseId(request.params.projectId);
+  const archivedProject = projectId && await prisma.projects.findFirst({
+    where: { id: projectId, user_id: request.user.id, status: "archived" },
+    select: { id: true }
+  });
+
+  if (!archivedProject) return response.status(404).json({ error: "Archived project not found" });
+
+  const project = await prisma.projects.update({
+    where: { id: projectId },
+    data: { status: "draft", updated_at: new Date() },
+    select: projectSelect
+  });
+
+  await projectActivity(projectId, "restored", "Project restored from archive");
+  response.json(project);
+}));
 app.post("/api/projects/:projectId/favorite", handle(async (request, response) => { const projectId = parseId(request.params.projectId); if (!projectId || !(await ownedProject(request.user.id, projectId))) return response.status(404).json({ error: "Project not found" }); const current = await prisma.projects.findUniqueOrThrow({ where: { id: projectId }, select: { is_favorite: true } }); const project = await prisma.projects.update({ where: { id: projectId }, data: { is_favorite: !current.is_favorite, updated_at: new Date() }, select: projectSelect }); await projectActivity(projectId, project.is_favorite ? "favorited" : "unfavorited", project.is_favorite ? "Project pinned as favorite" : "Project removed from favorites"); response.json(project); }));
 app.get("/api/projects/:projectId/activity", handle(async (request, response) => { const projectId = parseId(request.params.projectId); if (!projectId || !(await ownedProject(request.user.id, projectId))) return response.status(404).json({ error: "Project not found" }); response.json(await prisma.project_activities.findMany({ where: { project_id: projectId }, orderBy: { created_at: "desc" }, take: 15 })); }));
 app.post("/api/projects/:projectId/duplicate", handle(async (request, response) => {
