@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import "./App.css";
 import "./theme.css";
@@ -840,11 +840,26 @@ const PAGE_HEADERS = {
   },
 };
 function Layout({ page, navigate, user, logout, theme, changeTheme, children }) {
+
   const [topbarUnreadCount, setTopbarUnreadCount] = useState(0);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [currentTheme, setCurrentTheme] = useState(
     () => localStorage.getItem("srs-theme") || theme || "light"
   );
+
+const [searchQuery, setSearchQuery] = useState("");
+  const searchInputRef = useRef(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   useEffect(() => {
     const applyDomTheme = (nextTheme) => {
@@ -951,9 +966,38 @@ function Layout({ page, navigate, user, logout, theme, changeTheme, children }) 
               </span>
             </div>
           </div>
-
-          {/* Right: Notification Bell & Profile Dropdown */}
+{/* Right: Search Bar, Notification Bell & Avatar-Only Profile Dropdown */}
           <div className="topbar-actions">
+            <div className="topbar-search">
+              <svg
+                className="topbar-search-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                ref={searchInputRef}
+                type="text"
+                className="topbar-search-input"
+                placeholder="Search..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && searchQuery.trim()) {
+                    navigate("projects");
+                  }
+                }}
+              />
+              <kbd className="topbar-search-kbd">Ctrl K</kbd>
+            </div>
+
             <button
               type="button"
               className="notification-bell"
@@ -971,7 +1015,7 @@ function Layout({ page, navigate, user, logout, theme, changeTheme, children }) 
             </button>
 
             <details className="topbar-profile">
-              <summary aria-label={`Profile: ${user.name}`}>
+              <summary className="topbar-avatar-only" aria-label={`Profile: ${user.name}`}>
                 <span
                   className="topbar-avatar"
                   style={{ backgroundImage: profileGradient(user.id ?? user.email ?? user.name) }}
@@ -980,47 +1024,106 @@ function Layout({ page, navigate, user, logout, theme, changeTheme, children }) 
                     ? <img src={user.profile_image || user.profilePhoto} alt="" />
                     : user.name?.trim().charAt(0).toUpperCase() || "U"}
                 </span>
-
-                <span className="topbar-profile-name">{user.name}</span>
               </summary>
 
-              <div className="topbar-profile-menu">
-                <span>{user.email}</span>
-
-                <div className="dropdown-theme-section" onClick={(e) => e.stopPropagation()}>
-                  <span className="dropdown-theme-label">Theme</span>
-                  <div className="dropdown-theme-switch" role="group" aria-label="Theme switcher">
-                    <button
-                      type="button"
-                      className={`dropdown-theme-btn ${currentTheme === "light" ? "active" : ""}`}
-                      onClick={() => handleTopbarThemeChange("light")}
-                    >
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <circle cx="12" cy="12" r="4" />
-                        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
-                      </svg>
-                      <span>Light Mode</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className={`dropdown-theme-btn ${currentTheme === "dark" ? "active" : ""}`}
-                      onClick={() => handleTopbarThemeChange("dark")}
-                    >
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                      </svg>
-                      <span>Dark Mode</span>
-                    </button>
+              <div className="topbar-profile-menu profile-dropdown-card">
+                <div className="profile-dropdown-header">
+                  <span
+                    className="profile-dropdown-avatar"
+                    style={{ backgroundImage: profileGradient(user.id ?? user.email ?? user.name) }}
+                  >
+                    {user.profile_image || user.profilePhoto
+                      ? <img src={user.profile_image || user.profilePhoto} alt="" />
+                      : user.name?.trim().charAt(0).toUpperCase() || "U"}
+                  </span>
+                  <div className="profile-dropdown-info">
+                    <b>{user.name}</b>
+                    <span>{user.email}</span>
                   </div>
                 </div>
 
-                <button type="button" onClick={() => navigate("settings")}>Settings</button>
-                <button type="button" onClick={logout}>Sign out</button>
+                <div className="profile-dropdown-divider" />
+
+                <button
+                  type="button"
+                  className="profile-dropdown-theme-row"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleTopbarThemeChange(currentTheme === "dark" ? "light" : "dark");
+                  }}
+                >
+                  <span className="profile-theme-label">
+                    <svg
+                      width="17"
+                      height="17"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                    Dark Mode
+                  </span>
+
+                  <span
+                    className={`profile-toggle-switch ${currentTheme === "dark" ? "is-on" : ""}`}
+                    aria-hidden="true"
+                  >
+                    <span className="profile-toggle-thumb" />
+                  </span>
+                </button>
+
+                <div className="profile-dropdown-divider" />
+
+                <button
+                  type="button"
+                  className="profile-dropdown-item"
+                  onClick={() => navigate("settings")}
+                >
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+                  </svg>
+                  Settings
+                </button>
+
+                <button
+                  type="button"
+                  className="profile-dropdown-item is-danger"
+                  onClick={logout}
+                >
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  Sign out
+                </button>
               </div>
             </details>
           </div>
-        </header>
+          </header>
 
         {page === "dashboard" && (
           <div className="overview-shell">
@@ -1041,9 +1144,10 @@ function Layout({ page, navigate, user, logout, theme, changeTheme, children }) 
     </div>
   );
 }
-function Dashboard({ user, navigate, openProject, logout, page }) {const [loading, setLoading] = useState(true);
+function Dashboard({ user, navigate, openProject, logout, page }){
+const [loading, setLoading] = useState(true);
 const [projectProgress, setProjectProgress] = useState(0);
-  const [projects, setProjects] = useState([]); const [stats, setStats] = useState({ total: 0, draft: 0, completed: 0, exported: 0 }); const [search, setSearch] = useState(""); const [status, setStatus] = useState(""); const [sort, setSort] = useState("updated"); const [form, setForm] = useState({ name: "", clientIdea: "", client_name: "", deadline: "", notes: "", color: "#1aa67a", icon: "▤", projectType: "Web application", audience: "Business users", priority: "Fast MVP" }); const [showCreate, setShowCreate] = useState(false); const [error, setError] = useState("");  
+const [projects, setProjects] = useState([]); const [stats, setStats] = useState({ total: 0, draft: 0, completed: 0, exported: 0 }); const [search, setSearch] = useState(""); const [status, setStatus] = useState(""); const [sort, setSort] = useState("updated"); const [form, setForm] = useState({ name: "", clientIdea: "", client_name: "", deadline: "", notes: "", color: "#1aa67a", icon: "▤", projectType: "Web application", audience: "Business users", priority: "Fast MVP" }); const [showCreate, setShowCreate] = useState(false); const [error, setError] = useState("");
 const load = useCallback(async () => {
   setLoading(true);
   setProjectProgress(10);
@@ -1090,17 +1194,30 @@ const load = useCallback(async () => {
 function DashboardV2({ page, user, navigate, logout, openProject }) {
   const welcomeKey = `srs-welcome-complete-${user.id || user.email}`;
   const [showLoginBanner, setShowLoginBanner] = useState(true);
+  
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setShowLoginBanner(false);
     }, 4500);
-
     return () => clearTimeout(timer);
   }, []);
 
   const [projects, setProjects] = useState([]);
   const [showCreate, setShowCreate] = useState(false);
+  const [quickIdea, setQuickIdea] = useState("");
+  const [isReady, setIsReady] = useState(false);
+
+useEffect(() => {
+  if (projects.length > 0) {
+    setIsReady(true);
+    return;
+  }
+  const timer = setTimeout(() => setIsReady(true), 2000);
+  return () => clearTimeout(timer);
+}, [projects]);
+  const latestProject = projects[0] || null;
+  const activeProject = latestProject;
   const [error, setError] = useState("");
   const [showWelcome, setShowWelcome] = useState(true);
   const [form, setForm] = useState({ name: "", clientIdea: "", client_name: "", deadline: "", projectType: "Web application" });
@@ -1195,80 +1312,438 @@ const changeTheme = (nextTheme) => {
 
   window.dispatchEvent(new CustomEvent("srs-theme-changed", { detail: normalized }));
 };
+const [isDriveConnected, setIsDriveConnected] = useState(
+  Boolean(user?.google_connected)
+);
 
+useEffect(() => {
+  api("/api/me")
+    .then((result) => {
+      setIsDriveConnected(Boolean(result?.google_connected));
+    })
+    .catch(() => {});
+}, []);
+const handleQuickStart = () => {
+  if (quickIdea.trim()) {
+    setForm((prev) => ({ ...prev, clientIdea: quickIdea.trim() }));
+  }
+  setShowCreate(true);
+};
   return (
-  <Layout page={page} navigate={navigate} user={user} logout={logout} theme={theme} changeTheme={changeTheme}>
+ <Layout page={page} navigate={navigate} user={user} logout={logout} theme={theme} changeTheme={changeTheme}>
       <section className="content dashboard-content">
-        <div className="welcome dashboard-hero">
-          <div>
-          <small>{page === "projects" ? "WORKSPACE" : "YOUR WORKSPACE"}</small>
-          <h1>{page === "projects" ? "Projects" : `Welcome back, ${user?.name?.split(" ")[0] || "Sabeel"}.`}</h1>
-          <p>{page === "projects" ? "Create, organize, and manage your SRS documents and team workspaces." : "Track your active projects, key metrics, and upcoming deadlines at a glance."}</p>
+        {page === "projects" ? (
+          <div className="welcome dashboard-hero">
+            <div>
+              <small>WORKSPACE</small>
+              <h1>Projects</h1>
+              <p>Create, organize, and manage your SRS documents and team workspaces.</p>
+            </div>
+            <button className="primary-btn hero-cta" onClick={() => setShowCreate(true)}>＋ New project</button>
           </div>
-          <button className="primary-btn hero-cta" onClick={() => setShowCreate(true)}>＋ New project</button>
-        </div>
+        ) : (
+          <header className="ws-hero-card">
+            <div className="ws-hero-left">
+              <span className="ws-hero-pill">YOUR WORKSPACE</span>
+              <h1>
+                Welcome back, {user?.name?.split(" ")[0] || "Sabeel"}.{" "}
+                <span className="ws-hero-sparkle" aria-hidden="true">✧</span>
+              </h1>
+              <p>Track your active projects, key metrics, and upcoming deadlines at a glance.</p>
+            </div>
+
+            <div className="ws-hero-right">
+              <span className="ws-status-pill">
+                <span className="ws-status-dot" aria-hidden="true" />
+                Active Workspace · {projects.length} {projects.length === 1 ? "Project" : "Projects"}
+              </span>
+              <small className="ws-last-updated">Last updated: Today</small>
+            </div>
+          </header>
+        )}
 
         {error && <div className="message error">{error}</div>}
+            {page === "dashboard" && isReady && (
+    <>
+    <section className="dash-compact-stats-row" aria-label="Dashboard stats">
+  {/* Box 1: AI Quick-Start */}
+  <article className="dash-stat-box" onClick={() => setShowCreate(true)}>
+    <div className="dash-stat-icon-wrapper">
+      <span className="dash-stat-icon">✦</span>
+    </div>
+    <div className="dash-stat-content">
+      <small>AI QUICK-START</small>
+      <div className="dash-stat-main">
+        <strong>Generate SRS</strong>
+        <span className="dash-stat-arrow">→</span>
+      </div>
+      <span className="dash-stat-badge">Prompt</span>
+    </div>
+  </article>
 
-        <section className="dashboard-card-grid" aria-label="Project summary">
-          <article className="dashboard-card">
-            <span className="dashboard-card-icon">▤</span>
-            <div>
-              <small>TOTAL PROJECTS</small>
-              <strong>{projects.length}</strong>
-              <p>All projects in your workspace</p>
-            </div>
-          </article>
-          <article className="dashboard-card">
-            <span className="dashboard-card-icon active">↗</span>
-            <div>
-              <small>ACTIVE WORK</small>
-              <strong>{activeProjects}</strong>
-              <p>Projects currently in progress</p>
-            </div>
-          </article>
-          <article className="dashboard-card">
-            <span className="dashboard-card-icon approved">✓</span>
-            <div>
-              <small>APPROVED</small>
-              <strong>{approvedProjects}</strong>
-              <p>Projects ready to deliver</p>
-            </div>
-          </article>
-          <article className={`dashboard-card ${urgentProjects ? "alert" : ""}`}>
-            <span className="dashboard-card-icon deadline">◷</span>
-            <div>
-              <small>DEADLINE ALERTS</small>
-              <strong>{urgentProjects}</strong>
-              <p>{urgentProjects ? "Due soon or overdue" : "Nothing urgent right now"}</p>
-            </div>
-          </article>
-        </section>
+  {/* Box 2: SRS Readiness */}
+  <article className="dash-stat-box" onClick={() => setPage("projects")}>
+    <div className="dash-stat-icon-wrapper">
+      <span className="dash-stat-icon">🎯</span>
+    </div>
+    <div className="dash-stat-content">
+      <small>SRS READINESS</small>
+      <div className="dash-stat-main">
+        <strong>60% Ready</strong>
+      </div>
+      <div className="dash-mini-progress">
+  <div className="dash-mini-progress-fill" style={{ width: "60%" }} />
+</div>
+      <span className="dash-stat-sub">42 rules drafted</span>
+    </div>
+  </article>
 
-{page === "dashboard" && showWelcome && (
-    <section className="welcome-launchpad" aria-label="Getting started">
-            <div className="launchpad-grid">
-              <div className="launchpad-copy">
-                <div className="launchpad-title-row">
-                  <span className="launchpad-orb">✦</span>
-                  <small>WELCOME TO SRS AI</small>
-                </div>
-                <h2>Turn your next big idea into a build-ready plan.</h2>
-                <p>Create a project, complete the guided discovery questions, and get a professional SRS ready for your client and development team.</p>
-                <div className="launchpad-buttons">
-                  <button className="primary-btn" onClick={() => setShowCreate(true)}>Create your first project <span>→</span></button>
-                  <button className="welcome-dismiss" type="button" onClick={finishWelcome}>I’ll explore first</button>
-                </div>
+  {/* Box 3: Discovery Questions */}
+  <article className="dash-stat-box" onClick={() => setPage("projects")}>
+    <div className="dash-stat-icon-wrapper">
+      <span className="dash-stat-icon">💬</span>
+    </div>
+    <div className="dash-stat-content">
+      <small>DISCOVERY QUESTIONS</small>
+      <div className="dash-stat-main">
+        <strong>4 Pending</strong>
+      </div>
+      <span className="dash-stat-badge warning">Action required</span>
+    </div>
+  </article>
+
+  {/* Box 4: Export & Sync */}
+  <article className="dash-stat-box" onClick={() => setPage("settings")}>
+    <div className="dash-stat-icon-wrapper">
+      <span className="dash-stat-icon">☁</span>
+    </div>
+    <div className="dash-stat-content">
+      <small>EXPORT & SYNC</small>
+      <div className="dash-stat-main">
+        <strong>Drive Sync</strong>
+      </div>
+      <span className="dash-stat-badge success">Auto-saved</span>
+    </div>
+  </article>
+</section>
+
+    <section className="qs-spotlight-card">
+  {/* Left: AI Quick-Start */}
+  <div className="qs-pane">
+    <span className="qs-eyebrow">✦ AI QUICK-START</span>
+    <h2>What are you building today?</h2>
+    <p className="qs-desc">
+      Enter your software idea to instantly kickstart a structured SRS document with AI.
+    </p>
+
+    <div className="qs-input-row">
+      <div className="qs-input-wrap">
+        <span className="qs-input-icon" aria-hidden="true">✎</span>
+        <input
+          type="text"
+          className="qs-input"
+          placeholder="e.g., A food delivery app with driver tracking and real-time orders..."
+          value={quickIdea}
+          onChange={(e) => setQuickIdea(e.target.value)}
+        />
+      </div>
+      <button
+        type="button"
+        className="qs-primary-btn"
+        onClick={handleQuickStart}
+      >
+        Generate SRS →
+      </button>
+    </div>
+
+    <div className="qs-templates">
+      <span className="qs-templates-label">Or start with a template:</span>
+      <div className="qs-chip-row">
+        <button
+          type="button"
+          className="qs-chip"
+          onClick={() => setQuickIdea("E-Commerce App with cart, checkout, and order tracking")}
+        >
+          <span aria-hidden="true">🛒</span> E-Commerce App
+        </button>
+        <button
+          type="button"
+          className="qs-chip"
+          onClick={() => setQuickIdea("SaaS CRM with pipelines, contacts, and analytics")}
+        >
+          <span aria-hidden="true">⚙</span> SaaS CRM
+        </button>
+        <button
+          type="button"
+          className="qs-chip"
+          onClick={() => setQuickIdea("Patient Booking system with doctor schedules and reminders")}
+        >
+          <span aria-hidden="true">📅</span> Patient Booking
+        </button>
+      </div>
+    </div>
+  </div>
+
+ {/* Right: Active Project Spotlight */}
+  <div className="sp-pane">
+    <div className="sp-header-row">
+      <span className="qs-eyebrow">⚡ RESUME WORKSPACE</span>
+      <button
+        type="button"
+        className="sp-view-all"
+        onClick={() => navigate("projects")}
+      >
+        View all projects →
+      </button>
+    </div>
+
+    <h2>Active Project Spotlight</h2>
+
+    <div className="sp-inner-box">
+      <div className="sp-project-top">
+        <div className="sp-project-identity">
+          <div className="sp-monogram">
+            {(activeProject?.name || "Flipkart").charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <small className="sp-type-label">SOFTWARE PROJECT</small>
+            <strong className="sp-project-name">
+              {activeProject?.name || "Flipkart"}
+            </strong>
+          </div>
+        </div>
+        <span className="sp-status-pill">
+          <span className="sp-status-dot" aria-hidden="true" />
+          {activeProject?.status || "Draft"}
+        </span>
+      </div>
+
+      <div className="sp-progress-head">
+        <span>SRS Readiness</span>
+        <strong>{activeProject?.readiness ?? 60}%</strong>
+      </div>
+      <div className="sp-progress-track">
+        <div
+          className="sp-progress-fill"
+          style={{ width: `${activeProject?.readiness ?? 60}%` }}
+        />
+      </div>
+
+      {/* 2-column mini stat boxes */}
+      <div className="sp-mini-stats">
+        <div className="sp-mini-stat neutral">
+          <strong>{activeProject?.rulesDrafted ?? 42}</strong>
+          <span>requirements</span>
+          <small>drafted</small>
+        </div>
+        <div className="sp-mini-stat warning">
+          <strong>{activeProject?.pendingQuestions ?? 4}</strong>
+          <span>pending questions</span>
+          <small>discovery questions</small>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        className="qs-primary-btn sp-resume-btn"
+        onClick={() => navigate("project", activeProject?.id)}
+      >
+        Resume Editing →
+      </button>
+    </div>
+  </div>
+
+</section>
+  </>
+)}
+        {page === "dashboard" && (
+          <section className="dash-bottom-grid" aria-label="Workspace overview">
+            {/* LEFT: Recent projects */}
+            <div className="panel dash-card-box">
+              <div className="dash-card-head">
+                <h3>Recent projects</h3>
+                <button
+                  type="button"
+                  className="text-btn"
+                  onClick={() => navigate("projects")}
+                >
+                  View all →
+                </button>
               </div>
-              <div className="launchpad-steps">
-                <div className="launchpad-progress"><span>Getting started</span><b>3 simple steps</b></div>
-                <article><i>01</i><span><b>Capture the project</b><small>Add the client, completion date, and your software idea.</small></span><em>→</em></article>
-                <article><i>02</i><span><b>Answer with confidence</b><small>Use guided choices to clarify the project scope.</small></span><em>→</em></article>
-                <article><i>03</i><span><b>Deliver the SRS</b><small>Generate, review, and export a polished document.</small></span></article>
+
+              {projects.length > 0 ? (
+                <div className="dash-project-list">
+                  {projects.slice(0, 3).map((project) => (
+                    <article key={project.id} className="dash-project-item">
+                      <div className="dash-project-left">
+                        <i
+                          className="dash-project-avatar"
+                          style={{
+                            backgroundColor:
+                              project.color || projectIconColor(project.id),
+                          }}
+                        >
+                          {project.icon ||
+                            project.name?.trim().charAt(0).toUpperCase() ||
+                            "P"}
+                        </i>
+                        <div className="dash-project-meta">
+                          <b>{project.name}</b>
+                          <small>
+                            Client: {project.client_name || "Not added"}
+                          </small>
+                          <div className="dash-project-tags">
+                            <span className="dash-status-pill">
+                              {project.status?.replace("_", " ") || "draft"}
+                            </span>
+                            <small className="dash-updated-text">
+                              Updated {date(project.updated_at)}
+                            </small>
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="dash-open-btn"
+                        onClick={() => openProject(project.id)}
+                      >
+                        Open workspace →
+                      </button>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className="empty compact-empty">
+                  <b>No projects yet</b>
+                  <span>Create your first project to get started.</span>
+                </div>
+              )}
+
+              <button
+                type="button"
+                className="dash-add-project-card"
+                onClick={() => setShowCreate(true)}
+              >
+                <span className="dash-add-plus">＋</span>
+                <span>
+                  <b>Add another project</b>
+                  <small>Turn another client idea into an SRS</small>
+                </span>
+              </button>
+            </div>
+
+            {/* RIGHT: Upcoming deadlines + Recent activity */}
+            <div className="dash-side-stack">
+              <div className="panel dash-card-box">
+                <div className="dash-card-head">
+                  <h3>Upcoming deadlines</h3>
+                </div>
+
+                {upcomingDeadlines.length > 0 ? (
+                  <div className="dash-deadline-list">
+                    {upcomingDeadlines.slice(0, 3).map((project) => (
+                      <button
+                        key={project.id}
+                        type="button"
+                        className="dash-deadline-row"
+                        onClick={() => openProject(project.id)}
+                      >
+                        <div>
+                          <b>{project.name}</b>
+                          <small className="dash-deadline-date">
+                            Due{" "}
+                            {new Date(project.deadline).toLocaleDateString(
+                              undefined,
+                              { month: "short", day: "numeric", year: "numeric" }
+                            )}
+                          </small>
+                        </div>
+                        <span className="dash-days-pill">
+                          {dueText(project.deadline)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="dash-empty-text">
+                    No upcoming deadlines yet. Add a target date to a project.
+                  </p>
+                )}
+              </div>
+
+              <div className="panel dash-card-box">
+                <div className="dash-card-head">
+                  <h3>Recent activity</h3>
+                </div>
+
+                {projects.length > 0 ? (
+                  <div className="dash-activity-list">
+                    {projects.slice(0, 4).map((project) => (
+                      <div key={project.id} className="dash-activity-row">
+                        <span className="dash-activity-dot">✓</span>
+                        <span className="dash-activity-text">
+                          Updated <b>{project.name}</b>
+                        </span>
+                        <small>{date(project.updated_at)}</small>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="dash-empty-text">
+                    Your recent workspace activity will appear here.
+                  </p>
+                )}
               </div>
             </div>
           </section>
         )}
+       {page === "projects" && (
+  <section className="dashboard-card-grid unified-stats-bar" aria-label="Project summary">
+    <article className="dashboard-card">
+      <span className="dashboard-card-icon total" aria-hidden="true">▤</span>
+      <div className="dashboard-card-body">
+        <small>TOTAL PROJECTS</small>
+        <strong>{projects.length}</strong>
+        <p>All projects in your workspace</p>
+        <span className="stat-pill total">Active workspace</span>
+      </div>
+    </article>
+
+    <article className="dashboard-card">
+      <span className="dashboard-card-icon active" aria-hidden="true">↗</span>
+      <div className="dashboard-card-body">
+        <small>ACTIVE WORK</small>
+        <strong>{activeProjects}</strong>
+        <p>Projects currently in progress</p>
+        <span className="stat-pill active">
+          {activeProjects} in progress
+        </span>
+      </div>
+    </article>
+
+    <article className="dashboard-card">
+      <span className="dashboard-card-icon approved" aria-hidden="true">✓</span>
+      <div className="dashboard-card-body">
+        <small>APPROVED</small>
+        <strong>{approvedProjects}</strong>
+        <p>Projects ready to deliver</p>
+        <span className="stat-pill approved">Ready</span>
+      </div>
+    </article>
+
+    <article className={`dashboard-card ${urgentProjects ? "alert" : ""}`}>
+      <span className="dashboard-card-icon deadline" aria-hidden="true">◷</span>
+      <div className="dashboard-card-body">
+        <small>DEADLINE ALERTS</small>
+        <strong>{urgentProjects}</strong>
+        <p>{urgentProjects ? "Due soon or overdue" : "Nothing urgent right now"}</p>
+        <span className={`stat-pill deadline ${urgentProjects ? "alert" : ""}`}>
+          {urgentProjects ? "Action needed" : "All clear"}
+        </span>
+      </div>
+    </article>
+  </section>
+)}
         {page !== "dashboard" && <>
               <section className="project-overview-tools panel">
         <div className="section-head">
@@ -1558,6 +2033,7 @@ const changeTheme = (nextTheme) => {
 }
 function DocumentDeliveryTools({ document, project }) {
   const [message, setMessage] = useState("");
+  const [driveLink, setDriveLink] = useState("");
   const [versions, setVersions] = useState([]);
   const [showVersions, setShowVersions] = useState(false);
 
@@ -1580,29 +2056,29 @@ function DocumentDeliveryTools({ document, project }) {
       setMessage(error.message);
     }
   };
+const exportToDrive = async () => {
+  if (!document) {
+    return setMessage("Save an SRS before exporting.");
+  }
 
-  const exportToDrive = async () => {
-    if (!document) {
-      return setMessage("Save an SRS before exporting.");
-    }
+  try {
+    setDriveLink("");
+    setMessage("Uploading PDF to Google Drive...");
 
-    try {
-      setMessage("Uploading PDF to Google Drive...");
+    const raw = await api(
+      `/api/documents/${document.id}/export?format=pdf&destination=drive`
+    );
 
-      const result = await api(
-        `/api/documents/${document.id}/export?format=pdf&destination=drive`
-      );
+    const result =
+      raw instanceof Blob ? JSON.parse(await raw.text()) : raw;
 
-      if (result.file?.webViewLink) {
-        window.open(result.file.webViewLink, "_blank");
-      }
-
-      setMessage("PDF exported to Google Drive successfully.");
-    } catch (error) {
-      setMessage(error.message);
-    }
-  };
-
+    const link = result?.file?.webViewLink || "";
+    setDriveLink(link);
+    setMessage("PDF exported to Google Drive successfully.");
+  } catch (error) {
+    setMessage(error.message || "Failed to export PDF to Google Drive.");
+  }
+};
   const history = async () => {
     if (!document) return;
 
@@ -1667,8 +2143,33 @@ function DocumentDeliveryTools({ document, project }) {
           Print SRS
         </button>
       </div>
-
-      {showVersions && (
+{message && (
+  <div
+    className={`delivery-status-banner ${
+      driveLink || message.toLowerCase().includes("successfully")
+        ? "is-success"
+        : ""
+    }`}
+  >
+    <span className="delivery-status-icon">
+      {driveLink || message.toLowerCase().includes("successfully") ? "✓" : "ℹ"}
+    </span>
+    <span className="delivery-status-text">
+      {message}
+      {driveLink && (
+        <a
+          href={driveLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="delivery-status-link"
+        >
+          Open in Google Drive ↗
+        </a>
+      )}
+    </span>
+  </div>
+)}
+ {showVersions && (
         <div className="version-compare">
           <b>Version comparison</b>
 
@@ -1995,7 +2496,7 @@ function ProjectManagementContent({ project, document, onEdit, onApprove, onFavo
       setFeedback(result.message);
 
    if (result.event?.htmlLink) {
-  window.open("https://calendar.google.com/calendar/u/0/r/day", "_blank");
+  window.open(result.event.htmlLink, "_blank", "noopener,noreferrer");
 }
     } catch (error) {
       setFeedback(error.message);
@@ -2230,8 +2731,8 @@ const MAX_SRS_GENERATIONS = 3;
 const srsLimitKey = (user) =>
   `srs-ai-gen-count:${String(user?.id || user?.email || "account").trim().toLowerCase()}`;
 function Project({ user, id, navigate, logout }) {
-  const [project, setProject] = useState(null); const [draft, setDraft] = useState(""); const [answers, setAnswers] = useState({}); const [versions, setVersions] = useState([]); const [exports, setExports] = useState([]); const [note, setNote] = useState(""); const [showRemovePhotoModal, setShowRemovePhotoModal] = useState(false); const [busy, setBusy] = useState(false); const [srsProgress, setSrsProgress] = useState(0); const [projectProgress, setProjectProgress] = useState(0); const [deleteProgress, setDeleteProgress] = useState(0); const [showManage, setShowManage] = useState(false); const [activity, setActivity] = useState(null); const [manageForm, setManageForm] = useState({}); const [plan, setPlan] = useState(emptyProjectPlan());
-  const srsLimitKey = `srs-ai-gen-count:${String(user?.id || user?.email || "account").toLowerCase()}`;
+  const [showHistory, setShowHistory] = useState(false);
+  const [project, setProject] = useState(null); const [draft, setDraft] = useState(""); const [answers, setAnswers] = useState({}); const [versions, setVersions] = useState([]); const [exports, setExports] = useState([]); const [note, setNote] = useState(""); const [showRemovePhotoModal, setShowRemovePhotoModal] = useState(false); const [busy, setBusy] = useState(false); const [srsProgress, setSrsProgress] = useState(0); const [projectProgress, setProjectProgress] = useState(0); const [deleteProgress, setDeleteProgress] = useState(0); const [showManage, setShowManage] = useState(false); const [activity, setActivity] = useState(null); const [manageForm, setManageForm] = useState({}); const [plan, setPlan] = useState(emptyProjectPlan());  const srsLimitKey = `srs-ai-gen-count:${String(user?.id || user?.email || "account").toLowerCase()}`;
   const [srsCount, setSrsCount] = useState(() => Number(localStorage.getItem(srsLimitKey) || 0) || 0);
   const srsLimitReached = srsCount >= 3;
   const load = useCallback(async () => {
@@ -2342,7 +2843,24 @@ function Project({ user, id, navigate, logout }) {
   } finally {
     setBusy(false);
   }
-};  const showVersions = async () => { if (!latest) return; setBusy("history"); try { setVersions(await api(`/api/documents/${latest.id}/versions`)); } finally { setBusy(false); } };
+};
+
+  const showVersions = async () => {
+    if (!latest) return;
+
+    if (showHistory) {
+      setShowHistory(false);
+      return;
+    }
+
+    setBusy("history");
+    try {
+      setVersions(await api(`/api/documents/${latest.id}/versions`));
+      setShowHistory(true);
+    } finally {
+      setBusy(false);
+    }
+  };
   const restore = async (version) => { setBusy(`restore-${version}`); try { await api(`/api/documents/${latest.id}/versions/${version}/restore`, { method: "POST" }); setVersions([]); setNote(`Version ${version} restored as a new current version.`); await load(); } finally { setBusy(false); } };
   const download = async (format) => { if (!latest) return setNote("Save an SRS before exporting."); setBusy(`export-${format}`); try { const blob = await api(`/api/documents/${latest.id}/export?format=${format}`); const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = `${project.name}-srs.${format}`; link.click(); URL.revokeObjectURL(link.href); setNote(`${format.toUpperCase()} download started.`); setExports(await api(`/api/projects/${id}/exports`)); } finally { setBusy(false); } };
   const removeProject = async () => { if (!window.confirm(`Delete "${project.name}" and all of its SRS history permanently?`)) return; setBusy("delete"); setDeleteProgress(8); const timer = window.setInterval(() => setDeleteProgress((value) => Math.min(value + Math.ceil((92 - value) / 5), 92)), 180); try { await api(`/api/projects/${id}`, { method: "DELETE" }); setDeleteProgress(100); await new Promise((resolve) => window.setTimeout(resolve, 450)); navigate("dashboard"); } catch (err) { setNote(err.message); } finally { window.clearInterval(timer); setBusy(false); setDeleteProgress(0); } };
@@ -2495,7 +3013,7 @@ return (
                 <div>
                   <small className="sw-eyebrow">DOCUMENT WORKSPACE</small>
                   <h2 className="sw-title">
-                    Current SRS {latest && <span className="sw-version-pill">v{latest.version}</span>}
+                    Current SRS{latest && <span className="sw-version-pill">  {latest.version}</span>}
                   </h2>
                 </div>
               </div>
@@ -2551,42 +3069,45 @@ return (
               </button>
             </div>
 
-            {versions.length > 0 && (
-              <div className="version-list">
-                <b>Version history</b>
-                {versions.map((version) => (
-                  <div key={version.id}>
-                    <span>
-                      Version {version.version} · {date(version.created_at)}
-                    </span>
-                    <button
-                      className="text-btn"
-                      onClick={() => restore(version.version)}
-                      disabled={Boolean(busy)}
-                    >
-                      {busy === `restore-${version.version}` ? <InlineLoader>Restoring…</InlineLoader> : "Restore"}
-                    </button>
+      {showHistory && (
+              <>
+                {versions.length > 0 && (
+                  <div className="version-list">
+                    <b>Version history</b>
+                    {versions.map((version) => (
+                      <div key={version.id}>
+                        <span>
+                          Version {version.version} · {date(version.created_at)}
+                        </span>
+                        <button
+                          className="text-btn"
+                          onClick={() => restore(version.version)}
+                          disabled={Boolean(busy)}
+                        >
+                          {busy === `restore-${version.version}` ? <InlineLoader>Restoring…</InlineLoader> : "Restore"}
+                        </button>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            )}
+                )}
 
-            {exports.length > 0 && (
-              <div className="version-list">
-                <b>Export history</b>
-                {exports.map((item) => (
-                  <div key={item.id}>
-                    <span>
-                      {item.format.toUpperCase()} · {date(item.created_at)}
-                    </span>
-                    <span>Downloaded</span>
+                {exports.length > 0 && (
+                  <div className="version-list">
+                    <b>Export history</b>
+                    {exports.map((item) => (
+                      <div key={item.id}>
+                        <span>
+                          {item.format.toUpperCase()} · {date(item.created_at)}
+                        </span>
+                        <span>Downloaded</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                )}
+              </>
             )}
           </section>
         </div>
-
         <ProjectManagementPanel
           project={project}
           onEdit={openManage}
@@ -2741,6 +3262,17 @@ function Templates({ user, navigate, logout }) {
 }
 function Settings({ user, setUser, navigate, logout }) {
   const [googleConnected, setGoogleConnected] = useState(false);
+  const [connectedEmail, setConnectedEmail] = useState("");
+
+  const handleConnectGoogle = () => {
+    setGoogleConnected(true);
+    setConnectedEmail("user@gmail.com");
+  };
+
+  const handleDisconnectGoogle = () => {
+    setGoogleConnected(false);
+    setConnectedEmail("");
+  };
   const [googleEmail, setGoogleEmail] = useState("");
   const [googleJustConnected, setGoogleJustConnected] = useState(false);
 
@@ -3232,138 +3764,120 @@ function Settings({ user, setUser, navigate, logout }) {
             </div>
           </section>
           
-        
-<section
-  className="panel padded connected-accounts-card connected-accounts-v7"
-  style={{ gridColumn: "1 / 2", gridRow: "2", width: "100%", maxWidth: "100%" }}
->
-            <div className="section-head">
-              <div>
-                <h2>Connected accounts</h2>
-                <p>Manage your connected third-party accounts.</p>
-              </div>
-            </div>
+  <section className="panel padded integration-card">
+  <div className="integration-head">
+    <h2 className="integration-title">Connected accounts</h2>
+    <p className="integration-subtitle">
+      Manage your third-party integrations and workspace accounts.
+    </p>
+  </div>
 
-            <div className="conn-v7-box">
-              <div className="conn-v7-top">
-                <div className="google-account-info">
-                  <div className="google-logo">
-                    <svg viewBox="0 0 48 48" aria-hidden="true">
-                      <path fill="#4285F4" d="M43.6 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.9 6-15.3Z" />
-                      <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.7-5.1c-1.8 1.2-4 2-6.8 2-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44Z" />
-                      <path fill="#FBBC05" d="M12.8 27.8a12 12 0 0 1 0-7.6V15H5.9a20 20 0 0 0 0 18Z" />
-                      <path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.9 15l6.9 5.2c1.6-4.7 6-8.1 11.2-8.1Z" />
-                    </svg>
-                  </div>
+  <div className="integration-row">
+    <div className="integration-provider-logo">
+      <svg width="22" height="22" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+        <path fill="#FBBC05" d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.08H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.92l2.85-2.22c-.1-.28-.19-.61-.19-.6z" />
+        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.08l3.66 2.84c.87-2.6 3.3-4.54 6.16-4.54z" />
+      </svg>
+    </div>
 
-                  <div className="google-account-text">
-                    <strong>Google</strong>
-                    <span>
-                      {googleConnecting
-                        ? "Please wait while we securely connect your Google account to SRS AI."
-                        : googleError
-                        ? googleError
-                        : googleConnected
-                        ? `Connected as ${googleEmail}`
-                        : "Connect your Google account to use Drive and Calendar."}
-                    </span>
-                  </div>
-                </div>
+    <div className="integration-provider-content">
+      <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
+        <h3 style={{ margin: 0, fontSize: "15px", fontWeight: 600, color: "#1e1933", whiteSpace: "nowrap" }}>
+          Google
+        </h3>
 
-                <div className="google-account-actions">
-                  <span className="google-status">
-                    <span
-                      className="google-status-dot"
-                      style={{
-                        background: googleConnected ? "#22c55e" : "#ef4444"
-                      }}
-                    />
-                    {googleConnected ? "Connected" : "Not connected"}
-                  </span>
+        <span
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
+            padding: "3px 10px",
+            borderRadius: "999px",
+            fontSize: "11px",
+            fontWeight: 600,
+            lineHeight: 1.2,
+            whiteSpace: "nowrap",
+            width: "max-content",
+            position: "static",
+            flex: "0 0 auto",
+            background: googleConnected ? "#ecfdf5" : "#fef2f2",
+            color: googleConnected ? "#047857" : "#b91c1c",
+            border: googleConnected ? "1px solid #a7f3d0" : "1px solid #fecaca",
+          }}
+        >
+          <span
+            style={{
+              display: "inline-block",
+              width: "6px",
+              height: "6px",
+              borderRadius: "50%",
+              background: googleConnected ? "#10b981" : "#ef4444",
+              flexShrink: 0,
+            }}
+          />
+          {googleConnected ? "Connected" : "Not connected"}
+        </span>
+      </div>
 
-                  <button
-                    type="button"
-                    className={`secondary-btn connect-google-btn ${
-                      googleConnected ? "disconnect-google-btn" : ""
-                    }`}
-                    onClick={googleConnected ? disconnectGoogle : connectGoogle}
-                    disabled={googleConnecting}
-                  >
-                    <span className="connect-icon">
-                      {googleConnecting ? "⏳" : googleConnected ? "" : "↗"}
-                    </span>
+      <p className="integration-provider-desc">
+        {googleConnected
+          ? `Connected as ${googleEmail || user.email}`
+          : "Connect your Google account to use Drive and Calendar."}
+      </p>
 
-                    {googleConnecting
-                      ? "Connecting..."
-                      : googleConnected
-                      ? "Disconnect Google"
-                      : "Connect Google"}
-                  </button>
-                </div>
-              </div>
+      <div className="integration-tags">
+        <span className="integration-tag">
+          <svg width="13" height="13" viewBox="0 0 87.3 78" aria-hidden="true">
+            <path fill="#0066da" d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8H0c0 1.55.4 3.1 1.2 4.5z" />
+            <path fill="#00ac47" d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" />
+            <path fill="#ea4335" d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" />
+            <path fill="#00832d" d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" />
+            <path fill="#2684fc" d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" />
+            <path fill="#ffba00" d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" />
+          </svg>
+          Google Drive
+        </span>
 
-              {googleConnected && (
-                <div className="conn-v7-services">
-                  <div className="conn-v7-service-cell">
-                    <img
-                      src="https://upload.wikimedia.org/wikipedia/commons/5/5f/Google_Drive_icon_%282026%29.svg"
-                      alt="Google Drive"
-                      width="28"
-                      height="28"
-                    />
-                    <div className="conn-v7-service-copy">
-                      <strong>Google Drive</strong>
-                      <span className="conn-v7-check">✓ Connected</span>
-                    </div>
-                  </div>
+        <span className="integration-tag">
+          <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="3" fill="#fff" stroke="#4285F4" strokeWidth="2" />
+            <path d="M3 9h18" stroke="#EA4335" strokeWidth="2" />
+            <text x="12" y="18" textAnchor="middle" fontSize="9" fontWeight="700" fill="#1967D2">31</text>
+          </svg>
+          Google Calendar
+        </span>
+      </div>
+    </div>
 
-                  <div className="conn-v7-service-cell">
-                    <img
-                      src="https://ssl.gstatic.com/images/branding/productlogos/calendar_2026/v2/ico/calendar_2026_256dp.ico"
-                      alt="Google Calendar"
-                      width="28"
-                      height="28"
-                    />
-                    <div className="conn-v7-service-copy">
-                      <strong>Google Calendar</strong>
-                      <span className="conn-v7-check">✓ Connected</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
+    <div className="integration-action">
+      {googleConnected ? (
+        <button type="button" className="btn-disconnect" onClick={disconnectGoogle}>
+          Disconnect
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="btn-connect-google"
+          onClick={connectGoogle}
+          disabled={googleConnecting}
+        >
+          <span>✦</span> {googleConnecting ? "Connecting..." : "Connect Google"}
+        </button>
+      )}
+    </div>
+  </div>
 
-            {googleJustConnected && (
-              <div className="google-connection-success">
-                <span className="google-success-icon">✓</span>
-                <div>
-                  <strong>Google account connected successfully!</strong>
-                  <p>Google account: {googleEmail}</p>
-                </div>
-              </div>
-            )}
-
-            {googleError && (
-              <div className="google-connection-error">
-                <strong>Google connection failed</strong>
-                <p>{googleError}</p>
-                <small>Please check your connection and try again.</small>
-              </div>
-            )}
-
-            <div className="google-account-note">
-              <span className="google-note-icon">ⓘ</span>
-              <span>Manage your Google connection and sign-in settings here.</span>
-            </div>
-          </section>
-
-
-         
-          <section
+  {googleError && (
+    <div className="google-connection-error">{googleError}</div>
+  )}
+</section>
+        <section
             className="panel padded change-password-card"
             style={{ gridColumn: "1 / 2", gridRow: "3", width: "100%", maxWidth: "100%" }}
           >
-            <h2>Change password</h2>
+            <h2> Change password</h2>
 
             <form onSubmit={changePassword}>
               <label>
@@ -3411,7 +3925,7 @@ function Settings({ user, setUser, navigate, logout }) {
                 </div>
               </label>
 
-              <button className="primary-btn full">Change password</button>
+              <button className="primary-btn full">Update password</button>
             </form>
           </section>
 
@@ -3421,7 +3935,7 @@ function Settings({ user, setUser, navigate, logout }) {
           >
             <div className="danger-zone-head">
               <h2>
-                Danger zone <span className="danger-zone-warn-icon" aria-hidden="true">⚠</span>
+                Danger zone <span className="danger-zone-warn-icon" aria-hidden="true"></span>
               </h2>
               <p>Permanently delete your account, projects, and exports.</p>
             </div>
@@ -3483,14 +3997,14 @@ function NotificationHistory({ user, navigate, logout }) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
+  const [filter, setFilter] = useState("all");
+  const [search, setSearch] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const fetchNotifications = async () => {
     try {
       setLoading(true);
       setError("");
-
       const data = await api("/api/notifications");
-
       setNotifications(data.notifications || []);
       setUnreadCount(data.unreadCount || 0);
     } catch (err) {
@@ -3506,11 +4020,8 @@ function NotificationHistory({ user, navigate, logout }) {
 
   const markAsRead = async (id) => {
     try {
-      await api(`/api/notifications/${id}/read`, {
-        method: "PATCH"
-      });
+      await api(`/api/notifications/${id}/read`, { method: "PATCH" });
       window.dispatchEvent(new Event("notifications-updated"));
-
       await fetchNotifications();
     } catch (err) {
       setError(err.message || "Unable to mark notification as read");
@@ -3519,10 +4030,8 @@ function NotificationHistory({ user, navigate, logout }) {
 
   const markAllAsRead = async () => {
     try {
-      await api("/api/notifications/read-all", {
-        method: "PATCH"
-      });
-window.dispatchEvent(new Event("notifications-updated"));
+      await api("/api/notifications/read-all", { method: "PATCH" });
+      window.dispatchEvent(new Event("notifications-updated"));
       await fetchNotifications();
     } catch (err) {
       setError(err.message || "Unable to mark all notifications as read");
@@ -3531,44 +4040,161 @@ window.dispatchEvent(new Event("notifications-updated"));
 
   const deleteNotification = async (id) => {
     try {
-      await api(`/api/notifications/${id}`, {
-        method: "DELETE"
-      });
-window.dispatchEvent(new Event("notifications-updated"));
+      await api(`/api/notifications/${id}`, { method: "DELETE" });
+      window.dispatchEvent(new Event("notifications-updated"));
       await fetchNotifications();
     } catch (err) {
       setError(err.message || "Unable to delete notification");
     }
   };
 
+  const getTypeMeta = (type = "") => {
+    const t = type.toLowerCase();
+    if (t.includes("project")) return { label: "Project", cls: "project" };
+    if (t.includes("drive") || t.includes("google") || t.includes("sync")) return { label: "Integration", cls: "integration" };
+    if (t.includes("ai") || t.includes("srs") || t.includes("generate")) return { label: "AI Generator", cls: "ai" };
+    if (t.includes("security") || t.includes("email") || t.includes("password")) return { label: "Security", cls: "security" };
+    return { label: "Update", cls: "default" };
+  };
+
+  const formatDate = (dateStr) => {
+    const d = new Date(dateStr);
+    return d.toLocaleString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit"
+    });
+  };
+const renderIcon = (cls) => {
+  if (cls === "project") return <span>🚀</span>;
+  if (cls === "integration") return <span>☁️</span>;
+  if (cls === "ai") return <span>✨</span>;
+  if (cls === "security") return <span>🛡️</span>;
+  return <span>🔔</span>;
+};
+  const getActionLabel = (cls) => {
+    if (cls === "ai") return "Review document";
+    if (cls === "integration") return "View file";
+    return "View details";
+  };
+
+  const filteredNotifications = notifications.filter((n) => {
+    const t = (n.type || "").toLowerCase();
+    if (filter === "unread" && n.is_read) return false;
+    if (filter === "projects" && !t.includes("project")) return false;
+    if (filter === "system" && t.includes("project")) return false;
+
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      const text = `${n.title || ""} ${n.message || ""} ${n.type || ""}`.toLowerCase();
+      if (!text.includes(q)) return false;
+    }
+    return true;
+  });
+
   return (
     <Layout user={user} page="notifications" navigate={navigate} logout={logout}>
-      <section className="content">
+      <section className="content notifications-page">
         <div className="welcome">
           <div>
-            <small>YOUR WORKSPACE</small>
+            <small className="notif-eyebrow">YOUR WORKSPACE</small>
             <h1>Notification History</h1>
             <p>Review recent activity, alerts, and updates across your workspace.</p>
           </div>
         </div>
 
-        <section className="panel padded">
-          <div className="section-head">
-            <div>
-              <h2>All notifications</h2>
-              <p>
-                {unreadCount} unread notification{unreadCount !== 1 ? "s" : ""}
-              </p>
-            </div>
+        <div className="notif-toolbar">
+          <div className="notif-tabs" role="tablist" aria-label="Filter notifications">
+            <button
+              type="button"
+              className={`notif-tab ${filter === "all" ? "active" : ""}`}
+              onClick={() => setFilter("all")}
+            >
+              All ({notifications.length})
+            </button>
+            <button
+              type="button"
+              className={`notif-tab ${filter === "unread" ? "active" : ""}`}
+              onClick={() => setFilter("unread")}
+            >
+              <span className="notif-unread-dot" aria-hidden="true" />
+              Unread ({unreadCount})
+            </button>
+            <button
+              type="button"
+              className={`notif-tab ${filter === "projects" ? "active" : ""}`}
+              onClick={() => setFilter("projects")}
+            >
+              Projects
+            </button>
+            <button
+              type="button"
+              className={`notif-tab ${filter === "system" ? "active" : ""}`}
+              onClick={() => setFilter("system")}
+            >
+              System
+            </button>
+          </div>
 
+          <div className="notif-toolbar-actions">
             {unreadCount > 0 && (
               <button
-  className="notification-mark-all-btn"
-  onClick={markAllAsRead}
->
-  ✓ Mark all as read
-</button>
-        )}
+                type="button"
+                className="notification-mark-all-btn"
+                onClick={markAllAsRead}
+              >
+                ✓ Mark all as read
+              </button>
+            )}
+            <button
+              type="button"
+              className="notif-settings-btn"
+              onClick={() => navigate("settings")}
+            >
+              ⚙ Settings
+            </button>
+          </div>
+        </div>
+
+        <section className="panel notif-card">
+          <div className="notif-card-header">
+            <div className="notif-card-title">
+              <h2>All notifications</h2>
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: "4px 12px",
+                  marginLeft: "8px",
+                  borderRadius: "999px",
+                  backgroundColor: "#f3effb",
+                  border: "1px solid #dfd4f5",
+                  color: "#6339b3",
+                  fontSize: "12px",
+                  fontWeight: 700,
+                  lineHeight: 1.2,
+                  whiteSpace: "nowrap",
+                  width: "auto",
+                  height: "auto",
+                  flexShrink: 0,
+                }}
+              >
+                {unreadCount} unread
+              </div>
+            </div>
+
+            <div className="notif-search-box">
+              <span className="notif-search-icon" aria-hidden="true">🔍</span>
+              <input
+                type="text"
+                placeholder="Search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
           </div>
 
           {loading ? (
@@ -3582,50 +4208,83 @@ window.dispatchEvent(new Event("notifications-updated"));
                 Try again
               </button>
             </div>
-          ) : notifications.length === 0 ? (
+          ) : filteredNotifications.length === 0 ? (
             <div className="empty">
-              <b>No notifications yet</b>
-              <span>You're all caught up!</span>
+              <b>No notifications found</b>
+              <span>
+                {search.trim()
+                  ? "Try a different search term."
+                  : filter === "unread"
+                  ? "You're all caught up!"
+                  : "No notifications yet."}
+              </span>
             </div>
           ) : (
             <div className="notification-list">
-              {notifications.map((notification) => (
-                <div
-                  className={`notification-item ${notification.is_read ? "" : "unread"}`}
-                  key={notification.id}
-                >
-                  <div className="notification-content">
-                    <b>{notification.title}</b>
-                    <p>{notification.message}</p>
-                    <small>
-                      {notification.type} ·{" "}
-                      {new Date(notification.created_at).toLocaleString()}
-                    </small>
-                  </div>
+              {filteredNotifications.map((notification) => {
+                const meta = getTypeMeta(notification.type);
+                return (
+                  <div
+                    className={`notification-item ${notification.is_read ? "" : "unread"}`}
+                    key={notification.id}
+                  >
+                    <div className={`notif-icon-badge type-${meta.cls}`}>
+                      {renderIcon(meta.cls)}
+                      {!notification.is_read && <span className="notif-badge-dot" />}
+                    </div>
 
-                  <div className="notification-actions">
-                    {!notification.is_read && (
+                    <div className="notification-content">
+                      <div className="notif-item-top">
+                        <b>{notification.title}</b>
+                        <span className={`notif-category-pill pill-${meta.cls}`}>
+                          {meta.label}
+                        </span>
+                      </div>
+                      <p>{notification.message}</p>
+                      <small>{formatDate(notification.created_at)}</small>
+                    </div>
+
+                    <div className="notification-actions">
+                      {!notification.is_read ? (
+                        <button
+                          type="button"
+                          className="notif-action-btn primary-soft"
+                          onClick={() => markAsRead(notification.id)}
+                        >
+                          Mark as read
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="notif-action-btn"
+                          onClick={() => navigate("projects")}
+                        >
+                          {getActionLabel(meta.cls)}
+                        </button>
+                      )}
+
                       <button
-                        className="btn-secondary"
-                        onClick={() => markAsRead(notification.id)}
+                        type="button"
+                        className="notif-delete-icon-btn"
+                      onClick={() => setDeleteTarget(notification)}
+                        aria-label="Delete notification"
+                        title="Delete"
                       >
-                        Mark as read
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M3 6h18"/>
+                          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                        </svg>
                       </button>
-                    )}
-
-                    <button
-                      className="btn-secondary"
-                      onClick={() => deleteNotification(notification.id)}
-                    >
-                      Delete
-                    </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>
       </section>
+      
     </Layout>
   );
 }
@@ -3752,6 +4411,30 @@ const openTicket = async (ticketId) => {
   useEffect(() => {
   loadTickets();
 }, []);
+const [ticketSearch, setTicketSearch] = useState("");
+
+const getTicketCount = (status) => {
+  if (status === "All") return tickets.length;
+  return tickets.filter(
+    (t) => (t.status || "").toLowerCase() === status.toLowerCase()
+  ).length;
+};
+
+const displayedTickets = filteredTickets.filter((t) => {
+  const q = ticketSearch.trim().toLowerCase();
+  if (!q) return true;
+  return (
+    (t.subject || "").toLowerCase().includes(q) ||
+    (t.category || "").toLowerCase().includes(q) ||
+    (t.status || "").toLowerCase().includes(q)
+  );
+});
+
+const focusTicketForm = () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  const firstInput = document.querySelector(".content input, .content textarea");
+  if (firstInput) firstInput.focus();
+};
   return (
    <Layout user={user} page="help" navigate={navigate} logout={logout}>
       <section className="content">
@@ -3763,83 +4446,97 @@ const openTicket = async (ticketId) => {
           </div>
         </div>
 
-       <section className="panel padded support-form-card">
-  <div className="section-head">
-    <div>
-      <h2>Raise a Support Ticket</h2>
-      <p>Tell us about your issue or question.</p>
+  <section className="panel padded support-form-card srs-ticket-card">
+  <div className="srs-ticket-head">
+    <div className="srs-ticket-head-left">
+      <div className="srs-ticket-icon-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+          <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+        </svg>
+      </div>
+      <div>
+        <h2>Raise a Support Ticket</h2>
+        <p>Tell us about your issue or question. We usually respond within 2 hours.</p>
+      </div>
     </div>
+    <span className="srs-ticket-req-note">* Required fields</span>
   </div>
 
-  <form onSubmit={submitTicket} className="support-form">
-
-    <label>
-      Subject *
-      <input
-        type="text"
-        placeholder="e.g., Unable to generate SRS"
-        required
-        minLength={3}
-        maxLength={255}
-        value={ticketForm.subject}
-        onChange={(e) => setTicketForm({
-          ...ticketForm,
-          subject: e.target.value
-        })}
-      />
+  <form onSubmit={submitTicket} className="support-form srs-ticket-form">
+    <label className="srs-field">
+      <span className="srs-field-label">Subject *</span>
+      <div className="srs-input-wrap">
+        <svg className="srs-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+          <path d="M13 5v2M13 17v2M13 11v2" />
+        </svg>
+        <input
+          type="text"
+          placeholder="e.g., Unable to generate SRS document from workspace"
+          required
+          minLength={3}
+          maxLength={255}
+          value={ticketForm.subject}
+          onChange={(e) => setTicketForm({ ...ticketForm, subject: e.target.value })}
+        />
+      </div>
     </label>
 
     <div className="support-form-row">
-      <label>
-        Category *
-        <select
-          required
-          value={ticketForm.category}
-          onChange={(e) => setTicketForm({
-            ...ticketForm,
-            category: e.target.value
-          })}
-        >
-          <option value="">Select category</option>
-          <option value="Technical Support">Technical Support</option>
-          <option value="Account">Account</option>
-          <option value="Projects">Projects</option>
-          <option value="SRS Documents">SRS Documents</option>
-          <option value="Templates">Templates</option>
-          <option value="General">General</option>
-        </select>
+      <label className="srs-field">
+        <span className="srs-field-label">Category *</span>
+        <div className="srs-input-wrap">
+          <svg className="srs-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z" />
+            <path d="M7 7h.01" />
+          </svg>
+          <select
+            required
+            value={ticketForm.category}
+            onChange={(e) => setTicketForm({ ...ticketForm, category: e.target.value })}
+          >
+            <option value="">Select category</option>
+            <option value="Technical Support">Technical Support</option>
+            <option value="Account">Account</option>
+            <option value="Projects">Projects</option>
+            <option value="SRS Documents">SRS Documents</option>
+            <option value="Templates">Templates</option>
+            <option value="General">General</option>
+          </select>
+        </div>
       </label>
 
-      <label>
-        Priority *
-        <select
-          value={ticketForm.priority}
-          onChange={(e) => setTicketForm({
-            ...ticketForm,
-            priority: e.target.value
-          })}
-        >
-          <option value="Low">Low</option>
-          <option value="Medium">Medium</option>
-          <option value="High">High</option>
-          <option value="Urgent">Urgent</option>
-        </select>
+      <label className="srs-field">
+        <span className="srs-field-label">Priority *</span>
+        <div className="srs-input-wrap">
+          <svg className="srs-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+            <line x1="4" y1="22" x2="4" y2="15" />
+          </svg>
+          <select
+            value={ticketForm.priority}
+            onChange={(e) => setTicketForm({ ...ticketForm, priority: e.target.value })}
+          >
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Urgent">Urgent</option>
+          </select>
+        </div>
       </label>
     </div>
 
-    <label>
-      Description *
+    <label className="srs-field">
+      <span className="srs-field-label">Description *</span>
       <textarea
-        placeholder="Describe your issue or request in detail..."
+        placeholder="Describe your issue or request in detail. What happened, and what did you expect to happen?"
         required
         minLength={10}
         maxLength={5000}
-        rows={5}
+        rows={4}
         value={ticketForm.description}
-        onChange={(e) => setTicketForm({
-          ...ticketForm,
-          description: e.target.value
-        })}
+        onChange={(e) => setTicketForm({ ...ticketForm, description: e.target.value })}
       />
     </label>
 
@@ -3847,335 +4544,635 @@ const openTicket = async (ticketId) => {
       <div className="message notice">{supportMessage}</div>
     )}
 
-    <button
-      type="submit"
-      className="primary-btn"
-      disabled={submitting}
-    >
-      {submitting ? "Submitting..." : "Submit Ticket →"}
-    </button>
+    <div className="srs-ticket-actions">
+      <button
+        type="submit"
+        className="primary-btn srs-ticket-submit"
+        disabled={submitting}
+      >
+        {submitting ? "Submitting..." : "Submit Ticket →"}
+      </button>
 
+      <button
+        type="button"
+        className="srs-ticket-cancel"
+        onClick={() =>
+          setTicketForm({
+            subject: "",
+            category: "",
+            priority: "Medium",
+            description: ""
+          })
+        }
+      >
+        Cancel
+      </button>
+    </div>
   </form>
 </section>
 {/* Your Tickets Section */}
-<section className="panel padded support-tickets-card">
-  <div className="section-head">
+<section className="panel padded support-tickets-card yt-card">
+  <div className="yt-header">
     <div>
       <h2>Your Tickets</h2>
       <p>Track your support requests and responses.</p>
     </div>
+
+    <div className="yt-search-wrap">
+      <span className="yt-search-icon" aria-hidden="true">🔍</span>
+      <input
+        type="text"
+        placeholder="Search tickets..."
+        value={ticketSearch}
+        onChange={(e) => setTicketSearch(e.target.value)}
+      />
+    </div>
   </div>
- <div className="support-ticket-filters">
-  {["All", "Open", "In Progress", "Resolved", "Closed"].map((filter) => (
-    <button
-      key={filter}
-      type="button"
-      className={ticketFilter === filter ? "active" : ""}
-      onClick={() => setTicketFilter(filter)}
-    >
-      {filter}
-    </button>
-  ))}
-</div>
-{selectedTicket && (
-  <div className="support-conversation">
-    <button
-      type="button"
-      className="secondary-btn"
-      onClick={() => {
-        setSelectedTicket(null);
-        setTicketDetails(null);
-      }}
-    >
-      ← Back to Tickets
-    </button>
 
-    {loadingTicketDetails ? (
-      <p>Loading conversation...</p>
-    ) : ticketDetails ? (
-      <>
-        <div className="conversation-header">
-          <h2>{ticketDetails.subject}</h2>
-          <span>{ticketDetails.status}</span>
-        </div>
+  <div className="yt-filters" role="tablist" aria-label="Ticket status filters">
+    {["All", "Open", "In Progress", "Resolved", "Closed"].map((filter) => {
+      const isActive = ticketFilter === filter;
+      const count = getTicketCount(filter);
+      return (
+        <button
+          key={filter}
+          type="button"
+          role="tab"
+          aria-selected={isActive}
+          className={`yt-filter-pill ${isActive ? "active" : ""}`}
+          onClick={() => setTicketFilter(filter)}
+        >
+          <span>{filter}</span>
+          <span className="yt-filter-count">{count}</span>
+        </button>
+      );
+    })}
+  </div>
 
-        <div className="conversation-messages">
-          <div className="conversation-message">
-            <strong>Original Request</strong>
-            <p>{ticketDetails.description}</p>
+ {selectedTicket && (
+  <div className="td-shell support-td-wrap">
+    <div className="td-topbar">
+      <button
+        type="button"
+        className="td-back-btn"
+        onClick={() => {
+          setSelectedTicket(null);
+          setTicketDetails(null);
+        }}
+      >
+        ← Back to Tickets
+      </button>
+
+      {loadingTicketDetails ? (
+        <p className="td-muted">Loading conversation...</p>
+      ) : ticketDetails ? (
+        <div className="td-title-row">
+          <div>
+            <h2>{ticketDetails.subject}</h2>
+            <p className="td-subtitle">
+              <span>{ticketDetails.category || "General Support"}</span>
+              <span>•</span>
+              <span>{ticketDetails.priority || "Medium"} Priority</span>
+            </p>
           </div>
 
-          {(ticketDetails.replies || []).map((reply) => (
-        <div
-  className={`conversation-message ${
-    reply.sender_type === "admin" ? "admin-message" : "user-message"
-  }`}
-  key={reply.id}
->
-              <strong>
-                {reply.sender_type === "admin" ? "Support Team" : "You"}
-              </strong>
-              <p>{reply.message}</p>
+          <span
+            className={`td-status-pill status-${(
+              ticketDetails.status || "pending"
+            )
+              .toLowerCase()
+              .replace(/\s+/g, "-")}`}
+          >
+            {ticketDetails.status}
+          </span>
+        </div>
+      ) : null}
+    </div>
+
+    {!loadingTicketDetails && ticketDetails && (
+      <div className="td-grid">
+        {/* Left: Conversation Thread + Inline Reply */}
+        <div className="td-main">
+          <div className="td-thread">
+            <div className="td-msg td-msg-user">
+              <div className="td-msg-head">
+                <div className="td-avatar td-avatar-user">
+                  {(user?.name || "You")
+                    .split(" ")
+                    .map((w) => w[0])
+                    .join("")
+                    .slice(0, 2)
+                    .toUpperCase()}
+                </div>
+                <div>
+                  <strong>You</strong>
+                  <small>
+                    Original Request
+                    {ticketDetails.created_at
+                      ? ` • ${new Date(ticketDetails.created_at).toLocaleString()}`
+                      : ""}
+                  </small>
+                </div>
+              </div>
+              <p>{ticketDetails.description}</p>
             </div>
-          ))}
+
+            {(ticketDetails.replies || []).map((reply) => {
+              const isAdmin = reply.sender_type === "admin";
+              return (
+                <div
+                  className={`td-msg ${isAdmin ? "td-msg-admin" : "td-msg-user"}`}
+                  key={reply.id}
+                >
+                  <div className="td-msg-head">
+                    <div
+                      className={`td-avatar ${
+                        isAdmin ? "td-avatar-admin" : "td-avatar-user"
+                      }`}
+                    >
+                      {isAdmin
+                        ? "🎧"
+                        : (user?.name || "You")
+                            .split(" ")
+                            .map((w) => w[0])
+                            .join("")
+                            .slice(0, 2)
+                            .toUpperCase()}
+                    </div>
+                    <div>
+                      <strong>{isAdmin ? "Support Team" : "You"}</strong>
+                      <small>
+                        {isAdmin ? "Support Agent" : "Your Reply"}
+                        {reply.created_at
+                          ? ` • ${new Date(reply.created_at).toLocaleString()}`
+                          : ""}
+                      </small>
+                    </div>
+                  </div>
+                  <p>{reply.message}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          <form onSubmit={sendTicketReply} className="td-reply-box">
+            <input
+              type="text"
+              placeholder="Write your reply..."
+              value={replyMessage}
+              onChange={(e) => setReplyMessage(e.target.value)}
+              required
+            />
+            <button
+              type="submit"
+              className="td-send-btn"
+              disabled={sendingReply}
+            >
+              {sendingReply ? "Sending..." : "Send Reply"}
+            </button>
+          </form>
         </div>
 
-        <form onSubmit={sendTicketReply} className="conversation-reply">
-          <textarea
-            rows={3}
-            placeholder="Write your reply..."
-            value={replyMessage}
-            onChange={(e) => setReplyMessage(e.target.value)}
-            required
-          />
+        {/* Right: Ticket Details Sidebar */}
+        <aside className="td-sidebar">
+          <h3>Ticket Details</h3>
 
-          <button
-            type="submit"
-            className="primary-btn"
-            disabled={sendingReply}
-          >
-            {sendingReply ? "Sending..." : "Send Reply"}
-          </button>
-        </form>
-      </>
-    ) : null}
+          <div className="td-detail-row">
+            <span>Status</span>
+            <span
+              className={`td-status-pill status-${(
+                ticketDetails.status || "pending"
+              )
+                .toLowerCase()
+                .replace(/\s+/g, "-")}`}
+            >
+              {ticketDetails.status}
+            </span>
+          </div>
+
+          <div className="td-detail-row">
+            <span>Priority</span>
+            <span
+              className={`td-priority-pill priority-${(
+                ticketDetails.priority || "medium"
+              ).toLowerCase()}`}
+            >
+              {ticketDetails.priority} Priority
+            </span>
+          </div>
+
+          <div className="td-detail-row">
+            <span>Category</span>
+            <strong>{ticketDetails.category || "General Support"}</strong>
+          </div>
+
+          <div className="td-detail-row">
+            <span>Ticket ID</span>
+            <strong>#{ticketDetails.id}</strong>
+          </div>
+
+          <div className="td-detail-row">
+            <span>Created</span>
+            <strong>
+              {ticketDetails.created_at
+                ? new Date(ticketDetails.created_at).toLocaleDateString()
+                : "Recent"}
+            </strong>
+          </div>
+
+          <div className="td-divider" />
+
+          <small style={{ color: "#64748b", fontSize: "12px" }}>
+            Need urgent help? Our team typically responds within a few hours.
+          </small>
+        </aside>
+      </div>
+    )}
   </div>
 )}
   <div className="support-ticket-list">
     {loadingTickets ? (
-      <p>Loading your tickets...</p>
+      <p className="yt-loading">Loading your tickets...</p>
     ) : tickets.length === 0 ? (
-      <p>You haven't submitted any support tickets yet.</p>
+      <div className="yt-empty">
+        <div className="yt-empty-icon" aria-hidden="true">🎫</div>
+        <h3>No support tickets yet</h3>
+        <p>
+          When you submit a request using the form above, you can track its
+          status and responses right here.
+        </p>
+        <button
+          type="button"
+          className="yt-empty-btn"
+          onClick={focusTicketForm}
+        >
+          Create your first ticket
+        </button>
+      </div>
+    ) : displayedTickets.length === 0 ? (
+      <div className="yt-empty">
+        <div className="yt-empty-icon" aria-hidden="true">🔍</div>
+        <h3>No matching tickets</h3>
+        <p>Try clearing your search or switching to another status filter.</p>
+      </div>
     ) : (
-          filteredTickets.map((ticket) => (
-       <div
-  className="support-ticket-item"
-  key={ticket.id}
-  onClick={() => openTicket(ticket.id)}
-  style={{ cursor: "pointer" }}
->
+      displayedTickets.map((ticket) => (
+        <div
+          className="support-ticket-item"
+          key={ticket.id}
+          onClick={() => openTicket(ticket.id)}
+          style={{ cursor: "pointer" }}
+        >
           <div>
             <h3>{ticket.subject}</h3>
             <p>{ticket.category}</p>
           </div>
-          <div>
-            <div className="support-ticket-badges">
-  <span className={`ticket-status status-${ticket.status.toLowerCase().replace(/\s+/g, "-")}`}>
-    {ticket.status}
-  </span>
-
-  <span className={`ticket-priority priority-${ticket.priority.toLowerCase()}`}>
-    {ticket.priority} Priority
-  </span>
-</div>
+          <div className="support-ticket-badges">
+            <span
+              className={`ticket-status status-${ticket.status
+                .toLowerCase()
+                .replace(/\s+/g, "-")}`}
+            >
+              {ticket.status}
+            </span>
+            <span
+              className={`ticket-priority priority-${ticket.priority.toLowerCase()}`}
+            >
+              {ticket.priority} Priority
+            </span>
           </div>
         </div>
       ))
     )}
   </div>
 </section>
-      </section>
+    </section>
     </Layout>
   );
 }
-
 function Announcements({ user, navigate, logout }) {
   const announcements = [
-       {
+    {
       id: 4,
       title: "SRS Generation Limit Update (3 per Account)",
       description: "Each account can now generate up to 3 SRS documents. You can track your remaining generations directly under the Generate SRS button, and view, edit, or export your existing documents anytime.",
       priority: "Important",
-      date: "December 16, 2026"
+      date: "December 16, 2026",
+      category: "Announcements",
+      tags: ["Limits", "Generations", "Workspace"],
+      readTime: "2 min read",
+      isNew: true,
+      helpfulCount: 24
     },
     {
       id: 1,
       title: "Welcome to SRS AI!",
       description: "Welcome to SRS AI. Create projects, clarify requirements and generate professional Software Requirements Specification documents.",
       priority: "Important",
-      date: "November 24, 2026"
+      date: "November 24, 2026",
+      category: "Product Releases",
+      tags: ["Launch", "Workspace"],
+      readTime: "2 min read",
+      helpfulCount: 42
     },
     {
       id: 2,
       title: "Google Integration Available",
       description: "You can connect your Google account to export SRS documents to Google Drive and manage project deadlines through Google Calendar.",
       priority: "Normal",
-      date: "November 24, 2026"
+      date: "November 24, 2026",
+      category: "Product Releases",
+      tags: ["Google Drive", "Calendar", "Export"],
+      readTime: "3 min read",
+      helpfulCount: 18
     },
     {
       id: 3,
       title: "Stay Updated",
       description: "Check this page regularly for new features, improvements and important SRS AI updates.",
       priority: "Normal",
-      date: "November 24, 2026"
+      date: "November 24, 2026",
+      category: "System",
+      tags: ["Updates", "News"],
+      readTime: "1 min read",
+      helpfulCount: 11
     }
   ];
 
+  const [query, setQuery] = useState("");
+  const [activeFilter, setActiveFilter] = useState("All Updates");
+  const [helpfulMap, setHelpfulMap] = useState({});
+  const [subscribed, setSubscribed] = useState(false);
+
+  const categories = ["All Updates", "Product Releases", "Announcements", "Improvements", "System"];
+
+  const getCount = (cat) =>
+    cat === "All Updates"
+      ? announcements.length
+      : announcements.filter((a) => a.category === cat).length;
+
+  const filtered = announcements.filter((item) => {
+    const matchesCat = activeFilter === "All Updates" || item.category === activeFilter;
+    const q = query.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      item.title.toLowerCase().includes(q) ||
+      item.description.toLowerCase().includes(q) ||
+      item.tags.some((t) => t.toLowerCase().includes(q));
+    return matchesCat && matchesQuery;
+  });
+
+  const toggleHelpful = (id) => {
+    setHelpfulMap((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
   return (
     <Layout user={user} page="announcements" navigate={navigate} logout={logout}>
-      <section className="content">
-        <div className="welcome">
-          <div>
-            <small>ANNOUNCEMENTS</small>
+      <section className="content ann-page">
+        <div className="ann-header">
+          <div className="ann-header-left">
+            <span className="ann-eyebrow">✦ What's new</span>
             <h1>What's happening at SRS AI?</h1>
             <p>Stay updated with the latest product releases, improvements, and workspace news.</p>
           </div>
+
+          <div className="ann-header-actions">
+            <div className="ann-search-wrap">
+              <span className="ann-search-icon" aria-hidden="true">🔍</span>
+              <input
+                type="text"
+                placeholder="Search updates..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+            <button
+              type="button"
+              className="ann-subscribe-btn"
+              onClick={() => setSubscribed((s) => !s)}
+            >
+              <span>🔔</span>
+              <span>{subscribed ? "Subscribed" : "Subscribe to updates"}</span>
+            </button>
+          </div>
         </div>
 
-        <section className="panel padded">
-          <div className="section-head">
-            <div>
-              <h2>Latest Announcements</h2>
-              <p>Updates and news from SRS AI.</p>
-            </div>
-          </div>
+        <div className="ann-filters" role="tablist" aria-label="Announcement categories">
+          {categories.map((cat) => {
+            const isActive = activeFilter === cat;
+            const count = getCount(cat);
+            return (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={`ann-filter-pill ${isActive ? "active" : ""}`}
+                onClick={() => setActiveFilter(cat)}
+              >
+                <span>{cat}</span>
+                {count > 0 && <span className="ann-filter-count">{count}</span>}
+              </button>
+            );
+          })}
+        </div>
 
-          <div className="announcement-list">
-            {announcements.map((item) => (
-              <article className="announcement-card" key={item.id}>
-                <div className="announcement-card-top">
-                  <span className={`announcement-priority ${item.priority.toLowerCase()}`}>
-                    {item.priority}
-                  </span>
-                  <small>{item.date}</small>
-                </div>
+        <div className="ann-list">
+          {filtered.length === 0 ? (
+            <div className="ann-empty">No announcements match your search.</div>
+          ) : (
+            filtered.map((item) => {
+              const isHelpful = !!helpfulMap[item.id];
+              const totalHelpful = item.helpfulCount + (isHelpful ? 1 : 0);
+              const priorityClass = (item.priority || "update").toLowerCase();
 
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+              return (
+                <article className="ann-card" key={item.id}>
+                  <div className="ann-card-top">
+                    <div className="ann-badges">
+                      <span className={`ann-badge ${priorityClass}`}>
+                        {priorityClass === "important" ? "⚠ " : "🚀 "}
+                        {item.priority}
+                      </span>
+                      {item.isNew && <span className="ann-badge-new">New</span>}
+                    </div>
+                    <div className="ann-meta">
+                      <span>{item.date}</span>
+                      <span>•</span>
+                      <span>◷ {item.readTime}</span>
+                    </div>
+                  </div>
+
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+
+                  <div className="ann-card-footer">
+                    <div className="ann-tags">
+                      {item.tags.map((tag) => (
+                        <span className="ann-tag" key={tag}>#{tag}</span>
+                      ))}
+                    </div>
+
+                    <div className="ann-footer-actions">
+                      <button type="button" className="ann-read-link">
+                        Read full update →
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })
+          )}
+        </div>
       </section>
     </Layout>
   );
 }
+
 function AboutSRS({ user, navigate, logout }) {
   const features = [
     {
-      icon: "🚀",
       title: "Create Projects",
-      description: "Start and manage your software projects."
+      desc: "Start and manage your software projects in one collaborative workspace.",
+      icon: "🚀",
     },
     {
-      icon: "🤖",
       title: "AI-Guided Requirements",
-      description: "Get smart suggestions and clarify requirements."
+      desc: "Get smart suggestions and clarify requirements through guided discovery.",
+      icon: "🤖",
     },
     {
-      icon: "📄",
       title: "Generate SRS Documents",
-      description: "Create professional Software Requirements Specification documents."
+      desc: "Generate professional Software Requirements Specification documents.",
+      icon: "📄",
     },
     {
-      icon: "📥",
       title: "Export Documents",
-      description: "Download documents in PDF and DOCX formats."
+      desc: "Download documents instantly in polished PDF and DOCX formats.",
+      icon: "📥",
     },
     {
-      icon: "📁",
       title: "Google Drive Integration",
-      description: "Export documents directly to Google Drive."
+      desc: "Export and sync SRS documents directly to Google Drive.",
+      icon: "📁",
     },
     {
-      icon: "📅",
       title: "Google Calendar Integration",
-      description: "Manage project deadlines through calendar events."
+      desc: "Manage project deadlines through synced calendar events.",
+      icon: "📅",
     },
     {
-      icon: "📊",
       title: "Project Management",
-      description: "Track project details, technologies and progress."
+      desc: "Track project details, versions, technologies, and status.",
+      icon: "📊",
     },
     {
-      icon: "🎧",
       title: "Support Centre",
-      description: "Get assistance whenever you need it."
-    }
+      desc: "Get instant guidance and developer support whenever you need it.",
+      icon: "🎧",
+    },
   ];
 
-  return (
+return (
     <Layout user={user} page="about" navigate={navigate} logout={logout}>
-      <section className="content about-page">
-
-        <div className="about-hero">
-          <div>
-            <small style={{ color: "#d9d0ff" }}>GET TO KNOW US</small>
-            <h1>About SRS AI</h1>
-            <h2>Your Smart Software Requirements Assistant</h2>
+      <section className="content about-content">
+        {/* Top Purple Hero Banner */}
+      <div
+  className="about-hero-card"
+  style={{ minHeight: "340px", padding: "64px 56px", alignItems: "center" }}
+>
+          <div className="about-hero-text">
+            <span className="about-hero-pill">✦ GET TO KNOW US</span>
+            <h1>
+              About SRS AI <span className="hero-sparkle">✦</span>
+            </h1>
+            <h3>Your Smart Software Requirements Assistant</h3>
             <p>
-              SRS AI is an AI-powered platform designed to simplify
-              and improve the software requirements planning process.
+              SRS AI is an AI-powered platform designed to simplify and improve the
+              software requirements planning process.
             </p>
+            <div className="about-hero-tags">
+              <span className="about-hero-tag">⚡ AI-Powered</span>
+              <span className="about-hero-tag">📄 SRS Generator</span>
+            </div>
           </div>
-          <div className="about-hero-icon">🤖</div>
+
+          <div className="about-hero-icon-circle" aria-hidden="true">
+            🤖
+          </div>
         </div>
 
+        {/* Our Purpose & Why SRS AI */}
         <div className="about-intro-grid">
-          <div className="panel padded about-info-card">
-            <span className="about-big-icon">🎯</span>
+          <article className="about-intro-card">
+            <span className="about-intro-icon target-tint">🎯</span>
             <h2>Our Purpose</h2>
             <p>
-              To make software requirements planning easier,
-              more organized and more efficient for students,
-              developers and project teams.
+              To make software requirements planning easier, more organized and
+              more efficient for students, developers and project teams.
             </p>
-          </div>
+          </article>
 
-          <div className="panel padded about-info-card">
-            <span className="about-big-icon">⭐</span>
+          <article className="about-intro-card">
+            <span className="about-intro-icon star-tint">⭐</span>
             <h2>Why SRS AI?</h2>
             <p>
-              Creating clear and professional SRS documents can be
-              time-consuming. SRS AI helps users collect, clarify
-              and document requirements with AI assistance.
+              Creating clear and professional SRS documents can be time-consuming.
+              SRS AI helps users collect, clarify and document requirements with
+              AI assistance.
             </p>
-          </div>
+          </article>
         </div>
 
-        <div className="panel padded about-features">
-          <h2>✨ Key Features</h2>
+        {/* Key Features Section */}
+        <div className="about-panel features-panel">
+          <div className="about-header">
+            <div className="title-row">
+              <h2>
+                Key Features <span className="title-sparkle">✦</span>
+              </h2>
+            </div>
+            <p className="subtitle">
+              Everything you need to take a software idea from initial concept to a production-ready SRS.
+            </p>
+          </div>
 
-          <div className="about-features-grid">
-            {features.map((feature, index) => (
-              <div className="about-feature-card" key={index}>
-                <span>{feature.icon}</span>
-                <div>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.description}</p>
+          <div className="features-grid">
+            {features.map((feat) => (
+              <article key={feat.title} className="feature-card">
+                <span className="feature-icon-box">{feat.icon}</span>
+                <div className="feature-info">
+                  <h3>{feat.title}</h3>
+                  <p>{feat.desc}</p>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
-<div className="about-bottom-grid">
-  <div className="about-bottom-card">
-    <h2 style={{ color: "#19152e" }}>
-      👥 Who Can Use SRS AI?
-    </h2>
-    <p style={{ color: "#4b465e" }}>
-      Students, developers, project teams and anyone
-      planning a software application.
-    </p>
-  </div>
 
-  <div className="about-bottom-card">
-    <h2 style={{ color: "#19152e" }}>
-      🏆 Our Goal
-    </h2>
-    <p style={{ color: "#4b465e" }}>
-      Make software requirements planning easier,
-      smarter and more efficient.
-    </p>
-  </div>
+        {/* Lower Cards Section */}
+        <div className="about-bottom-grid">
+          <article className="bottom-card">
+            <span className="about-pill people-badge">👥 People & Teams</span>
+            <h2>Who Can Use SRS AI?</h2>
+            <p>
+              Students, developers, project teams, and anyone planning a software application.
+            </p>
+          </article>
 
-  <div className="about-brand-card">
-    <h2>SRS AI</h2>
-    <p style={{ color: "#eeeaff" }}>Build Better. Plan Smarter.</p>
-    <span>Version 1.0.0</span>
-  </div>
-</div>
-
+          <article className="bottom-card">
+            <span className="about-pill goal-badge">🏆 Vision</span>
+            <h2>Our Goal</h2>
+            <p>
+              Make software requirements planning easier, smarter, and more efficient.
+            </p>
+          </article>
+<article className="bottom-card branding-card">
+            <h2>SRS AI</h2>
+            <p className="branding-tagline">Build Better. Plan Smarter.</p>
+            <span className="version-pill">Version 1.0.0</span>
+          </article>
+        </div>
       </section>
     </Layout>
   );
@@ -4789,132 +5786,237 @@ const updateAdminTicketPriority = async (priority) => {
 )}
     </>
   )}
-</section>
-        <section className="panel padded">
-        {selectedTicket ? (
-  <>
-    <button
-     className="primary-btn"
-      onClick={() => setSelectedTicket(null)}
-    >
-      ← Back to Tickets
-    </button>
-
-    <h2>{selectedTicket.subject}</h2>
-    <p>Ticket #{selectedTicket.id}</p>
-    <p>Status: {selectedTicket.status}</p>
-    <label>
-  Update Status
-  <select
-    value={selectedTicket.status}
-    onChange={(e) => updateAdminTicketStatus(e.target.value)}
-  >
-    <option value="Pending">Pending</option>
-    <option value="In Progress">In Progress</option>
-    <option value="Resolved">Resolved</option>
-    <option value="Closed">Closed</option>
-  </select>
-</label>
-    <p>Priority: {selectedTicket.priority}</p>
-<label>
-  Update Priority
-  <select
-    value={selectedTicket.priority}
-    onChange={(e) => updateAdminTicketPriority(e.target.value)}
-  >
-    <option value="Low">Low</option>
-    <option value="Medium">Medium</option>
-    <option value="High">High</option>
-    <option value="Urgent">Urgent</option>
-  </select>
-</label>
-    <div className="ticket-description">
-  <h3>Developer's Message</h3>
-  <p>{selectedTicket.description}</p>
-</div>
-<div className="conversation-messages">
- 
-  <h3>Conversation History</h3>
-
-  {(selectedTicket.replies || []).map((reply) => (
-    <div
-      className={`conversation-message ${
-        reply.sender_type === "admin"
-          ? "admin-message"
-          : "user-message"
-      }`}
-      key={reply.id}
-    >
-      <strong>
-        {reply.sender_type === "admin" ? "Support Team" : "Developer"}
-      </strong>
-
-      <p>{reply.message}</p>
-    </div>
-  ))}
-</div>
-<form onSubmit={sendAdminReply} className="conversation-reply">
-  <textarea
-    rows={3}
-placeholder="Reply to the user..."    value={replyMessage}
-    onChange={(e) => setReplyMessage(e.target.value)}
-    required
-  />
-
-  <button
-    type="submit"
-    className="primary-btn"
-    disabled={sendingReply}
-  >
-    {sendingReply ? "Sending..." : "Send Reply"}
-  </button>
-</form>
-  </>
-) : (
-  <h2>All Support Tickets</h2>
-)}
-
-        {message && <div className="message notice">{message}</div>}
-{!selectedTicket && (
-  <>
-    {loading ? (
-      <p>Loading tickets...</p>
-    ) : tickets.length === 0 ? (
-      <p>No support tickets found.</p>
-    ) : (
-      tickets.map((ticket) => (
-        <div
-          className="admin-ticket-card"
-          key={ticket.id}
-          onClick={() => openAdminTicket(ticket.id)}
-          style={{ cursor: "pointer" }}
+  </section>
+<section className="panel padded td-shell">
+  {selectedTicket ? (
+    <>
+      <div className="td-topbar">
+        <button
+          type="button"
+          className="td-back-btn"
+          onClick={() => setSelectedTicket(null)}
         >
-          <div className="admin-ticket-header">
-            <div>
-              <h3>{ticket.subject}</h3>
-              <p>Ticket #{ticket.id}</p>
+          ← Back to Tickets
+        </button>
+
+        <div className="td-title-row">
+          <div>
+            <h2>{selectedTicket.subject}</h2>
+            <p className="td-subtitle">
+              <span>{selectedTicket.category || "General Support"}</span>
+              <span>•</span>
+              <span
+                className={`td-priority-pill priority-${(
+                  selectedTicket.priority || "medium"
+                ).toLowerCase()}`}
+              >
+                {selectedTicket.priority} Priority
+              </span>
+            </p>
+          </div>
+
+          <span
+            className={`td-status-pill status-${(
+              selectedTicket.status || "pending"
+            )
+              .toLowerCase()
+              .replace(/\s+/g, "-")}`}
+          >
+            {selectedTicket.status}
+          </span>
+        </div>
+      </div>
+
+      {message && <div className="message notice">{message}</div>}
+
+      <div className="td-grid">
+        {/* Left: Conversation Thread + Inline Reply */}
+        <div className="td-main">
+          <div className="td-thread">
+            <div className="td-msg td-msg-user">
+              <div className="td-msg-head">
+                <div className="td-avatar td-avatar-user">
+                  {(selectedTicket.users?.name || "U")
+                    .split(" ")
+                    .map((w) => w[0])
+                    .join("")
+                    .slice(0, 2)
+                    .toUpperCase()}
+                </div>
+                <div>
+                  <strong>{selectedTicket.users?.name || "Developer"}</strong>
+                  <small>Original Request</small>
+                </div>
+              </div>
+              <p>{selectedTicket.description}</p>
             </div>
 
-            <span className="ticket-status">{ticket.status}</span>
+            {(selectedTicket.replies || []).map((reply) => {
+              const isAdmin = reply.sender_type === "admin";
+              return (
+                <div
+                  className={`td-msg ${isAdmin ? "td-msg-admin" : "td-msg-user"}`}
+                  key={reply.id}
+                >
+                  <div className="td-msg-head">
+                    <div
+                      className={`td-avatar ${
+                        isAdmin ? "td-avatar-admin" : "td-avatar-user"
+                      }`}
+                    >
+                      {isAdmin ? "🎧" : "U"}
+                    </div>
+                    <div>
+                      <strong>
+                        {isAdmin ? "Support Team" : selectedTicket.users?.name || "Developer"}
+                      </strong>
+                      <small>{isAdmin ? "Support Agent" : "User Reply"}</small>
+                    </div>
+                  </div>
+                  <p>{reply.message}</p>
+                </div>
+              );
+            })}
           </div>
 
-          <div className="admin-ticket-user">
-            <strong>{ticket.users?.name || "Unknown User"}</strong>
-            <span>{ticket.users?.email || "No email"}</span>
-          </div>
-
-          <div className="admin-ticket-details">
-            <span>{ticket.category}</span>
-            <span>{ticket.priority} Priority</span>
-          </div>
+          <form onSubmit={sendAdminReply} className="td-reply-box">
+            <input
+              type="text"
+              placeholder="Write your reply..."
+              value={replyMessage}
+              onChange={(e) => setReplyMessage(e.target.value)}
+              required
+            />
+            <button
+              type="submit"
+              className="td-send-btn"
+              disabled={sendingReply}
+            >
+              {sendingReply ? "Sending..." : "Send Reply"}
+            </button>
+          </form>
         </div>
-      ))
-    )}
-  </>
-)}
-        </section>
+
+        {/* Right: Ticket Details Sidebar */}
+        <aside className="td-sidebar">
+          <h3>Ticket Details</h3>
+
+          <div className="td-detail-row">
+            <span>Ticket ID</span>
+            <strong>#{selectedTicket.id}</strong>
+          </div>
+
+          <div className="td-detail-row">
+            <span>Category</span>
+            <strong>{selectedTicket.category || "General"}</strong>
+          </div>
+
+          <div className="td-detail-row">
+            <span>User</span>
+            <strong>{selectedTicket.users?.name || "Unknown User"}</strong>
+          </div>
+
+          <div className="td-detail-row">
+            <span>Email</span>
+            <strong className="td-email">
+              {selectedTicket.users?.email || "No email"}
+            </strong>
+          </div>
+
+          <div className="td-divider" />
+
+          <label className="td-field">
+            <span>Update Status</span>
+            <select
+              value={selectedTicket.status}
+              onChange={(e) => updateAdminTicketStatus(e.target.value)}
+            >
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </label>
+
+          <label className="td-field">
+            <span>Update Priority</span>
+            <select
+              value={selectedTicket.priority}
+              onChange={(e) => updateAdminTicketPriority(e.target.value)}
+            >
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Urgent">Urgent</option>
+            </select>
+          </label>
+        </aside>
+      </div>
+    </>
+  ) : (
+    <>
+      <div className="td-list-head">
+        <div>
+          <h2>All Support Tickets</h2>
+          <p>Review, prioritize, and respond to incoming developer requests.</p>
+        </div>
+        <span className="td-count-badge">{tickets.length} Total</span>
+      </div>
+
+      {message && <div className="message notice">{message}</div>}
+
+      <div className="td-ticket-list">
+        {loading ? (
+          <p className="td-muted">Loading tickets...</p>
+        ) : tickets.length === 0 ? (
+          <p className="td-muted">No support tickets found.</p>
+        ) : (
+          tickets.map((ticket) => (
+            <div
+              className="td-ticket-card"
+              key={ticket.id}
+              onClick={() => openAdminTicket(ticket.id)}
+            >
+              <div className="td-ticket-card-left">
+                <div className="td-ticket-card-title">
+                  <h3>{ticket.subject}</h3>
+                  <span className="td-ticket-id">#{ticket.id}</span>
+                </div>
+                <div className="td-ticket-meta">
+                  <span>{ticket.users?.name || "Unknown User"}</span>
+                  <span>•</span>
+                  <span>{ticket.category || "General"}</span>
+                </div>
+              </div>
+
+              <div className="td-ticket-card-right">
+                <span
+                  className={`td-status-pill status-${(
+                    ticket.status || "pending"
+                  )
+                    .toLowerCase()
+                    .replace(/\s+/g, "-")}`}
+                >
+                  {ticket.status}
+                </span>
+                <span
+                  className={`td-priority-pill priority-${(
+                    ticket.priority || "medium"
+                  ).toLowerCase()}`}
+                >
+                  {ticket.priority} Priority
+                </span>
+                <span className="td-chevron" aria-hidden="true">›</span>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </>
+  )}
       </section>
-    </Layout>
+    </section>
+  </Layout>
   );
 }
 function Modal({ title, onClose, children }) { return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal" onMouseDown={(event) => event.stopPropagation()}><div className="section-head"><h2>{title}</h2><button className="icon-btn" onClick={onClose}>×</button></div>{children}</div></div>; }
