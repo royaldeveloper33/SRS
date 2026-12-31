@@ -4,6 +4,31 @@ import "./App.css";
 import "./theme.css";
 
 const token = () => sessionStorage.getItem("srs-token");
+const readAccountRegistry = () => {
+  try {
+    const accounts = JSON.parse(sessionStorage.getItem("srs-accounts") || "[]");
+    return Array.isArray(accounts) ? accounts : [];
+  } catch (error) {
+    console.error("Unable to read saved accounts:", error);
+    return [];
+  }
+};
+const saveAccountRegistry = (value) => {
+  const accounts = readAccountRegistry();
+  const next = [
+    value,
+    ...accounts.filter((account) => account.user?.id !== value.user?.id)
+  ];
+  sessionStorage.setItem("srs-accounts", JSON.stringify(next));
+  return next;
+};
+const removeAccountFromRegistry = (accountId) => {
+  const next = readAccountRegistry().filter(
+    (account) => account.user?.id !== accountId
+  );
+  sessionStorage.setItem("srs-accounts", JSON.stringify(next));
+  return next;
+};
 const apiBase = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 const api = async (path, options = {}) => {
   const headers = { ...(options.body ? { "Content-Type": "application/json" } : {}), ...(token() ? { Authorization: `Bearer ${token()}` } : {}), ...(options.headers || {}) };
@@ -838,6 +863,8 @@ const PAGE_HEADERS = {
   },
   "admin-support": {
   },
+  practice: {
+  },
 };
 function Layout({ page, navigate, user, logout, theme, changeTheme, children }) {
 
@@ -846,6 +873,117 @@ function Layout({ page, navigate, user, logout, theme, changeTheme, children }) 
   const [currentTheme, setCurrentTheme] = useState(
     () => localStorage.getItem("srs-theme") || theme || "light"
   );
+  const [profileMenuOpen, setProfileMenuOpen] = useState(
+    () => sessionStorage.getItem("srs-profile-menu-open") === "true"
+  );
+  const [accountPanelOpen, setAccountPanelOpen] = useState(false);
+  const [switchPanelOpen, setSwitchPanelOpen] = useState(false);
+  const [accountDetails, setAccountDetails] = useState(null);
+  const [accountError, setAccountError] = useState("");
+  const [switchError, setSwitchError] = useState("");
+  const [switchingAccount, setSwitchingAccount] = useState(false);
+  const [availableAccounts, setAvailableAccounts] = useState(readAccountRegistry);
+  const [addAccountOpen, setAddAccountOpen] = useState(false);
+  const [addAccountForm, setAddAccountForm] = useState({ email: "", password: "" });
+  const [addAccountError, setAddAccountError] = useState("");
+  const [addingAccount, setAddingAccount] = useState(false);
+  const profileMenuRef = useRef(null);
+  const menuAccounts = [
+    { token: token(), user },
+    ...availableAccounts.filter((account) => account.user?.id !== user.id)
+  ];
+
+  useEffect(() => {
+    if (!profileMenuOpen) return undefined;
+
+    const closeOnOutsideClick = (event) => {
+      if (!profileMenuRef.current?.contains(event.target)) {
+        setProfileMenuOpen(false);
+        sessionStorage.setItem("srs-profile-menu-open", "false");
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, [profileMenuOpen]);
+
+  useEffect(() => {
+    setAccountDetails(null);
+    setAccountError("");
+  }, [user.id]);
+
+  const showAccountDetails = async () => {
+    setAccountPanelOpen((current) => !current);
+    setSwitchPanelOpen(false);
+    setAccountError("");
+
+    if (accountDetails) return;
+
+    try {
+      setAccountDetails(await api("/api/me"));
+    } catch (err) {
+      setAccountError(err.message || "Unable to load account details");
+    }
+  };
+
+  const addAccount = async (event) => {
+    event.preventDefault();
+    setAddingAccount(true);
+    setAddAccountError("");
+
+    try {
+      const result = await api("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          email: addAccountForm.email.trim(),
+          password: addAccountForm.password
+        })
+      });
+      const nextAccounts = saveAccountRegistry(result);
+      setAvailableAccounts(nextAccounts);
+      setAddAccountForm({ email: "", password: "" });
+      setAddAccountOpen(false);
+    } catch (err) {
+      setAddAccountError(err.message || "Unable to add account");
+    } finally {
+      setAddingAccount(false);
+    }
+  };
+
+  const showSwitchAccounts = () => {
+    setSwitchPanelOpen((current) => !current);
+    setAccountPanelOpen(false);
+    setSwitchError("");
+  };
+
+  const switchAccount = async (account) => {
+    if (account.user?.id === user.id || switchingAccount) return;
+
+    setSwitchingAccount(true);
+    setSwitchError("");
+
+    try {
+      const result = await api("/api/auth/switch-account", {
+        method: "POST",
+        body: JSON.stringify({ token: account.token })
+      });
+      const nextAccounts = saveAccountRegistry(result);
+      sessionStorage.setItem("srs-token", result.token);
+      sessionStorage.setItem("srs-session", JSON.stringify(result.user));
+      setAvailableAccounts(nextAccounts);
+      window.dispatchEvent(new CustomEvent("srs-account-switched", { detail: result }));
+      window.location.reload();
+    } catch (err) {
+      setSwitchError(err.message || "Unable to switch accounts");
+    } finally {
+      setSwitchingAccount(false);
+    }
+  };
+
+  const removeAccount = (account) => {
+    if (account.user?.id === user.id) return;
+    setAvailableAccounts(removeAccountFromRegistry(account.user?.id));
+  };
 
 const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef(null);
@@ -1014,8 +1152,28 @@ const [searchQuery, setSearchQuery] = useState("");
               )}
             </button>
 
+<<<<<<< HEAD
             <details className="topbar-profile">
               <summary className="topbar-avatar-only" aria-label={`Profile: ${user.name}`}>
+=======
+            <details
+              ref={profileMenuRef}
+              className="topbar-profile"
+              open={profileMenuOpen}
+            >
+              <summary
+                aria-label={`Profile: ${user.name}`}
+                aria-expanded={profileMenuOpen}
+                onClick={(event) => {
+                  event.preventDefault();
+                  setProfileMenuOpen((current) => {
+                    const next = !current;
+                    sessionStorage.setItem("srs-profile-menu-open", String(next));
+                    return next;
+                  });
+                }}
+              >
+>>>>>>> 5ce2e63da3fc12b20f29086f620c9cebfaaf218c
                 <span
                   className="topbar-avatar"
                   style={{ backgroundImage: profileGradient(user.id ?? user.email ?? user.name) }}
@@ -1042,6 +1200,7 @@ const [searchQuery, setSearchQuery] = useState("");
                   </div>
                 </div>
 
+<<<<<<< HEAD
                 <div className="profile-dropdown-divider" />
 
                 <button
@@ -1120,6 +1279,112 @@ const [searchQuery, setSearchQuery] = useState("");
                   </svg>
                   Sign out
                 </button>
+=======
+                <button type="button" onClick={() => navigate("settings")}>Settings</button>
+                <button type="button" onClick={showAccountDetails}>Account</button>
+                {accountPanelOpen && (
+                  <div className="profile-menu-panel">
+                    {accountError ? (
+                      <span>{accountError}</span>
+                    ) : accountDetails ? (
+                      <>
+                        <b>{accountDetails.name}</b>
+                        <span>{accountDetails.email}</span>
+                        {accountDetails.created_at && (
+                          <span>Created {date(accountDetails.created_at)}</span>
+                        )}
+                        {accountDetails.last_login_at && (
+                          <span>Last login {date(accountDetails.last_login_at)}</span>
+                        )}
+                        {accountDetails.google_email && (
+                          <span>Google {accountDetails.google_email}</span>
+                        )}
+                      </>
+                    ) : (
+                      <span>Loading account details...</span>
+                    )}
+                    <button
+                      type="button"
+                      className="profile-menu-add-btn"
+                      onClick={() => setAddAccountOpen((current) => !current)}
+                    >
+                      Add Another Account
+                    </button>
+                    {addAccountOpen && (
+                      <form className="profile-add-account-form" onSubmit={addAccount}>
+                        <label>
+                          Email
+                          <input
+                            type="email"
+                            required
+                            autoComplete="username"
+                            value={addAccountForm.email}
+                            onChange={(event) =>
+                              setAddAccountForm((current) => ({
+                                ...current,
+                                email: event.target.value
+                              }))
+                            }
+                          />
+                        </label>
+                        <label>
+                          Password
+                          <input
+                            type="password"
+                            required
+                            autoComplete="current-password"
+                            value={addAccountForm.password}
+                            onChange={(event) =>
+                              setAddAccountForm((current) => ({
+                                ...current,
+                                password: event.target.value
+                              }))
+                            }
+                          />
+                        </label>
+                        {addAccountError && <span>{addAccountError}</span>}
+                        <button type="submit" disabled={addingAccount}>
+                          {addingAccount ? "Adding account..." : "Add account"}
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                )}
+                <button type="button" onClick={showSwitchAccounts}>Switch Account</button>
+                {switchPanelOpen && (
+                  <div className="profile-menu-panel">
+                    <b>Available accounts</b>
+                    {menuAccounts.map((account) => (
+                      <div
+                        className="profile-account-row"
+                        key={account.user?.id || account.user?.email}
+                      >
+                        <button
+                          type="button"
+                          disabled={switchingAccount || account.user?.id === user.id}
+                          onClick={() => switchAccount(account)}
+                        >
+                          {account.user?.name || account.user?.email}
+                          <small>{account.user?.email}</small>
+                        </button>
+                        {account.user?.id !== user.id && (
+                          <button
+                            type="button"
+                            className="profile-account-remove"
+                            aria-label={`Remove ${account.user?.email}`}
+                            onClick={() => removeAccount(account)}
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                    {switchError && <span>{switchError}</span>}
+                  </div>
+                )}
+                <button type="button" onClick={() => navigate("practice")}>Practice</button>
+                <button type="button" onClick={logout}>Sign out</button>
+>>>>>>> 5ce2e63da3fc12b20f29086f620c9cebfaaf218c
               </div>
             </details>
           </div>
@@ -1223,6 +1488,7 @@ useEffect(() => {
   const [form, setForm] = useState({ name: "", clientIdea: "", client_name: "", deadline: "", projectType: "Web application" });
   const [creating, setCreating] = useState(false);
   const [createStep, setCreateStep] = useState(0);
+  const [overviewSection, setOverviewSection] = useState("all");
 
   const load = useCallback(async () => {
     try {
@@ -1279,6 +1545,28 @@ const create = async (event) => {
       ? "Due today"
       : `Due in ${days} days`;
   };
+
+  const action = async (project, actionName) => {
+    try {
+      if (actionName === "duplicate") {
+        const duplicate = await api(`/api/projects/${project.id}/duplicate`, { method: "POST" });
+        openProject(duplicate.id);
+        return;
+      }
+
+      await api(`/api/projects/${project.id}/${actionName}`, { method: "POST" });
+      await load();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const overviewProjects =
+    overviewSection === "favorite"
+      ? projects.filter((project) => project.is_favorite)
+      : overviewSection === "archive"
+        ? projects.filter((project) => project.status === "archived")
+        : projects.filter((project) => project.status !== "archived").slice(0, 4);
 
   const activeProjects = projects.filter((project) => !["complete", "archived"].includes(project.status)).length;
   const approvedProjects = projects.filter((project) => project.status === "complete").length;
@@ -1752,10 +2040,32 @@ const handleQuickStart = () => {
             <h2>Quick project tools</h2>
             <p>Keep important projects organised and on schedule.</p>
           </div>
+          <div className="overview-section-actions" aria-label="Project overview sections">
+            <button
+              type="button"
+              className={`overview-section-btn ${overviewSection === "favorite" ? "active" : ""}`}
+              aria-pressed={overviewSection === "favorite"}
+              onClick={() =>
+                setOverviewSection((current) => current === "favorite" ? "all" : "favorite")
+              }
+            >
+              Favorite
+            </button>
+            <button
+              type="button"
+              className={`overview-section-btn ${overviewSection === "archive" ? "active" : ""}`}
+              aria-pressed={overviewSection === "archive"}
+              onClick={() =>
+                setOverviewSection((current) => current === "archive" ? "all" : "archive")
+              }
+            >
+              Archive
+            </button>
+          </div>
         </div>
-        {projects.length ? (
+        {overviewProjects.length ? (
           <div className="overview-list">
-            {projects.slice(0, 4).map((project) => (
+            {overviewProjects.map((project) => (
               <article key={project.id} className="overview-item">
                 <button className="overview-main" onClick={() => openProject(project.id)}>
                   <i style={{ background: project.color || projectIconColor(project.id) }}>
@@ -1770,14 +2080,25 @@ const handleQuickStart = () => {
                 </button>
                 <span className={`overview-status ${project.status}`}>{project.status.replace("_", " ")}</span>
                 <div className="overview-actions">
-                  <button title="Favorite" onClick={() => action(project, "favorite")}>
+                  <button
+                    type="button"
+                    className={project.is_favorite ? "favorite-active" : ""}
+                    title={project.is_favorite ? "Remove from Favorites" : "Add to Favorites"}
+                    aria-pressed={project.is_favorite}
+                    onClick={() => action(project, "favorite")}
+                  >
                     {project.is_favorite ? "★" : "☆"}
                   </button>
                   <button title="Duplicate" onClick={() => action(project, "duplicate")}>
                     ⧉
                   </button>
-                  <button title="Archive" onClick={() => action(project, "archive")}>
-                    ⌑
+                  <button
+                    title={project.status === "archived" ? "Restore" : "Archive"}
+                    onClick={() =>
+                      action(project, project.status === "archived" ? "restore" : "archive")
+                    }
+                  >
+                    {project.status === "archived" ? "↩" : "⌑"}
                   </button>
                 </div>
               </article>
@@ -1785,8 +2106,20 @@ const handleQuickStart = () => {
           </div>
         ) : (
           <div className="empty">
-            <b>No projects yet</b>
-            <span>Create your first project to use these tools.</span>
+            <b>
+              {overviewSection === "favorite"
+                ? "No favorite projects"
+                : overviewSection === "archive"
+                  ? "No archived projects"
+                  : "No projects yet"}
+            </b>
+            <span>
+              {overviewSection === "favorite"
+                ? "Favorite a project to see it here."
+                : overviewSection === "archive"
+                  ? "Archived projects will appear here."
+                  : "Create your first project to use these tools."}
+            </span>
           </div>
         )}
       </section>
@@ -4099,7 +4432,18 @@ const renderIcon = (cls) => {
       <section className="content notifications-page">
         <div className="welcome">
           <div>
+<<<<<<< HEAD
             <small className="notif-eyebrow">YOUR WORKSPACE</small>
+=======
+            <button
+              type="button"
+              className="notification-back-btn"
+              onClick={() => navigate("dashboard")}
+            >
+              ← Back to Dashboard
+            </button>
+            <small>YOUR WORKSPACE</small>
+>>>>>>> 5ce2e63da3fc12b20f29086f620c9cebfaaf218c
             <h1>Notification History</h1>
             <p>Review recent activity, alerts, and updates across your workspace.</p>
           </div>
@@ -4850,6 +5194,16 @@ const focusTicketForm = () => {
     </Layout>
   );
 }
+<<<<<<< HEAD
+=======
+function Practice({ user, navigate, logout }) {
+  return (
+    <Layout user={user} page="practice" navigate={navigate} logout={logout}>
+      <section className="content" />
+    </Layout>
+  );
+}
+>>>>>>> 5ce2e63da3fc12b20f29086f620c9cebfaaf218c
 function Announcements({ user, navigate, logout }) {
   const announcements = [
     {
@@ -6066,16 +6420,28 @@ export default function App() {
   const [welcomePercent, setWelcomePercent] = useState(0);
 
   const login = (value) => {
+    saveAccountRegistry(value);
     sessionStorage.setItem("srs-token", value.token);
     sessionStorage.setItem("srs-session", JSON.stringify(value.user));
     setSession(value.user);
   };
+
+  useEffect(() => {
+    const handleAccountSwitch = (event) => {
+      const result = event.detail;
+      if (result?.user) setSession(result.user);
+    };
+
+    window.addEventListener("srs-account-switched", handleAccountSwitch);
+    return () => window.removeEventListener("srs-account-switched", handleAccountSwitch);
+  }, []);
 
   const logout = () => {
     if (!window.confirm("Log out of SRS AI? You can sign back in any time.")) return;
     sessionStorage.removeItem("srs-token");
     sessionStorage.removeItem("srs-session");
     sessionStorage.removeItem("showWelcomeScreen");
+    sessionStorage.removeItem("srs-profile-menu-open");
     setShowWelcome(false);
     setSession(null);
   };
@@ -6177,6 +6543,7 @@ export default function App() {
   if (page === "templates") return <Templates user={session} navigate={navigate} logout={logout} />;
   if (page === "settings") return <Settings user={session} setUser={setSession} navigate={navigate} logout={logout} />;
   if (page === "notifications") return <NotificationHistory user={session} navigate={navigate} logout={logout} />;
+  if (page === "practice") return <Practice user={session} navigate={navigate} logout={logout} />;
   if (page === "announcements") return <Announcements user={session} navigate={navigate} logout={logout} />;
   if (page === "about") return <AboutSRS user={session} navigate={navigate} logout={logout} />;
   if (page === "help") return <HelpSupport user={session} navigate={navigate} logout={logout} />;
