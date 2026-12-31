@@ -1152,28 +1152,8 @@ const [searchQuery, setSearchQuery] = useState("");
               )}
             </button>
 
-<<<<<<< HEAD
             <details className="topbar-profile">
-              <summary className="topbar-avatar-only" aria-label={`Profile: ${user.name}`}>
-=======
-            <details
-              ref={profileMenuRef}
-              className="topbar-profile"
-              open={profileMenuOpen}
-            >
-              <summary
-                aria-label={`Profile: ${user.name}`}
-                aria-expanded={profileMenuOpen}
-                onClick={(event) => {
-                  event.preventDefault();
-                  setProfileMenuOpen((current) => {
-                    const next = !current;
-                    sessionStorage.setItem("srs-profile-menu-open", String(next));
-                    return next;
-                  });
-                }}
-              >
->>>>>>> 5ce2e63da3fc12b20f29086f620c9cebfaaf218c
+              <summary aria-label={`Profile: ${user.name}`}>
                 <span
                   className="topbar-avatar"
                   style={{ backgroundImage: profileGradient(user.id ?? user.email ?? user.name) }}
@@ -1200,7 +1180,6 @@ const [searchQuery, setSearchQuery] = useState("");
                   </div>
                 </div>
 
-<<<<<<< HEAD
                 <div className="profile-dropdown-divider" />
 
                 <button
@@ -1237,154 +1216,21 @@ const [searchQuery, setSearchQuery] = useState("");
 
                 <div className="profile-dropdown-divider" />
 
-                <button
-                  type="button"
-                  className="profile-dropdown-item"
-                  onClick={() => navigate("settings")}
-                >
-                  <svg
-                    width="17"
-                    height="17"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="12" cy="12" r="3" />
-                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
-                  </svg>
-                  Settings
-                </button>
-
-                <button
-                  type="button"
-                  className="profile-dropdown-item is-danger"
-                  onClick={logout}
-                >
-                  <svg
-                    width="17"
-                    height="17"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                    <polyline points="16 17 21 12 16 7" />
-                    <line x1="21" y1="12" x2="9" y2="12" />
-                  </svg>
-                  Sign out
-                </button>
-=======
-                <button type="button" onClick={() => navigate("settings")}>Settings</button>
-                <button type="button" onClick={showAccountDetails}>Account</button>
-                {accountPanelOpen && (
-                  <div className="profile-menu-panel">
-                    {accountError ? (
-                      <span>{accountError}</span>
-                    ) : accountDetails ? (
-                      <>
-                        <b>{accountDetails.name}</b>
-                        <span>{accountDetails.email}</span>
-                        {accountDetails.created_at && (
-                          <span>Created {date(accountDetails.created_at)}</span>
-                        )}
-                        {accountDetails.last_login_at && (
-                          <span>Last login {date(accountDetails.last_login_at)}</span>
-                        )}
-                        {accountDetails.google_email && (
-                          <span>Google {accountDetails.google_email}</span>
-                        )}
-                      </>
-                    ) : (
-                      <span>Loading account details...</span>
-                    )}
                     <button
                       type="button"
-                      className="profile-menu-add-btn"
-                      onClick={() => setAddAccountOpen((current) => !current)}
+                      className={`dropdown-theme-btn ${currentTheme === "dark" ? "active" : ""}`}
+                      onClick={() => handleTopbarThemeChange("dark")}
                     >
-                      Add Another Account
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                      </svg>
+                      <span>Dark Mode</span>
                     </button>
-                    {addAccountOpen && (
-                      <form className="profile-add-account-form" onSubmit={addAccount}>
-                        <label>
-                          Email
-                          <input
-                            type="email"
-                            required
-                            autoComplete="username"
-                            value={addAccountForm.email}
-                            onChange={(event) =>
-                              setAddAccountForm((current) => ({
-                                ...current,
-                                email: event.target.value
-                              }))
-                            }
-                          />
-                        </label>
-                        <label>
-                          Password
-                          <input
-                            type="password"
-                            required
-                            autoComplete="current-password"
-                            value={addAccountForm.password}
-                            onChange={(event) =>
-                              setAddAccountForm((current) => ({
-                                ...current,
-                                password: event.target.value
-                              }))
-                            }
-                          />
-                        </label>
-                        {addAccountError && <span>{addAccountError}</span>}
-                        <button type="submit" disabled={addingAccount}>
-                          {addingAccount ? "Adding account..." : "Add account"}
-                        </button>
-                      </form>
-                    )}
                   </div>
-                )}
-                <button type="button" onClick={showSwitchAccounts}>Switch Account</button>
-                {switchPanelOpen && (
-                  <div className="profile-menu-panel">
-                    <b>Available accounts</b>
-                    {menuAccounts.map((account) => (
-                      <div
-                        className="profile-account-row"
-                        key={account.user?.id || account.user?.email}
-                      >
-                        <button
-                          type="button"
-                          disabled={switchingAccount || account.user?.id === user.id}
-                          onClick={() => switchAccount(account)}
-                        >
-                          {account.user?.name || account.user?.email}
-                          <small>{account.user?.email}</small>
-                        </button>
-                        {account.user?.id !== user.id && (
-                          <button
-                            type="button"
-                            className="profile-account-remove"
-                            aria-label={`Remove ${account.user?.email}`}
-                            onClick={() => removeAccount(account)}
-                          >
-                            Remove
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                    {switchError && <span>{switchError}</span>}
-                  </div>
-                )}
-                <button type="button" onClick={() => navigate("practice")}>Practice</button>
+                </div>
+
+                <button type="button" onClick={() => navigate("settings")}>Settings</button>
                 <button type="button" onClick={logout}>Sign out</button>
->>>>>>> 5ce2e63da3fc12b20f29086f620c9cebfaaf218c
               </div>
             </details>
           </div>
@@ -4432,18 +4278,7 @@ const renderIcon = (cls) => {
       <section className="content notifications-page">
         <div className="welcome">
           <div>
-<<<<<<< HEAD
-            <small className="notif-eyebrow">YOUR WORKSPACE</small>
-=======
-            <button
-              type="button"
-              className="notification-back-btn"
-              onClick={() => navigate("dashboard")}
-            >
-              ← Back to Dashboard
-            </button>
             <small>YOUR WORKSPACE</small>
->>>>>>> 5ce2e63da3fc12b20f29086f620c9cebfaaf218c
             <h1>Notification History</h1>
             <p>Review recent activity, alerts, and updates across your workspace.</p>
           </div>
@@ -5194,16 +5029,7 @@ const focusTicketForm = () => {
     </Layout>
   );
 }
-<<<<<<< HEAD
-=======
-function Practice({ user, navigate, logout }) {
-  return (
-    <Layout user={user} page="practice" navigate={navigate} logout={logout}>
-      <section className="content" />
-    </Layout>
-  );
-}
->>>>>>> 5ce2e63da3fc12b20f29086f620c9cebfaaf218c
+
 function Announcements({ user, navigate, logout }) {
   const announcements = [
     {
