@@ -1080,7 +1080,7 @@ const [searchQuery, setSearchQuery] = useState("");
     <div className={`app ${currentTheme}`}>
       <Sidebar {...{ page, navigate, user }} />
       <main className="main">
-        <header className="topbar">
+      <header className="topbar">
           <div className="topbar-left">
             <div className="topbar-brand">
               <span className="topbar-logo-badge">S</span>
@@ -1104,7 +1104,8 @@ const [searchQuery, setSearchQuery] = useState("");
               </span>
             </div>
           </div>
-{/* Right: Search Bar, Notification Bell & Avatar-Only Profile Dropdown */}
+
+          {/* Right: Search Bar, Notification Bell & Avatar-Only Profile Dropdown */}
           <div className="topbar-actions">
             <div className="topbar-search">
               <svg
@@ -1153,7 +1154,7 @@ const [searchQuery, setSearchQuery] = useState("");
             </button>
 
             <details className="topbar-profile">
-              <summary aria-label={`Profile: ${user.name}`}>
+              <summary className="topbar-avatar-only" aria-label={`Profile: ${user.name}`}>
                 <span
                   className="topbar-avatar"
                   style={{ backgroundImage: profileGradient(user.id ?? user.email ?? user.name) }}
@@ -1216,26 +1217,52 @@ const [searchQuery, setSearchQuery] = useState("");
 
                 <div className="profile-dropdown-divider" />
 
-                    <button
-                      type="button"
-                      className={`dropdown-theme-btn ${currentTheme === "dark" ? "active" : ""}`}
-                      onClick={() => handleTopbarThemeChange("dark")}
-                    >
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                      </svg>
-                      <span>Dark Mode</span>
-                    </button>
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  className="profile-dropdown-item"
+                  onClick={() => navigate("settings")}
+                >
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+                  </svg>
+                  Settings
+                </button>
 
-                <button type="button" onClick={() => navigate("settings")}>Settings</button>
-                <button type="button" onClick={logout}>Sign out</button>
+                <button
+                  type="button"
+                  className="profile-dropdown-item is-danger"
+                  onClick={logout}
+                >
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  Sign out
+                </button>
               </div>
             </details>
           </div>
-          </header>
-
+        </header>
         {page === "dashboard" && (
           <div className="overview-shell">
             <ProjectOverviewTools openProject={(id) => navigate("project", id)} />
